@@ -14,6 +14,7 @@ function session(overrides: Partial<Session>): Session {
     end: "2026-11-15 10:00:00",
     activityId: 1,
     url: null,
+    audience: null,
     ...overrides,
   };
   return { searchText: foldText(`${s.title} ${s.centreName} ${s.facility}`), ...s };
@@ -81,6 +82,43 @@ describe("filterSessions", () => {
       "pickle",
       "swim",
     ]);
+  });
+
+  it("keeps sessions an age can go to: the title's ages, else the group's; none if unknown", () => {
+    const list = [
+      session({
+        id: "baby",
+        start: "2026-11-16 10:00:00",
+        end: "2026-11-16 11:00:00",
+        audience: "preschool",
+      }),
+      session({
+        id: "lego",
+        start: "2026-11-16 11:00:00",
+        end: "2026-11-16 12:00:00",
+        audience: "family",
+      }),
+      session({
+        id: "chess",
+        start: "2026-11-16 12:00:00",
+        end: "2026-11-16 13:00:00",
+        audience: "adult",
+      }),
+      session({ id: "none", start: "2026-11-16 13:00:00", end: "2026-11-16 14:00:00" }),
+      // The City files it as adult; the title's ages win.
+      session({
+        id: "hoops",
+        title: "Drop In Youth Basketball Pick Up (10-13)",
+        start: "2026-11-16 15:00:00",
+        end: "2026-11-16 16:00:00",
+        audience: "adult",
+      }),
+    ];
+    const forAge = (age: number) => ids(filterSessions(list, { age }, now));
+    expect(forAge(4)).toEqual(["baby", "lego"]);
+    expect(forAge(11)).toEqual(["lego", "hoops"]);
+    expect(forAge(30)).toEqual(["lego", "chess"]);
+    expect(ids(filterSessions(list, {}, now))).toHaveLength(5);
   });
 });
 

@@ -19,9 +19,11 @@ export function SearchBox({
   action,
   defaultValue,
   hiddenFields,
+  placeholder = "e.g. pickleball, swim",
 }: {
   action: string;
   defaultValue: string;
+  placeholder?: string;
   /** The other filters, kept when the form is submitted without JavaScript. */
   hiddenFields: ReactNode;
 }) {
@@ -120,7 +122,7 @@ export function SearchBox({
         name="q"
         type="search"
         defaultValue={defaultValue}
-        placeholder="e.g. pickleball, swim"
+        placeholder={placeholder}
         className={styles.searchInput}
         maxLength={100}
         enterKeyHint="search"

@@ -54,14 +54,29 @@ export function formatAges(description: unknown): string {
   // Details say "Age at least 3 yrs but …", search rows "At least 3 but …".
   // "Less than 100" is the City's "no upper limit". Months stay: "4y 9m–14".
   const atLeast = raw.match(
-    /^(?:Age\s+)?at least\s+(\d+½?(?:\s*yrs?)?|\d+y(?:\s*\d+m)?)\s+but less than\s+(\d+)\s*(?:yrs?)?$/i,
+    /^(?:Age\s+)?at least\s+(\d+½?(?:\s*yrs?)?|\d+y(?:\s*\d+[mw])?|\d+m)\s+but less than\s+(?:(\d+)\s*(?:yrs?)?|(\d+)y\s*(\d+)m)$/i,
   );
   if (atLeast) {
-    // Details say "4y 6m" where search rows say "4½"; show "4½" for both.
+    // Details say "4y 6m" where search rows say "4½"; show "4½" for both. A few
+    // weeks over a birthday ("4y 6w") reads as the birthday.
     const from = atLeast[1]
       .replace(/\s*yrs?$/i, "")
+      .replace(/^(\d+)y\s*\d+w$/i, "$1")
       .replace(/^(\d+)y\s*6m$/i, "$1½")
       .replace(/\s+/g, " ");
+    if (atLeast[2] === undefined) {
+      // "Less than 3y 3m": up to 3y 2m (babies' programs: "6m–3y 2m").
+      const [years, months] = [Number(atLeast[3]), Number(atLeast[4]) - 1];
+      const to =
+        months < 0
+          ? `${years - 1}y 11m`
+          : months === 0
+            ? `${years}`
+            : months === 6
+              ? `${years}½`
+              : `${years}y ${months}m`;
+      return `${from}–${to}`;
+    }
     const to = Number(atLeast[2]) - 1;
     return to >= 98 ? `${from}+` : `${from}–${to}`;
   }

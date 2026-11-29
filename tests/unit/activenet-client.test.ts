@@ -86,7 +86,7 @@ describe("ActiveNet client requests", () => {
 
   it("validates arguments before making a request", () => {
     const { client, fetchMock } = clientReturning({});
-    expect(() => client.getFilters(2 as never)).toThrow(RangeError);
+    expect(() => client.getFilters(4 as never)).toThrow(RangeError);
     expect(() => client.getEvents(1, [])).toThrow(RangeError);
     expect(() => client.getEvents(1, [1.5])).toThrow(RangeError);
     expect(() => client.getActivityDetail(0)).toThrow(RangeError);

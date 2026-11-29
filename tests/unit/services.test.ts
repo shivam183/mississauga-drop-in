@@ -12,7 +12,7 @@ import type { Envelope, EventsBody, EventsQuery } from "@/lib/activenet/types";
 import { getActivity } from "@/lib/activity";
 import { getAvailability, MAX_AVAILABILITY_IDS } from "@/lib/availability";
 import { CENTRES_BY_TYPE } from "@/lib/centres";
-import { CENTRES_PER_REQUEST, getSchedule } from "@/lib/schedule";
+import { CENTRES_PER_REQUEST, getAreaSchedule, getFullSchedule, getSchedule } from "@/lib/schedule";
 import { toEnrollState } from "@/models/availability";
 import { fixture } from "./fixtures";
 
@@ -85,11 +85,17 @@ const fakeFetch = vi.fn<typeof fetch>(async (input, init) => {
     const query = JSON.parse(String(init?.body)) as EventsQuery;
     if (query.calendar_id === failing.calendar) return json({}, 503);
     const envelope =
-      query.calendar_id === 3 ? enrollEvents() : fixture<Envelope<EventsBody>>("events.1.json");
+      query.calendar_id === 3
+        ? enrollEvents()
+        : fixture<Envelope<EventsBody>>(`events.${query.calendar_id}.json`);
     envelope.body.center_events = envelope.body.center_events.filter((c) =>
       query.center_ids.includes(c.center_id),
     );
     return json(envelope);
+  }
+  if (url.includes("/onlinecalendar/filters")) {
+    const { calendar_id } = JSON.parse(String(init?.body)) as { calendar_id: string };
+    return json(fixture(`filters.${calendar_id}.json`));
   }
 
   const id = Number(url.match(/\/(\d+)\?/)?.[1]);
@@ -143,6 +149,22 @@ describe("getSchedule", () => {
     // Kept until 7 am Toronto time, then refreshed.
     expect(cacheLife).toHaveBeenLastCalledWith(
       expect.objectContaining({ revalidate: expect.any(Number) }),
+    );
+  });
+
+  it("loads the library list on its own, and both lists for an activity lookup", async () => {
+    const library = await getAreaSchedule("library");
+    const events = requests.filter((u) => u.endsWith("/multicenter/events"));
+    expect(events).toHaveLength(Math.ceil(CENTRES_BY_TYPE.library.length / CENTRES_PER_REQUEST));
+    expect(library.sessions.length).toBeGreaterThan(0);
+    expect(library.sessions.every((s) => s.type === "library")).toBe(true);
+    // Who each is for comes from one filters request, alongside the batches.
+    expect(requests.filter((u) => u.includes("/onlinecalendar/filters"))).toHaveLength(1);
+    expect(library.sessions.every((s) => s.audience !== null)).toBe(true);
+
+    const full = await getFullSchedule();
+    expect(new Set(full.sessions.map((s) => s.type))).toEqual(
+      new Set(["dropin", "library", "enroll"]),
     );
   });
 

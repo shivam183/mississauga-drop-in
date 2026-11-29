@@ -36,7 +36,11 @@ function shifted(name) {
   return envelope;
 }
 
-const events = { 1: shifted("events.1.json"), 3: shifted("events.3.json") };
+const events = {
+  1: shifted("events.1.json"),
+  2: shifted("events.2.json"),
+  3: shifted("events.3.json"),
+};
 const enrollSessions = events[3].body.center_events
   .flatMap((c) => c.events)
   .sort((a, b) => a.start_time.localeCompare(b.start_time));

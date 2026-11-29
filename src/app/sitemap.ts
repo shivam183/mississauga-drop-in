@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "/",
     "/registered",
+    "/library",
     ...ACTIVITIES.map(({ slug }) => `/${slug}`),
     ...ALL_CENTRES.map(({ name }) => `/centres/${centreSlug(name)}`),
   ].map((path) => ({

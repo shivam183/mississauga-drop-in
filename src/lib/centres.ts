@@ -1,5 +1,6 @@
 import dropInCentres from "../../data/centres.dropin.json";
 import enrollCentres from "../../data/centres.enroll.json";
+import libraryCentres from "../../data/centres.library.json";
 import type { SessionType } from "@/models/session";
 
 export interface Centre {
@@ -13,12 +14,18 @@ export interface Centre {
  */
 export const CENTRES_BY_TYPE: Record<SessionType, readonly Centre[]> = {
   dropin: dropInCentres,
+  library: libraryCentres,
   enroll: enrollCentres,
 };
 
-/** Every centre in either calendar, sorted by name. */
+/** Every community centre (drop-in or enroll online), sorted by name. Libraries aren't in it. */
 export const ALL_CENTRES: readonly Centre[] = [
   ...new Map([...dropInCentres, ...enrollCentres].map((c) => [c.id, c])).values(),
+].sort((a, b) => a.name.localeCompare(b.name, "en"));
+
+/** Community centres and libraries (ids are shared: Clarkson Library is in both), for links. */
+export const KNOWN_CENTRES: readonly Centre[] = [
+  ...new Map([...ALL_CENTRES, ...libraryCentres].map((c) => [c.id, c])).values(),
 ].sort((a, b) => a.name.localeCompare(b.name, "en"));
 
 /** "Mississauga Seniors' Centre" -> "mississauga-seniors-centre", for /centres/{slug}. */

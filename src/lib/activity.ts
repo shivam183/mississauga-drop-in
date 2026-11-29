@@ -11,7 +11,7 @@ import { cache } from "react";
 import { getActiveNetClient } from "@/lib/activenet";
 import { getCachedDetail } from "@/lib/availability";
 import { toTorontoLocal } from "@/lib/dates";
-import { getSchedule } from "@/lib/schedule";
+import { getFullSchedule } from "@/lib/schedule";
 import { toActivityInfo, type ActivityInfo } from "@/models/activity";
 import type { Session } from "@/models/session";
 
@@ -42,7 +42,7 @@ async function getActivityInfo(activityId: number): Promise<ActivityInfo> {
 async function activitySessions(activityId: number): Promise<Session[]> {
   "use cache";
   cacheTag("schedule");
-  const { sessions } = await getSchedule();
+  const { sessions } = await getFullSchedule();
   return sessions.filter((s) => s.activityId === activityId);
 }
 

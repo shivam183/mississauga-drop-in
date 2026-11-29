@@ -16,6 +16,7 @@ test("GET /api/centres lists every centre with its session types", async ({ requ
     name: "Burnhamthorpe Community Centre",
     types: ["dropin", "enroll"],
   });
+  expect(centres).toContainEqual({ id: 291, name: "Burnhamthorpe Library", types: ["library"] });
   const names = centres.map((c: { name: string }) => c.name);
   expect(names).toEqual([...names].sort((a: string, b: string) => a.localeCompare(b, "en")));
 });
@@ -67,6 +68,13 @@ test("GET /api/sessions filters like the site", async ({ request }) => {
   const enroll = await (await request.get("/api/sessions?type=enroll&limit=200")).json();
   expect(enroll.total).toBeGreaterThan(0);
   expect(enroll.sessions.every((s: { type: string }) => s.type === "enroll")).toBe(true);
+
+  // Library programs only with type=library, as on the site.
+  const library = await (await request.get("/api/sessions?type=library&limit=200")).json();
+  expect(library.total).toBeGreaterThan(0);
+  expect(library.sessions.every((s: { type: string }) => s.type === "library")).toBe(true);
+  const all = await (await request.get("/api/sessions?limit=200")).json();
+  expect(all.sessions.some((s: { type: string }) => s.type === "library")).toBe(false);
 
   const swim = await (await request.get("/api/sessions?q=swim&time=morning&limit=200")).json();
   for (const s of swim.sessions) {

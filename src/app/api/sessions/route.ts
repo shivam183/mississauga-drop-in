@@ -8,7 +8,7 @@ import type { NextRequest } from "next/server";
 import { apiError, CORS_HEADERS, parsePage, toApiSession } from "@/lib/api";
 import { toTorontoLocal } from "@/lib/dates";
 import { parseSearchParams, toFilters, toRawSearchParams } from "@/lib/params";
-import { getSchedule } from "@/lib/schedule";
+import { getAreaSchedule } from "@/lib/schedule";
 import { filterSessions } from "@/models/filters";
 
 export async function GET(request: NextRequest) {
@@ -16,16 +16,17 @@ export async function GET(request: NextRequest) {
   const page = parsePage(params);
   if ("error" in page) return apiError(400, page.error);
 
+  const filters = toFilters(parseSearchParams(toRawSearchParams(params)));
   let schedule;
   try {
-    schedule = await getSchedule();
+    // Library programs are their own list, as on the site: only with type=library.
+    schedule = await getAreaSchedule(filters.type === "library" ? "library" : "dropin");
   } catch (cause) {
     console.error("[api/sessions]", cause);
     return apiError(502, "Couldn't reach ActiveMississauga. Try again shortly.");
   }
 
   const now = new Date();
-  const filters = toFilters(parseSearchParams(toRawSearchParams(params)));
   const matches = filterSessions(schedule.sessions, filters, toTorontoLocal(now));
   const slice = matches.slice(page.offset, page.offset + page.limit);
 

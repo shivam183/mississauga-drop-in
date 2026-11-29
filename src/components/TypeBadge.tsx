@@ -6,6 +6,7 @@ export type BadgeType = SessionType | "program";
 
 export const TYPE_LABEL: Record<BadgeType, string> = {
   dropin: "Drop-in",
+  library: "Library",
   enroll: "Enroll online",
   program: "Registered",
 };

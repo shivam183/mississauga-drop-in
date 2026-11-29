@@ -5,8 +5,8 @@
  *   npm run capture-fixtures
  *
  * Writes:
- *   filters.{1,3}.json        centre lists (other filter lists cut to 3 items)
- *   events.{1,3}.json         one centre's sessions, trimmed
+ *   filters.{1,2,3}.json      centre lists (other filter lists cut to 3 items)
+ *   events.{1,2,3}.json       one centre's (or library's) sessions, trimmed
  *   detail.1.json             a calendar 1 activity (count covers all its sessions)
  *   detail.3.open.json        a calendar 3 session with openings
  *   detail.3.full.json        a calendar 3 session that is full
@@ -68,16 +68,28 @@ run(async () => {
 
   // Filters (both calendars share one URL, so save each right after its request).
   const centres: Record<number, RawCentre[]> = {};
-  for (const calendar of [1, 3] as const) {
+  for (const calendar of [1, 2, 3] as const) {
     centres[calendar] = (await client.getFilters(calendar)).center;
     const envelope = lastEnvelope("/filters");
+    const first = centres[calendar][0].id;
     for (const [key, value] of Object.entries(envelope.body)) {
-      if (key !== "center" && Array.isArray(value)) envelope.body[key] = value.slice(0, 3);
+      if (key === "center" || !Array.isArray(value)) continue;
+      // Calendar 2 keeps who each activity is for: every audience group, and the
+      // activities of the library events.2.json records.
+      if (calendar === 2 && key === "activity_sub_category") continue;
+      envelope.body[key] =
+        calendar === 2 && key === "activity"
+          ? value.filter((a: { center_ids?: number[] }) => a.center_ids?.includes(first))
+          : value.slice(0, 3);
     }
     await writeJson(`${OUT}/filters.${calendar}.json`, envelope);
   }
   const dropInCentre = centres[1][0];
   const enrollCentres = centres[3];
+
+  // Calendar 2: one library's sessions (same shape as calendar 1).
+  await client.getEvents(2, [centres[2][0].id]);
+  await writeJson(`${OUT}/events.2.json`, trimEvents(lastEnvelope("/multicenter/events"), 30));
 
   // Calendar 1: one centre's sessions, and one activity with many sessions.
   const dropIn = await client.getEvents(1, [dropInCentre.id]);

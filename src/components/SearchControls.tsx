@@ -2,9 +2,10 @@ import Link from "next/link";
 import { ALL_CENTRES, CENTRES_BY_TYPE } from "@/lib/centres";
 import { addDays, formatDate, formatDayHeading } from "@/lib/format";
 import { activeFilterCount, hrefWith, type SearchState } from "@/lib/params";
-import { ACTIVITIES } from "@/models/activities";
+import { ACTIVITIES, LIBRARY_CHIPS } from "@/models/activities";
 import type { TimeOfDay } from "@/models/filters";
-import type { SessionType } from "@/models/session";
+import type { Area, SessionType } from "@/models/session";
+import { AgeStepper } from "./AgeStepper";
 import { CentrePicker } from "./CentrePicker";
 import { FilterForm } from "./FilterForm";
 import { FilterSheet } from "./FilterSheet";
@@ -36,14 +37,22 @@ export interface SearchControlsProps {
   state: SearchState;
   /** Today in Toronto, "YYYY-MM-DD". */
   today: string;
+  /** The library list: its chips and libraries, and no Type filter. */
+  area?: Area;
 }
 
 /**
  * Search box, activity chips and the filter form. Everything is a plain GET form
  * or link, so filters live in the URL and work without JavaScript.
  */
-export function SearchControls({ path, state, today }: SearchControlsProps) {
-  const centres = state.type ? CENTRES_BY_TYPE[state.type] : ALL_CENTRES;
+export function SearchControls({ path, state, today, area = "dropin" }: SearchControlsProps) {
+  const library = area === "library";
+  const centres = library
+    ? CENTRES_BY_TYPE.library
+    : state.type
+      ? CENTRES_BY_TYPE[state.type]
+      : ALL_CENTRES;
+  const chips = library ? LIBRARY_CHIPS : ACTIVITIES;
   const link = (changes: Partial<SearchState>) => hrefWith(path, state, changes);
   const centreValue = state.centreIds.join(",");
 
@@ -65,6 +74,7 @@ export function SearchControls({ path, state, today }: SearchControlsProps) {
       <SearchBox
         action={path}
         defaultValue={state.q}
+        placeholder={library ? "e.g. storytime, chess" : undefined}
         hiddenFields={
           <>
             <Hidden name="type" value={state.type} />
@@ -72,16 +82,17 @@ export function SearchControls({ path, state, today }: SearchControlsProps) {
             <Hidden name="from" value={state.from} />
             <Hidden name="to" value={state.to} />
             <Hidden name="time" value={state.times.join(",")} />
+            <Hidden name="age" value={state.age === null ? null : String(state.age)} />
           </>
         }
       />
 
       <nav aria-label="Activity" className={styles.chips}>
-        {ACTIVITIES.map(({ slug, q, label, icon }) => {
+        {chips.map(({ q, label, icon }) => {
           const on = state.q.toLowerCase() === q;
           return (
             <Link
-              key={slug}
+              key={q}
               // Filters in place (not the /swim page): another page would swap the whole view.
               href={link({ q: on ? "" : q })}
               className={styles.chip}
@@ -99,26 +110,35 @@ export function SearchControls({ path, state, today }: SearchControlsProps) {
         <FilterForm
           action={path}
           activeCount={activeFilterCount(state)}
-          clearHref={link({ type: null, centreIds: [], from: null, to: null, times: [] })}
+          clearHref={link({
+            type: null,
+            centreIds: [],
+            from: null,
+            to: null,
+            times: [],
+            age: null,
+          })}
         >
           <Hidden name="q" value={state.q} />
 
           <div className={styles.field}>
-            <label htmlFor="centre">Community centre</label>
+            <label htmlFor="centre">{library ? "Library" : "Community centre"}</label>
             <CentrePicker id="centre" centres={centres} selectedIds={state.centreIds} />
           </div>
 
-          <div className={styles.field}>
-            <label htmlFor="type">Type</label>
-            <select id="type" name="type" defaultValue={state.type ?? ""}>
-              <option value="">All types</option>
-              {TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {TYPE_LABEL[type]}
-                </option>
-              ))}
-            </select>
-          </div>
+          {!library && (
+            <div className={styles.field}>
+              <label htmlFor="type">Type</label>
+              <select id="type" name="type" defaultValue={state.type ?? ""}>
+                <option value="">All types</option>
+                {TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {TYPE_LABEL[type]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className={styles.field}>
             <label htmlFor="day">Day</label>
@@ -137,6 +157,12 @@ export function SearchControls({ path, state, today }: SearchControlsProps) {
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* One age, as on /registered: the sessions that age can go to (see fitsAge). */}
+          <div className={styles.field}>
+            <label htmlFor="age">Age</label>
+            <AgeStepper id="age" defaultValue={state.age} />
           </div>
 
           <fieldset className={styles.field}>

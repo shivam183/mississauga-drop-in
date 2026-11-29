@@ -266,38 +266,42 @@
   font-size: 1rem;
 }
 
-/* Spots and its refresh button on their own row, apart from Directions and Call. */
-.spots {
-  margin-top: 12px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-}
-
-/* "12 CLASSES" on the left, a program's spots on the right. */
+/*
+ * "NEXT" or "12 CLASSES" on the left, the spots pill on the right (an enroll
+ * session's with "as of" and ↻); on a narrow screen the spots drop to their
+ * own line rather than squeeze.
+ */
 .labelRow {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0 12px;
 }
 
-/* A program's "13 spots left" / "Full", coloured like its card. */
-.spotsCount {
-  font-size: 0.9375rem;
-  font-weight: 700;
-  white-space: nowrap;
+/*
+ * The spots reach up into the box's padding, so the row is no taller than the
+ * label alone, and their bottom stays clear of the time below.
+ */
+.labelRow > :not(.label) {
+  margin-top: -11px;
 }
 
-.spotsCount[data-level="open"] {
-  color: var(--open);
+.labelRow {
+  margin-bottom: 3px;
 }
 
-.spotsCount[data-level="few"] {
-  color: var(--few);
+.spots {
+  margin-left: auto;
 }
 
-.spotsCount[data-level="full"] {
-  color: var(--full);
+/* ↻ keeps its 40px tap area the same way. */
+.spots p {
+  min-height: 0;
+}
+
+.spots button {
+  margin-block: -10px;
 }
 
 .whereRow {
@@ -305,12 +309,22 @@
 }
 
 .where {
+  display: flex;
+  column-gap: 0.3em;
   margin: 0;
   color: var(--muted);
 }
 
+.where > [aria-hidden="true"] {
+  flex: none;
+}
+
 .centre {
   color: var(--text);
+}
+
+.room {
+  display: block;
 }
 
 /* Directions, Call and Calendar: equal labelled buttons in a row, under the place. */

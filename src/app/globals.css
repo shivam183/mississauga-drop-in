@@ -24,6 +24,11 @@
   /* The Drop-in badge: violet, so it reads apart from Enroll online (solid --accent). */
   --dropin-bg: #efe9fd;
   --dropin-text: #4c2a9e;
+  /* The Library badge: teal, apart from violet Drop-in and the green that means spots. */
+  --library-bg: #ddf1ee;
+  --library-text: #0e5a52;
+  /* A select's chevron, in --muted (an image can't use currentColor). */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23555d68' stroke-width='2' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   /* A soft circle behind each card's emoji, one per activity family (iconTint in
      src/models/activities.ts). Kept away from green, amber and red, which mean spots. */
   --tint-water: #d4f0f4;
@@ -62,6 +67,9 @@
     --on-few: #2a1a00;
     --dropin-bg: #2e2552;
     --dropin-text: #d4c6ff;
+    --library-bg: #173d3a;
+    --library-text: #a6e6dc;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23a8b2c6' stroke-width='2' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     --tint-water: #123b42;
     --tint-ice: #262d57;
     --tint-racquet: #2f3a13;
@@ -571,14 +579,16 @@ html:has(dialog[open]) .coffee-nudge {
 }
 
 /*
- * Drop-in | Registered: a segmented toggle in the header. The accent pill is
- * one shape that slides between the two halves (data-current), so switching
- * animates; the tab text sits above it.
+ * Drop-in | Registered | Library: a segmented toggle in the header. Each tab is
+ * as wide as its label (three equal ones don't fit a phone), so the accent pill
+ * is one shape placed under the current tab by AreaTabs (--pill-left/width) and
+ * slides between them; the tab text sits above it. Until it's measured (before
+ * hydration), the current tab gets the colour itself.
  */
 .area-tabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, auto));
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--border);
@@ -591,21 +601,23 @@ html:has(dialog[open]) .coffee-nudge {
   position: absolute;
   top: 3px;
   bottom: 3px;
-  left: 3px;
-  width: calc((100% - 8px) / 2);
+  left: 0;
+  display: none;
+  width: var(--pill-width);
+  transform: translateX(var(--pill-left));
   border-radius: 999px;
   background: var(--brand);
   transition:
     transform 0.25s ease,
-    opacity 0.2s ease;
+    width 0.25s ease;
 }
 
-.area-tabs[data-current="programs"]::before {
-  transform: translateX(calc(100% + 2px));
+.area-tabs[data-measured]::before {
+  display: block;
 }
 
-.area-tabs:not([data-current])::before {
-  opacity: 0;
+.area-tabs:not([data-measured]) a[aria-current="page"] {
+  background: var(--brand);
 }
 
 .area-tabs a {
@@ -642,22 +654,50 @@ html:has(dialog[open]) .coffee-nudge {
   }
 }
 
-/* Logo, toggle, GitHub and coffee on one row: the name text goes until there's room for it. */
+/*
+ * Logo, toggle, GitHub and coffee on one row: the name text goes until there's
+ * room for it, and the toggle takes the row's spare width (its tabs share it,
+ * and AreaTabs re-measures the pill) rather than leaving gaps either side.
+ */
 @media (max-width: 719.98px) {
   .site-name-text {
     display: none;
   }
+
+  .site-header-inner {
+    column-gap: 10px;
+  }
+
+  .area-tabs {
+    flex: 1 1 auto;
+    max-width: 420px;
+  }
 }
 
 /*
- * Phones: logo, toggle, GitHub and coffee always on one row, down to 320px. The
- * toggle is the part that gives: smaller text, and it may shrink rather than wrap
- * (wider fonts, e.g. on Linux, used to push the icons onto a second row).
+ * Phones: logo, toggle, GitHub and coffee always on one row, down to 320px, with
+ * every tab label whole (measured in Segoe UI, Arial and Roboto: 7px to spare at
+ * 320px). GitHub and the coffee cup take 36px of width (still 44px tall). The
+ * toggle is the part that gives: with a wider font a label is cut short with "…"
+ * rather than pushing the icons onto a second row.
  */
 @media (max-width: 479.98px) {
   .site-header-inner {
     flex-wrap: nowrap;
-    column-gap: 6px;
+    column-gap: 4px;
+  }
+
+  .header-links {
+    margin-right: -6px;
+  }
+
+  .repo-link,
+  .coffee-link {
+    width: 36px;
+  }
+
+  .coffee-link::before {
+    inset: 6px 2px;
   }
 
   .area-tabs {
@@ -666,9 +706,20 @@ html:has(dialog[open]) .coffee-nudge {
 
   .area-tabs a {
     min-width: 0;
-    padding: 0 8px;
+    padding: 0 6px;
     font-size: 0.8125rem;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .site-header-inner {
+    padding-inline: 12px;
+  }
+
+  .area-tabs a {
+    padding: 0 5px;
+    font-size: 0.75rem;
   }
 }

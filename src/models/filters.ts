@@ -1,5 +1,5 @@
 import type { LocalDateTime } from "@/lib/activenet/types";
-import type { Session, SessionType } from "./session";
+import { fitsAge, type Session, type SessionType } from "./session";
 
 export type TimeOfDay = "morning" | "afternoon" | "evening";
 
@@ -19,6 +19,8 @@ export interface SessionFilters {
   from?: string;
   to?: string;
   timesOfDay?: readonly TimeOfDay[];
+  /** Someone of this age can go (see fitsAge; sessions with no ages known are left out). */
+  age?: number;
   /** Only this session (Session.id), e.g. from a shared link. */
   sessionId?: string;
 }
@@ -64,6 +66,7 @@ export function filterSessions(
     if (filters.from && day < filters.from) return false;
     if (filters.to && day > filters.to) return false;
     if (times && !times.has(timeOfDay(s.start))) return false;
+    if (filters.age !== undefined && !fitsAge(s, filters.age)) return false;
     if (words.length > 0 && !words.every((w) => s.searchText.includes(w))) return false;
     return true;
   });

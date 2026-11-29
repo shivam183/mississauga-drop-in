@@ -17,14 +17,26 @@ them. The client is `src/lib/activenet/client.ts`.
 | `calendar_id` | Contents                      | Centres | In this app           |
 | ------------- | ----------------------------- | ------- | --------------------- |
 | 1             | Drop-in programs              | 21      | "Drop-in" badge       |
-| 2             | Library programs              | –       | Not used              |
+| 2             | Library programs              | 18      | `/library`, "Library" |
 | 3             | Programs you enroll in online | 10      | "Enroll online" badge |
 
 On 2026-11-14, calendar 3 held only **"Drop In Adult Pickleball"**, with about
-480 sessions across its 10 centres. Centre ids are shared across calendars.
-`data/centres.dropin.json` and `data/centres.enroll.json` hold the current
-lists; `npm run update-centres` refreshes them, and a weekly workflow does the
-same.
+480 sessions across its 10 centres. Centre ids are shared across calendars
+(Clarkson Library, 403, is in calendars 1 and 2).
+`data/centres.dropin.json`, `data/centres.library.json` and
+`data/centres.enroll.json` hold the current lists; `npm run update-centres`
+refreshes them, and a weekly workflow does the same.
+
+**Calendar 2** (probed 2026-11-28) has the same shape as calendar 1: about
+1,600 sessions from about 680 activities at 18 libraries (including "Virtual
+Library"), about 2 MB for all of them in one request. One activity repeats
+(up to 18 sessions), like a drop-in. `buttonstatus` says "Online registration
+is not available for this activity. Admittance on the day of the activity is
+first come-first served." for the ones checked; a few one-off sessions show
+"N openings remaining" in `detail` but no enroll link, so the app shows no
+spots for them. Facility names are "{Library} - {Room}", sometimes shortened
+("Churchill Mdws Library", "Central Library"). Unlike community centres,
+`detail.centers[0].phone` is each library's own number.
 
 ## Every response
 

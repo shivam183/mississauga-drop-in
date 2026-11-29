@@ -113,6 +113,11 @@ describe("formatAges", () => {
     ["Age at least 4&#189; yrs but less than 13 yrs,", "4½–12"],
     // The same program's details: "4y 6m" reads as the card's "4½".
     ["Age at least 4y 6m but less than 13 yrs,", "4½–12"],
+    // Babies' programs, in months.
+    ["At least 6m but less than 3y 3m", "6m–3y 2m"],
+    ["At least 6m but less than 1y 7m", "6m–1½"],
+    ["At least 3m but less than 2y 1m", "3m–2"],
+    ["At least 4y 6w but less than 6", "4–5"],
     ["All ages", "All ages"],
     ["", ""],
     [null, ""],

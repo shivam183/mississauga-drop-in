@@ -2,11 +2,176 @@ import type { CalendarId, EventsBody, LocalDateTime, RawFacility } from "@/lib/a
 import { foldText } from "./filters";
 import { safeCityUrl } from "./links";
 
-/** "dropin" comes from calendar 1, "enroll" from calendar 3. */
-export type SessionType = "dropin" | "enroll";
+/** "dropin" comes from calendar 1, "library" from calendar 2, "enroll" from calendar 3. */
+export type SessionType = "dropin" | "library" | "enroll";
 
-export const CALENDAR_FOR_TYPE: Record<SessionType, CalendarId> = { dropin: 1, enroll: 3 };
-export const TYPE_FOR_CALENDAR: Record<CalendarId, SessionType> = { 1: "dropin", 3: "enroll" };
+export const CALENDAR_FOR_TYPE: Record<SessionType, CalendarId> = {
+  dropin: 1,
+  library: 2,
+  enroll: 3,
+};
+export const TYPE_FOR_CALENDAR: Record<CalendarId, SessionType> = {
+  1: "dropin",
+  2: "library",
+  3: "enroll",
+};
+
+/** The site's session lists: drop-ins and enroll online on "/", library programs on "/library". */
+export type Area = "dropin" | "library";
+export const AREA_TYPES: Record<Area, readonly SessionType[]> = {
+  dropin: ["dropin", "enroll"],
+  library: ["library"],
+};
+export const AREA_PATH: Record<Area, string> = { dropin: "/", library: "/library" };
+export const areaOf = (type: SessionType): Area => (type === "library" ? "library" : "dropin");
+
+/**
+ * Who a program is for, as URL keys, with the labels shown: what the title says
+ * (titleAges), else the City's group for the activity (its sub-category in the
+ * calendar's filters). The City's "Youth" is kids and tweens (LEGO Club, Tween
+ * Social, Youth Basketball (10-13)).
+ */
+export const AUDIENCES = {
+  preschool: "Preschool",
+  youth: "Kids",
+  teen: "Teens",
+  family: "Families",
+  adult: "Adults",
+  older: "Older adults",
+  all: "All ages",
+} as const;
+export type Audience = keyof typeof AUDIENCES;
+
+const CITY_AUDIENCE: Record<string, Audience> = {
+  Preschool: "preschool",
+  Youth: "youth",
+  Teen: "teen",
+  "Family/Group": "family",
+  Adult: "adult",
+  "Older Adult": "older",
+  "All Ages": "all",
+};
+
+/**
+ * Activity id -> audience, from a calendar's filters body (its `activity` and
+ * `activity_sub_category` lists). Anything not shaped as expected is skipped.
+ */
+export function audiencesByActivity(body: Record<string, unknown>): Map<number, Audience> {
+  const list = (key: string) =>
+    (Array.isArray(body[key]) ? body[key] : []) as Array<Record<string, unknown>>;
+  const groups = new Map<unknown, Audience>();
+  for (const s of list("activity_sub_category")) {
+    const audience = typeof s.name === "string" ? CITY_AUDIENCE[s.name.trim()] : undefined;
+    if (audience) groups.set(s.id, audience);
+  }
+  const byActivity = new Map<number, Audience>();
+  for (const a of list("activity")) {
+    const audience = groups.get(a.sub_category_id);
+    if (audience && Number.isInteger(a.id)) byActivity.set(a.id as number, audience);
+  }
+  return byActivity;
+}
+
+/**
+ * The group for an age label as cards show it ("Ages 4½–12", "Ages 18+", "All
+ * ages"), for its colour; null if it isn't one of those shapes.
+ */
+export function audienceForLabel(label: string): Audience | null {
+  if (/^all ages$/i.test(label)) return "all";
+  // "Ages 6m–3y 2m": a youngest age in months is under 1.
+  const match = label.match(/^Ages (\d+)(m)?[^–+]*(?:–(\d+)|\+$)/);
+  if (!match) return null;
+  return audienceForAges(match[2] ? 0 : Number(match[1]), match[3] ? Number(match[3]) : 99);
+}
+
+/** The group for an age range: by its youngest age (a range over 17 is for adults). */
+function audienceForAges(min: number, max: number): Audience {
+  if (min < 6 && max <= 8) return "preschool";
+  if (min < 13) return "youth";
+  if (min < 18 && max <= 19) return "teen";
+  return min >= 55 ? "older" : "adult";
+}
+
+// First match wins: "Older Adults" before "Adult", "Parent & Tot" before "Family".
+const TITLE_GROUPS: Array<[RegExp, Audience]> = [
+  [/\b(older adults?|seniors?)\b/i, "older"],
+  [/\b(preschool|tots?|toddlers?|baby|babies)\b/i, "preschool"],
+  [/\bteens?\b/i, "teen"],
+  [/\b(youth|kids?|children|child)\b/i, "youth"],
+  [/\bfamil(y|ies)\b/i, "family"],
+  [/\badults?\b/i, "adult"],
+];
+
+/**
+ * The ages a title states, and their group: "Drop In Basketball 16+" -> "Ages 16+",
+ * "(10-13)" or "14-17 years" -> "Ages 10–13", "Adult Leisure Swim" -> Adults.
+ * Null if it says none. The City files a few activities under the wrong group
+ * ("Drop In Adult Basketball" as Youth), so a title wins over it.
+ */
+export function titleAges(
+  title: string,
+): { label: string; audience: Audience; min?: number; max?: number } | null {
+  const plus = title.match(/\b(\d{1,2})\s*\+/);
+  if (plus) {
+    const min = Number(plus[1]);
+    return { label: `Ages ${min}+`, audience: audienceForAges(min, 99), min, max: 99 };
+  }
+  // A range only in brackets or with "yrs"/"years", so "Level 1-2" or "20/20/20" aren't ages.
+  const range =
+    title.match(/\((\d{1,2})\s*[-–]\s*(\d{1,2})\s*(?:yrs?|years)?\)/i) ??
+    title.match(/\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s*(?:yrs?|years)\b/i);
+  if (range && Number(range[1]) < Number(range[2])) {
+    const [min, max] = [Number(range[1]), Number(range[2])];
+    return { label: `Ages ${min}–${max}`, audience: audienceForAges(min, max), min, max };
+  }
+  const group = TITLE_GROUPS.find(([words]) => words.test(title));
+  return group ? { label: AUDIENCES[group[1]], audience: group[1] } : null;
+}
+
+/** The City's usual ages for a group, where it has one, as cards show it. */
+export const AUDIENCE_AGES: Partial<Record<Audience, string>> = {
+  teen: "13–17",
+  adult: "18+",
+  older: "55+",
+};
+
+/** The ages each group suits, for the Age filter. Families and All ages suit anyone. */
+const AUDIENCE_RANGE: Record<Audience, [min: number, max: number]> = {
+  preschool: [0, 5],
+  youth: [6, 12],
+  teen: [13, 17],
+  family: [0, 99],
+  adult: [18, 99],
+  older: [55, 99],
+  all: [0, 99],
+};
+
+/**
+ * Whether someone of `age` can go: within the ages the title states, else
+ * within its group's. A session with neither is left out.
+ */
+export function fitsAge(session: Pick<Session, "title" | "audience">, age: number): boolean {
+  const fromTitle = titleAges(session.title);
+  if (fromTitle?.min !== undefined) return age >= fromTitle.min && age <= fromTitle.max!;
+  const audience = fromTitle?.audience ?? session.audience;
+  if (!audience) return false;
+  const [min, max] = AUDIENCE_RANGE[audience];
+  return age >= min && age <= max;
+}
+
+/**
+ * What a card says about who it's for, as ages where known: the title's
+ * ("Ages 16+"), else the group's usual range ("Ages 18+"), else the group's
+ * name ("Preschool", "Families"). Null if neither.
+ */
+export function audienceLabel(session: Pick<Session, "title" | "audience">): string | null {
+  const fromTitle = titleAges(session.title);
+  if (fromTitle && fromTitle.label !== AUDIENCES[fromTitle.audience]) return fromTitle.label;
+  const audience = fromTitle?.audience ?? session.audience;
+  if (!audience) return null;
+  const ages = AUDIENCE_AGES[audience];
+  return ages ? `Ages ${ages}` : AUDIENCES[audience];
+}
 
 /** One scheduled occurrence of a program. Plain data, so it can be cached and serialized. */
 export interface Session {
@@ -26,6 +191,8 @@ export interface Session {
   url: string | null;
   /** Title, centre and room folded with foldText, so searches don't redo it per query. */
   searchText: string;
+  /** Who it's for (see AUDIENCES): the title's ages, else the City's group; null if neither. */
+  audience: Audience | null;
 }
 
 /**
@@ -33,7 +200,10 @@ export interface Session {
  * "Huron Park RC", "Miss Seniors' Cntr", "Port Credit Mem Arena". The first
  * one wins, so "Miss Valley CC Arena" keeps "Arena" as the room.
  */
-const CENTRE_SUFFIX = /^.*?\b(CC|RC|SP|Cntr|Arena|Rinks|Gymnasium|SportsPlex)\s+/i;
+const CENTRE_SUFFIX = /^.*?\b(CC|RC|SP|Cntr|Arena|Rinks|Gymnasium|SportsPlex|Library)\s+/i;
+
+/** Libraries put a dash before the room: "Lorne Park Library - Program Rm". */
+const withoutDash = (room: string) => room.replace(/^[-–]\s*/, "");
 
 /** "Mississauga Sports and Ent. Centre SportsPlex" -> "msecs", so "MSEC" counts as its short name. */
 function initials(name: string): string {
@@ -51,16 +221,18 @@ function initials(name: string): string {
 export function roomName(facilityName: string, centreName: string): string {
   const name = facilityName.trim();
   if (name.toLowerCase().startsWith(`${centreName.toLowerCase()} `)) {
-    return name.slice(centreName.length + 1).trim();
+    return withoutDash(name.slice(centreName.length + 1).trim());
   }
   const match = name.match(CENTRE_SUFFIX);
-  // Only strip if the prefix starts like the centre name does ("Miss" for "Mississauga").
+  // Only strip if the prefix starts like the centre name does ("Miss" for "Mississauga"),
+  // or is part of it ("Central Library" at "Hazel McCallion Central Library").
   const first = name.split(" ")[0].toLowerCase();
   const looksLikeCentre =
     centreName.toLowerCase().startsWith(first) ||
-    (first.length >= 3 && initials(centreName).startsWith(first));
+    (first.length >= 3 && initials(centreName).startsWith(first)) ||
+    (!!match && centreName.toLowerCase().includes(match[0].trim().toLowerCase()));
   if (match && first && looksLikeCentre) {
-    const rest = name.slice(match[0].length).trim();
+    const rest = withoutDash(name.slice(match[0].length).trim());
     if (rest) return rest;
   }
   return name;
@@ -72,11 +244,16 @@ function facilityLabel(facilities: RawFacility[], centreName: string): string {
 }
 
 export function sessionId(type: SessionType, activityId: number, start: LocalDateTime): string {
-  return `${type === "dropin" ? "d" : "e"}${activityId}-${start.replace(/\D/g, "").slice(0, 12)}`;
+  return `${type[0]}${activityId}-${start.replace(/\D/g, "").slice(0, 12)}`;
 }
 
 /** Turns one events response into sessions, de-duplicated and sorted. */
-export function normalizeEvents(body: EventsBody, calendar: CalendarId): Session[] {
+export function normalizeEvents(
+  body: EventsBody,
+  calendar: CalendarId,
+  /** Who each activity is for (audiencesByActivity), if known. */
+  audiences?: ReadonlyMap<number, Audience>,
+): Session[] {
   const type = TYPE_FOR_CALENDAR[calendar];
   const byId = new Map<string, Session>();
   for (const centre of body.center_events) {
@@ -98,6 +275,7 @@ export function normalizeEvents(body: EventsBody, calendar: CalendarId): Session
         activityId: event.event_item_id,
         url: safeCityUrl(event.activity_detail_url),
         searchText: foldText(`${title} ${centreName} ${facility}`),
+        audience: titleAges(title)?.audience ?? audiences?.get(event.event_item_id) ?? null,
       });
     }
   }
@@ -137,6 +315,7 @@ export function packSessions(sessions: readonly Session[]): PackedActivity[] {
       facility: s.facility,
       activityId: s.activityId,
       url: s.url,
+      audience: s.audience,
     };
     const key = JSON.stringify(rest);
     let packed = byKey.get(key);
@@ -152,6 +331,8 @@ export function unpackSessions(packed: readonly PackedActivity[]): Session[] {
     packed.flatMap(({ times, ...rest }) =>
       times.map(([start, end]) => ({
         ...rest,
+        // Lists cached before audiences existed have none.
+        audience: rest.audience ?? null,
         id: sessionId(rest.type, rest.activityId, start),
         start,
         end,

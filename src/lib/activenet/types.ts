@@ -8,8 +8,8 @@
 export type LocalDateTime = string;
 export const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 
-/** The calendars this app reads: 1 = drop-in, 3 = enroll online. */
-export type CalendarId = 1 | 3;
+/** The calendars this app reads: 1 = drop-in, 2 = library programs, 3 = enroll online. */
+export type CalendarId = 1 | 2 | 3;
 
 export interface Envelope<Body> {
   headers: {

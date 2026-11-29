@@ -29,33 +29,22 @@
   margin-top: 4px;
 }
 
-/* "Ages 9–12" */
-.ages {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 0.9375rem;
+/* The spots pill and Enroll on one row where the card has room, as EnrollPanel. */
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 12px;
 }
 
-/* "12 spots left" in the top row, beside Share. */
-.spots {
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.6;
-  white-space: nowrap;
+.bottom > * {
+  flex: 1 1 340px;
+  min-width: 0;
 }
 
-.spots[data-level="open"] {
-  color: var(--open);
-}
-
-.spots[data-level="few"] {
-  color: var(--few);
-}
-
-.spots[data-level="full"] {
-  color: var(--full);
-}
-
-.enroll {
-  margin-top: 10px;
+.bottom > .spots {
+  display: flex;
+  flex: 0 1 auto;
+  margin: 0;
 }

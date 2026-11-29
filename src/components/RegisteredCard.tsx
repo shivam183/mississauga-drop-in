@@ -1,12 +1,14 @@
 import { iconFor, iconTint } from "@/models/activities";
 import { spotsLeftText, type EnrollState } from "@/models/availability";
 import { agesLabel, type Program } from "@/models/registered";
+import { audienceForLabel } from "@/models/session";
 import { DetailsLink } from "./DetailsPreview";
 import { EnrollButton } from "./EnrollButton";
 import { ProgramWaitlist } from "./ProgramWaitlist";
 import styles from "./RegisteredCard.module.css";
 import cardStyles from "./SessionCard.module.css";
 import { ShareButton } from "./ShareButton";
+import { SpotsPill } from "./SpotsLeft";
 
 /**
  * One registered program, compact: when it meets and its dates (with spots and
@@ -22,6 +24,7 @@ export function RegisteredCard({ program }: { program: Program }) {
   const spots = status.state === "full" ? "Full" : spotsLeftText(status.spots);
   const whenLine = [when, dates].filter(Boolean).join(" · ");
   const icon = iconFor(program.name);
+  const ages = program.ages ? agesLabel(program.ages) : "";
   const state: EnrollState =
     status.state === "full"
       ? { state: "full" }
@@ -45,10 +48,13 @@ export function RegisteredCard({ program }: { program: Program }) {
             when
           )}
         </p>
+        {/* The ages pill beside Share, as on drop-in and library cards. */}
         <div className={cardStyles.actions}>
-          <span className={styles.spots} data-level={level}>
-            {spots}
-          </span>
+          {ages && (
+            <span className={cardStyles.ages} data-tone={audienceForLabel(ages) ?? undefined}>
+              {ages}
+            </span>
+          )}
           <ShareButton
             title={program.name}
             text={[program.name, whenLine, program.centre].filter(Boolean).join("\n")}
@@ -87,18 +93,21 @@ export function RegisteredCard({ program }: { program: Program }) {
         <span aria-hidden="true">📍 </span>
         {program.centre}
       </p>
-      {program.ages && <p className={styles.ages}>{agesLabel(program.ages)}</p>}
-      {state.state === "full" ? (
-        <ProgramWaitlist id={program.id} className={styles.enroll} />
-      ) : (
-        <div className={styles.enroll}>
+      {/* Spots and Enroll on one bottom row where there's room, as on an enroll-online session card. */}
+      <div className={styles.bottom}>
+        <p className={styles.spots} data-level={level}>
+          <SpotsPill level={level}>{spots}</SpotsPill>
+        </p>
+        {state.state === "full" ? (
+          <ProgramWaitlist id={program.id} className="" />
+        ) : (
           <EnrollButton
             state={state}
             cityUrl={program.cityUrl}
             reminderHref={`/registered/${program.id}/reminder`}
           />
-        </div>
-      )}
+        )}
+      </div>
     </article>
   );
 }

@@ -44,7 +44,12 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  flex-shrink: 0;
+  /*
+   * The time (or a program's days) wraps first; only once it can't does the ages
+   * pill give way (cut with "…"), so the card never grows past the screen.
+   */
+  flex-shrink: 0.001;
+  min-width: 0;
 }
 
 /* Icon only, sized for a thumb. "Copied" floats below it, so nothing shifts. */
@@ -131,9 +136,101 @@
   text-decoration-color: currentColor;
 }
 
+/* "📍" then a column for the centre (and, on session cards, its room), so wrapped lines line up. */
 .where {
+  display: flex;
+  column-gap: 0.3em;
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.where > [aria-hidden="true"] {
+  flex: none;
+}
+
+.whereText {
+  min-width: 0;
+}
+
+/*
+ * "Ages 18+": who it's for, a pill coloured by group with the emoji circles'
+ * tints (kept away from green, amber and red, which mean spots), and a border
+ * mixed from the tint and the text colour, so it shows in both themes.
+ */
+.ages {
+  --age-bg: var(--surface);
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 1px 9px;
+  border: 1px solid color-mix(in srgb, var(--age-bg) 65%, var(--text));
+  border-radius: 999px;
+  background: var(--age-bg);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.ages[data-tone="preschool"] {
+  --age-bg: var(--tint-camp);
+}
+.ages[data-tone="youth"] {
+  --age-bg: var(--tint-ball);
+}
+.ages[data-tone="teen"] {
+  --age-bg: var(--tint-ice);
+}
+.ages[data-tone="family"] {
+  --age-bg: var(--tint-fitness);
+}
+.ages[data-tone="adult"] {
+  --age-bg: var(--tint-water);
+}
+.ages[data-tone="older"] {
+  --age-bg: var(--dropin-bg);
+}
+
+/*
+ * Beside Share where the top row has room for it without breaking the time
+ * (measured on every card: from 375px, or 414px for a time across noon), else
+ * at the end of the 📍 line. One of the two shows.
+ */
+.agesTop {
+  display: none;
+}
+
+.agesInline {
+  display: inline-block;
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+
+/* Under a room it starts its own line: lined up with it. */
+.facility + .agesInline {
+  margin: 4px 0 0;
+}
+
+@media (min-width: 375px) {
+  .card:not(.longTime) .agesTop {
+    display: inline-block;
+  }
+
+  .card:not(.longTime) .agesInline {
+    display: none;
+  }
+}
+
+@media (min-width: 414px) {
+  .agesTop {
+    display: inline-block;
+  }
+
+  .agesInline {
+    display: none;
+  }
 }
 
 .centre {
@@ -146,7 +243,9 @@
   text-decoration: underline;
 }
 
+/* The room: its own line under the centre's name. */
 .facility {
+  display: block;
   color: var(--muted);
 }
 
