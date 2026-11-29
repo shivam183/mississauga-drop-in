@@ -70,18 +70,14 @@ function batches<T>(items: readonly T[], size: number): T[][] {
 }
 
 /**
- * Sessions of the given types (default the drop-in list), merged into one list. The merged
- * list is cached too, so a page render or API call is one cache read instead
- * of one per batch plus a merge and sort. A list with failed centres is only
- * kept for a minute so they're retried soon.
- */
-/**
  * Refreshed once a day, at 7 am Toronto time (the first request after 7 gets the
  * old list and starts the refresh); ended sessions are hidden at render time anyway.
- * A list with failed centres is kept a minute so they're retried soon.
+ * A list with failed centres is retried after 15 minutes, not every minute: each
+ * retry rewrites the whole list (about 1 MB) to the shared cache, and a City
+ * outage on 2026-11-25 cost a day's worth of writes in one hour that way.
  */
 function scheduleLifetime(failed: boolean) {
-  if (failed) return cacheLife("minutes");
+  if (failed) return cacheLife({ stale: 60, revalidate: 900, expire: 3600 });
   const untilSeven = secondsUntilTorontoHour(7, new Date());
   cacheLife({ stale: 300, revalidate: untilSeven, expire: untilSeven + 86_400 });
 }

@@ -36,6 +36,31 @@ async function getActivityInfo(activityId: number): Promise<ActivityInfo> {
 }
 
 /**
+ * A centre's name, address and phone: the centre on the City's details of one
+ * of its activities (a drop-in if any). Shared across instances and kept a
+ * week, so a centre page reads this small entry, not the whole schedule (about
+ * 1 MB, which every regeneration of the page's shell used to read). Null if
+ * the centre has no sessions listed; a failed lookup throws and isn't cached.
+ */
+async function remoteCentreContact(centreId: number): Promise<ActivityInfo["centre"]> {
+  "use cache: remote"; // under 1 KB
+  cacheLife("weeks");
+  cacheTag("info", `centre-${centreId}`);
+  const { sessions } = await getAreaSchedule("dropin");
+  const here = sessions.filter((s) => s.centreId === centreId);
+  const pick = here.find((s) => s.type === "dropin") ?? here[0];
+  return pick ? (await getActivityInfo(pick.activityId)).centre : null;
+}
+
+/** This instance's memory first, then the shared entry above. */
+export async function getCentreContact(centreId: number): Promise<ActivityInfo["centre"]> {
+  "use cache";
+  cacheLife("weeks");
+  cacheTag("info", `centre-${centreId}`);
+  return remoteCentreContact(centreId);
+}
+
+/**
  * One activity's sessions (ended ones included), so an open doesn't scan the
  * whole schedule. Memory only: it's derived from the cached schedule.
  */
