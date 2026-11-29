@@ -1,8 +1,6 @@
 /*
- * Spots ("● 13 spots left · as of 9:46 pm ↻") and the button on one row where
- * the card has room, the button filling the rest; it wraps below once it
- * would get under 340px (enough for "Opens Nov 29, 7 AM" with Remind me). The
- * card's width decides, not the window's (desktop cards sit beside filters).
+ * The bottom of an enroll card: Enroll now, or "Opens Nov 29, 7 AM" with Remind me
+ * (the spots pill is beside the time). The button fills the card's width.
  */
 .panel {
   display: flex;
@@ -17,19 +15,7 @@
   min-width: 0;
 }
 
-.panel > .spots {
-  flex: 0 1 auto;
-}
-
-.panel .asOf {
-  margin-left: 0;
-}
-
-.panel .refresh {
-  margin-right: 0;
-}
-
-/* "(● 12 spots left)   as of 3:42 pm ↻" on one row. */
+/* "(● 49 spots ↻)": the pill, on its own line where it sits. */
 .spots {
   display: flex;
   flex-wrap: wrap;
@@ -116,12 +102,6 @@
 }
 
 /* When it was checked, quiet and to the right, with the refresh after it. */
-.asOf {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
 .error {
   color: var(--muted);
   font-style: italic;
@@ -149,6 +129,40 @@
   }
 }
 
+/*
+ * A card's top row: "(● 49 spots left ↻)", the refresh inside the pill in its colour.
+ * Drawn 22px; its tap area reaches past the pill to 40px, which the card's top row has room for.
+ */
+.compact {
+  min-height: 0;
+}
+
+/* Tighter on the right only around the ↻ (a registered program's pill has none). */
+.compact .level:has(.refresh) {
+  padding-right: 4px;
+}
+
+/* While checking: a pill-sized placeholder, not the panel's long bar. */
+.compact .skeleton {
+  width: 5.5rem;
+  height: 1.625rem;
+  border-radius: 999px;
+}
+
+.compact .refresh {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  color: inherit;
+}
+
+.compact .refresh::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+
 .refresh:disabled {
   cursor: progress;
   opacity: 0.6;
@@ -173,12 +187,6 @@
   .spinning {
     animation: none;
   }
-}
-
-.refreshError {
-  flex-basis: 100%;
-  color: var(--full);
-  font-size: 0.875rem;
 }
 
 .skeleton {

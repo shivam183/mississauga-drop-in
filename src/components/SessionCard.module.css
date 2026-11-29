@@ -35,6 +35,24 @@
   gap: 8px;
 }
 
+/*
+ * A session card's top row: the time, then its status pill at the right edge. At 18px the
+ * longest time ("11:15 AM – 12:45 PM", 180px) and "● 49 spots ↻" (115px) share one line
+ * from a 375px phone; narrower, the pill wraps under the time. (A registered card keeps
+ * .top: days, ages and Share.)
+ */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.status .time {
+  margin-right: auto;
+  font-size: 1.125rem;
+}
+
 .time {
   margin: 0;
   font-size: 1.375rem;
@@ -198,44 +216,31 @@
   --age-bg: var(--dropin-bg);
 }
 
-/*
- * Beside Share where the top row has room for it without breaking the time
- * (measured on every card: from 375px, or 414px for a time across noon), else
- * at the end of the 📍 line. One of the two shows.
- */
-.agesTop {
-  display: none;
+/* The name, then its ages pill, centred on the name's line; the pill wraps under a long name. */
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
 }
 
-.agesInline {
-  display: inline-block;
-  margin-left: 6px;
-  vertical-align: 1px;
+.name .ages {
+  max-width: 100%;
 }
 
-/* Under a room it starts its own line: lined up with it. */
-.facility + .agesInline {
-  margin: 4px 0 0;
-}
-
-@media (min-width: 375px) {
-  .card:not(.longTime) .agesTop {
-    display: inline-block;
-  }
-
-  .card:not(.longTime) .agesInline {
-    display: none;
-  }
-}
-
-@media (min-width: 414px) {
-  .agesTop {
-    display: inline-block;
-  }
-
-  .agesInline {
-    display: none;
-  }
+/* "Drop-in" beside Share: the spots pill's shape and size, in the drop-in violet. */
+.dropIn {
+  margin: 0;
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--dropin-text) 30%, transparent);
+  border-radius: 999px;
+  background: var(--dropin-bg);
+  color: var(--dropin-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
 }
 
 .centre {

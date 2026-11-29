@@ -2,7 +2,7 @@
 
 import { formatCheckedAt } from "@/lib/format";
 import { spotsLeftText } from "@/models/availability";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import type { AvailabilityEntry } from "./AvailabilityProvider";
 import styles from "./EnrollPanel.module.css";
 
@@ -23,28 +23,32 @@ export function SpotsPill({
 }
 
 /**
- * "(● 12 spots left)   as of 3:42 pm ↻": a pill coloured by level (but always
- * spelled out), then when it was checked and a quiet refresh, on one row.
+ * "(● 49 spots ↻)": a pill coloured by level (but always spelled out) with a quiet
+ * refresh inside, beside a card's time and in the details popup. When it was checked
+ * is in the refresh button's name and tooltip, not on screen.
  */
 export function SpotsLeft({
   entry,
   onRefresh,
   refreshState,
+  ref,
 }: {
   entry: AvailabilityEntry;
   onRefresh: () => void;
   refreshState: string | undefined;
+  ref?: Ref<HTMLParagraphElement>;
 }) {
+  const spotsClass = `${styles.spots} ${styles.compact}`;
   if (entry.phase === "error") {
     return (
-      <p className={`${styles.spots} ${styles.error}`} role="status">
+      <p ref={ref} className={`${spotsClass} ${styles.error}`} role="status">
         {entry.message}
       </p>
     );
   }
   if (entry.phase !== "ready") {
     return (
-      <p className={styles.spots} aria-busy="true">
+      <p ref={ref} className={spotsClass} aria-busy="true">
         {/* Animated only while the lookup is in flight, not while off screen and idle. */}
         <span className={`${styles.skeleton}${entry.phase === "loading" ? " shimmer" : ""}`} />
         <span className="visually-hidden">Checking spots left…</span>
@@ -58,43 +62,49 @@ export function SpotsLeft({
       ? "Full"
       : spaces.level === "unknown"
         ? (spaces.text ?? "Spots unknown")
-        : spotsLeftText(spaces.count);
+        : // "49 spots": a card's top row is tight, and the colour and ↻ say it's live.
+          spotsLeftText(spaces.count).replace(/ left$/, "");
   const refreshing = refreshState === "";
+  const checked = formatCheckedAt(checkedAt);
+  const refreshButton = (
+    <button
+      type="button"
+      className={styles.refresh}
+      onClick={onRefresh}
+      disabled={refreshing}
+      aria-label={`Refresh spots left, checked ${checked}`}
+      title={`Checked ${checked}${refreshState ? `. ${refreshState}` : ""}. Refresh`}
+    >
+      {/* An icon, not the ↻ character: a glyph's box isn't square, so it wobbled as it spun. */}
+      <svg
+        viewBox="0 0 24 24"
+        width="14"
+        height="14"
+        aria-hidden="true"
+        className={refreshing ? styles.spinning : undefined}
+      >
+        <path
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          // An open circle with the arrowhead on its end, a clear gap before the start.
+          d="M20 12a8 8 0 1 1-5.5-7.6M11.6 1.6l3 2.8-3.2 2.6"
+        />
+      </svg>
+    </button>
+  );
 
   return (
-    <p className={styles.spots} role="status" aria-live="polite">
-      <SpotsPill level={spaces.level}>{label}</SpotsPill>
-      <span className={styles.asOf}>
-        <span className="visually-hidden">, </span>as of {formatCheckedAt(checkedAt)}
+    <p ref={ref} className={spotsClass} role="status" aria-live="polite">
+      <span className={`${styles.level} ${styles[spaces.level]}`}>
+        <span aria-hidden="true" className={styles.dot} />
+        {label}
+        {refreshButton}
       </span>
-      <button
-        type="button"
-        className={styles.refresh}
-        onClick={onRefresh}
-        disabled={refreshing}
-        aria-label="Refresh spots left"
-        title="Refresh spots left"
-      >
-        {/* An icon, not the ↻ character: a glyph's box isn't square, so it wobbled as it spun. */}
-        <svg
-          viewBox="0 0 24 24"
-          width="18"
-          height="18"
-          aria-hidden="true"
-          className={refreshing ? styles.spinning : undefined}
-        >
-          <path
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            // An open circle with the arrowhead on its end, a clear gap before the start.
-            d="M20 12a8 8 0 1 1-5.5-7.6M11.6 1.6l3 2.8-3.2 2.6"
-          />
-        </svg>
-      </button>
-      {refreshState && <span className={styles.refreshError}>{refreshState}</span>}
+      {/* A failed refresh: said, and in the button's tooltip, but no room to show it. */}
+      {refreshState && <span className="visually-hidden">{refreshState}</span>}
     </p>
   );
 }
