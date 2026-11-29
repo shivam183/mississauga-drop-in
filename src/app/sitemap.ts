@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...ALL_CENTRES.map(({ name }) => `/centres/${centreSlug(name)}`),
   ].map((path) => ({
     url: `${SITE_URL}${path}`,
-    changeFrequency: "hourly",
+    // The lists refresh once a day (7 am); "hourly" only invited crawlers back 24x as often.
+    changeFrequency: "daily",
   }));
 }

@@ -4,10 +4,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ExternalLink } from "@/components/ExternalLink";
 import { SearchSkeleton, SearchView } from "@/components/SearchView";
-import { getActivity } from "@/lib/activity";
+import { getCentreContact } from "@/lib/activity";
 import { ALL_CENTRES, centreBySlug, centreSlug } from "@/lib/centres";
-import { toTorontoLocal } from "@/lib/dates";
-import { getSchedule } from "@/lib/schedule";
 import { telHref } from "@/models/phones";
 
 // One static page per centre; any other slug is a notFound() below, as on /[activity].
@@ -62,16 +60,20 @@ async function CentreBody({ params, searchParams }: PageProps<"/centres/[slug]">
 }
 
 /**
- * Address and phone from the City's details of the centre's next session
- * (a drop-in if any: their details are cached a day). Left out if there's none.
+ * Address and phone from the City's details of one of the centre's activities
+ * (getCentreContact, a small entry kept a week). Rendered per request, not in
+ * the prerendered shell, so regenerating the shell reads nothing. Left out if
+ * there's none or the lookup fails.
  */
 async function CentreContact({ centreId }: { centreId: number }) {
-  const { sessions } = await getSchedule();
   await connection();
-  const now = toTorontoLocal(new Date());
-  const here = sessions.filter((s) => s.centreId === centreId && s.end > now);
-  const next = here.find((s) => s.type === "dropin") ?? here[0];
-  const info = next && (await getActivity(next.activityId))?.info?.centre;
+  const info = await getCentreContact(centreId).catch((error: unknown) => {
+    console.error(
+      `[centre] contact failed for ${centreId}:`,
+      error instanceof Error ? error.message : error,
+    );
+    return null;
+  });
   if (!info?.address) return null;
   const listing = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${info.name}, ${info.address}`)}`;
   return (

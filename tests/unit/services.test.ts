@@ -9,7 +9,7 @@ import { setActiveNetClient } from "@/lib/activenet";
 import { createActiveNetClient } from "@/lib/activenet/client";
 import { createThrottle } from "@/lib/activenet/throttle";
 import type { Envelope, EventsBody, EventsQuery } from "@/lib/activenet/types";
-import { getActivity } from "@/lib/activity";
+import { getActivity, getCentreContact } from "@/lib/activity";
 import { getAvailability, MAX_AVAILABILITY_IDS } from "@/lib/availability";
 import { CENTRES_BY_TYPE } from "@/lib/centres";
 import { CENTRES_PER_REQUEST, getAreaSchedule, getSchedule } from "@/lib/schedule";
@@ -135,6 +135,18 @@ afterEach(() => {
   setActiveNetClient();
 });
 
+describe("getCentreContact", () => {
+  it("reads a centre's address from one of its drop-ins; none for a centre with no sessions", async () => {
+    const { sessions } = await getSchedule();
+    const dropIn = sessions.find((s) => s.centreId === 290 && s.type === "dropin")!;
+    DETAIL[dropIn.activityId] = "detail.1.json";
+    const contact = await getCentreContact(290);
+    expect(contact?.address).toBeTruthy();
+    expect(requests.some((u) => u.includes(`/activity/detail/${dropIn.activityId}?`))).toBe(true);
+    expect(await getCentreContact(999_999)).toBeNull();
+  });
+});
+
 describe("getSchedule", () => {
   it("loads both calendars in batches and merges them", async () => {
     const { sessions, failedCentres } = await getSchedule();
@@ -179,8 +191,9 @@ describe("getSchedule", () => {
     );
     expect(sessions.length).toBeGreaterThan(0);
     expect(sessions.every((s) => s.type === "dropin")).toBe(true);
-    // A list with failures is cached only briefly, so the failed centres are retried soon.
-    expect(cacheLife).toHaveBeenLastCalledWith("minutes");
+    // A list with failures is cached briefly, so the failed centres are retried in 15
+    // minutes (not every minute: each retry rewrites the whole list to the shared cache).
+    expect(cacheLife).toHaveBeenLastCalledWith(expect.objectContaining({ revalidate: 900 }));
   });
 });
 
