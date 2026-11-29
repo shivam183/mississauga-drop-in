@@ -306,6 +306,7 @@ test("the X button clears the search", ANY_SIZE, async ({ page }) => {
   await expect(box).toHaveValue("");
   await expect(box).not.toBeFocused(); // no keyboard popping up on phones
   await expect(page.getByRole("button", { name: "Clear search" })).toHaveCount(0);
+  await expect(page.locator("#q-status")).toHaveText(""); // no "Searching…" for an empty box
 });
 
 test(

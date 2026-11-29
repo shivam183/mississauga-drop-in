@@ -106,8 +106,17 @@
 /* Share and ✕ in the top row: one size, small enough to sit level with the badge. */
 .headActions > button,
 .headActions > a {
+  position: relative;
   width: 36px;
   height: 36px;
+}
+
+/* But 44px to a thumb: 4px all round, which the 8px gap between them leaves room for. */
+.headActions > button::after,
+.headActions > a::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
 }
 
 .headActions svg {
