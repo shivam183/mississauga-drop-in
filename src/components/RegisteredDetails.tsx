@@ -4,8 +4,8 @@ import { formatMonthDay } from "@/lib/format";
 import { getProgram, type ProgramDetails as Details } from "@/lib/registered";
 import { iconFor, iconTint } from "@/models/activities";
 import { spotsLeftText } from "@/models/availability";
-import { formatDateSpan, type Fee } from "@/models/registered";
-import { facts, Notes, Warning, WhereRow } from "./ActivityDetails";
+import { formatDateSpan, splitMeeting, type Fee } from "@/models/registered";
+import { Facts, Notes, Warning, WhereRow } from "./ActivityDetails";
 import styles from "./ActivityDetails.module.css";
 import { DETAILS_TITLE_ID } from "./detailsIds";
 import { PreviewShown } from "./DetailsPreview";
@@ -121,9 +121,11 @@ export function RegisteredDetails({
     enroll.state === "enroll" || enroll.state === "opens" || enroll.state === "waitlist";
   const centreName = info.centre?.name ?? "";
   const Heading = page ? "h1" : "h2";
-  const factList = facts(info);
   const spots = spotsText(program);
-  const dates = formatDateSpan(info.firstDate, info.lastDate);
+  // The program's dates; without them, its one meeting's (they're the same thing then).
+  const dates =
+    formatDateSpan(info.firstDate, info.lastDate) ||
+    (meetings.length === 1 ? meetings[0].dates : "");
   const when = meetings.length > 0 ? meetings : dates ? [{ time: "", dates }] : [];
   const icon = iconFor(info.name);
   const tint = iconTint(icon);
@@ -134,6 +136,8 @@ export function RegisteredDetails({
     days.length > 0
       ? `Doesn't run on ${days.length > 1 ? `${days.slice(0, -1).join(", ")} and ${days.at(-1)}` : days[0]}.`
       : "";
+  const classes = info.sessionCount && info.sessionCount > 1 ? `${info.sessionCount} classes` : "";
+  const spanLabel = [dates, classes].filter(Boolean).join(" · ");
   const firstWhen = when[0] ? [when[0].time, when[0].dates].filter(Boolean).join(" · ") : "";
 
   return (
@@ -160,31 +164,30 @@ export function RegisteredDetails({
           )}
           {info.name}
         </Heading>
-        {factList.length > 0 && (
-          <ul className={styles.facts} aria-label="About this program">
-            {factList.map((f) => (
-              <li key={f.text} className={f.age ? `${styles.fact} ${styles.age}` : styles.fact}>
-                {f.age && <span aria-hidden="true">👤 </span>}
-                {f.text}
-              </li>
-            ))}
-          </ul>
-        )}
+        <Facts info={info} season />
 
         <section className={styles.session} data-tint={tint} aria-label="When and where">
-          {/* Spots sit top right, on the label's line, like the card's top row. */}
-          <div className={styles.labelRow}>
-            <p className={styles.label}>
-              {info.sessionCount && info.sessionCount > 1 ? `${info.sessionCount} classes` : "When"}
-            </p>
-            {spots && <SpotsPill level={program.spaces.level}>{spots}</SpotsPill>}
-          </div>
-          {when.map((m) => (
-            <div key={`${m.time}|${m.dates}`}>
-              {m.time && <p className={styles.when}>{m.time}</p>}
-              {m.dates && <p className={styles.meetingDates}>{m.dates}</p>}
+          {/* As a session's: the dates and how many classes, spots top right; then
+              each meeting's days and time, with its dates only where they differ. */}
+          {(spanLabel || spots) && (
+            <div className={styles.top}>
+              <p className={styles.day}>{spanLabel}</p>
+              {spots && <SpotsPill level={program.spaces.level}>{spots}</SpotsPill>}
             </div>
-          ))}
+          )}
+          {when.map((m) => {
+            const { days, clock } = splitMeeting(m.time);
+            const own = m.dates && m.dates !== dates ? m.dates : "";
+            const label = [days, own].filter(Boolean).join(" · ");
+            return (
+              (label || clock) && (
+                <div key={`${m.time}|${m.dates}`} className={styles.meeting}>
+                  {label && <p className={styles.meetingDays}>{label}</p>}
+                  {clock && <p className={styles.when}>{clock}</p>}
+                </div>
+              )
+            );
+          })}
           {centreName && (
             <WhereRow
               centreName={centreName}
@@ -204,22 +207,10 @@ export function RegisteredDetails({
                 <strong>Payment plan:</strong> {program.plan}
               </p>
             )}
-            <p className={styles.summary}>
-              What you pay depends on residency and memberships; ActiveMississauga shows your price
-              when you enroll.
-            </p>
           </section>
         )}
 
-        {info.description && (
-          <section aria-labelledby="details-about">
-            <h3 id="details-about" className={styles.heading}>
-              About
-            </h3>
-            <p className={styles.text}>{info.description}</p>
-          </section>
-        )}
-
+        {/* After the fees: the days it doesn't run, then the City's notes ("in the Mattamy Dome…"). */}
         {skipped && (
           <section aria-labelledby="details-days-off">
             <h3 id="details-days-off" className={styles.heading}>
@@ -235,6 +226,15 @@ export function RegisteredDetails({
               Good to know
             </h3>
             <Notes text={info.notes} />
+          </section>
+        )}
+
+        {info.description && (
+          <section aria-labelledby="details-about">
+            <h3 id="details-about" className={styles.heading}>
+              About
+            </h3>
+            <p className={styles.text}>{info.description}</p>
           </section>
         )}
       </div>

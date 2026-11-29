@@ -202,6 +202,13 @@ export function skippedDates(body: MeetingDatesBody): string[] {
   return [...new Set(dates)].sort();
 }
 
+/** "Mon, Tue, Wed · 7:30 – 9 AM" -> days "Mon, Tue, Wed", clock "7:30 – 9 AM" (see meetingLines). */
+export function splitMeeting(time: string): { days: string; clock: string } {
+  const at = time.lastIndexOf(" · ");
+  if (at >= 0) return { days: time.slice(0, at), clock: time.slice(at + 3) };
+  return /\d/.test(time) ? { days: "", clock: time } : { days: time, clock: "" };
+}
+
 const clock = (value: unknown) =>
   typeof value === "string" && /^\d{2}:\d{2}:\d{2}$/.test(value) ? value : "";
 

@@ -254,7 +254,15 @@ export function DetailsLoading({ close }: { close: ReactNode }) {
               data-tint={iconTint(icon)}
               aria-label="This session"
             >
-              <p className={styles.when}>{preview.when}</p>
+              {/* A session's "Today · 3:30 – 5 PM" as the loaded box lays it out: day, then time. */}
+              {preview.type !== "program" && preview.when.includes(" · ") ? (
+                <>
+                  <p className={styles.day}>{preview.when.split(" · ")[0]}</p>
+                  <p className={styles.when}>{preview.when.split(" · ").slice(1).join(" · ")}</p>
+                </>
+              ) : (
+                <p className={styles.when}>{preview.when}</p>
+              )}
               <p className={styles.where}>
                 <span aria-hidden="true">📍</span>
                 {preview.where}

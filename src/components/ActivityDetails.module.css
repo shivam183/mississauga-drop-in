@@ -188,27 +188,29 @@
   font-size: 1.375rem;
 }
 
+/* One line under the name: the ages chip, then "Sports · Female" in plain text,
+   flowing on after the chip like a sentence when it wraps. */
 .facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
   margin: 0;
-  padding: 0;
-  list-style: none;
+  line-height: 1.9;
 }
 
-.fact {
-  padding: 2px 8px;
-  border-radius: 8px;
-  background: var(--surface);
-  font-size: 0.875rem;
-}
-
-/* Ages stand out: tinted and bold. */
+/* Ages stand out: the one chip, tinted and bold. */
 .age {
+  display: inline-block;
+  margin-right: 8px;
+  line-height: 1.5;
+  padding: 2px 8px;
   border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 8px;
   background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  font-size: 0.875rem;
   font-weight: 700;
+}
+
+.factText {
+  color: var(--muted);
+  font-size: 0.9375rem;
 }
 
 /* When and where: washed in the activity's colour (data-tint), so it's what the eye finds first. */
@@ -224,59 +226,42 @@
   background: color-mix(in srgb, var(--tint) 55%, var(--bg));
 }
 
-.label {
-  margin: 0 0 2px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+/*
+ * The box's top row, as on the cards: the day (a session's "Tomorrow · Mon Nov 30",
+ * a program's "Sep 26 – Dec 12 · 12 classes") on the left, the spots pill on the
+ * right. On a narrow screen the pill drops to its own line, still on the right.
+ */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin-bottom: 2px;
+}
+
+.top > :not(.day) {
+  margin-left: auto;
+}
+
+.day {
+  margin: 0;
+  font-weight: 600;
 }
 
 .when {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   font-weight: 700;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
 
-/* The card's "On now" / "Starts in" colours, on its own line under the time
-   (beside it, the long time line wrapped unevenly on phones). */
+/* "On now" / "Starts in" in the card's colours, under the time. */
 .soon {
   composes: soon from "./SessionCard.module.css";
-  display: block;
   margin-top: 2px;
   font-size: 1rem;
-}
-
-/*
- * "NEXT" or "12 CLASSES" on the left, the spots pill on the right (an enroll
- * session's with "as of" and ↻); on a narrow screen the spots drop to their
- * own line rather than squeeze.
- */
-.labelRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 12px;
-}
-
-/*
- * The spots reach up into the box's padding, so the row is no taller than the
- * label alone, and their bottom stays clear of the time below.
- */
-.labelRow > :not(.label) {
-  margin-top: -11px;
-}
-
-.labelRow {
-  margin-bottom: 3px;
-}
-
-.spots {
-  margin-left: auto;
 }
 
 /* ↻ keeps its 40px tap area the same way. */
@@ -529,9 +514,15 @@ button.iconLink {
   text-align: left;
 }
 
-/* A program's "Sep 26 – Dec 12", on its own line under the time, like the card: text colour, since blue reads as a link. */
-.meetingDates {
+/* A program's meetings, each like the box's top: its days (and own dates) small, the time large. */
+.meeting + .meeting {
+  margin-top: 8px;
+}
+
+.meetingDays {
   margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
