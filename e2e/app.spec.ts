@@ -44,7 +44,7 @@ test("results are grouped by day and lead with time and centre", async ({ page }
   await expect(card.locator("time")).toHaveText(
     /^\d{1,2}(:\d{2})?( [AP]M)? – \d{1,2}(:\d{2})? [AP]M$/,
   );
-  await expect(card.getByRole("link", { name: "Burnhamthorpe Community Centre" })).toBeVisible();
+  await expect(card.getByText("Burnhamthorpe Community Centre", { exact: true })).toBeVisible();
 });
 
 test(
@@ -111,6 +111,15 @@ test("the filters in use show as pills that each remove their filter", async ({
   const filters = page.getByRole("region", { name: "Filters" });
   await expect(filters.getByRole("checkbox", { name: /Morning/ })).not.toBeChecked();
   await expect(filters.getByRole("checkbox", { name: /Evening/ })).toBeChecked();
+});
+
+test("with no matches, it suggests changing only the filters in use", async ({ page }) => {
+  await page.goto("/?q=zzzz&from=2030-01-01&to=2030-01-01");
+  await expect(page.getByText("No upcoming sessions match.")).toBeVisible();
+  await expect(
+    page.getByText("Try fewer or different words or another day, or clear all filters."),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "clear all filters" })).toHaveAttribute("href", "/");
 });
 
 test("the day row picks Today, Tomorrow, the weekend or any day in one tap", async ({ page }) => {
@@ -221,8 +230,13 @@ test("a centre page lists only its sessions, with its address; Browse links to i
   await expect(page.getByRole("link", { name: /1500 Gulleden Drive/ })).toBeVisible(); // the mock's detail
   const cards = page.getByRole("article");
   await expect(cards.first()).toBeVisible();
+  // Each card's centre: the first line beside its 📍.
   const centres = await cards.evaluateAll((els) =>
-    els.map((e) => e.querySelector('a[title$="to the filter"]')?.textContent),
+    els.map(
+      (e) =>
+        [...e.querySelectorAll("p")].find((p) => p.textContent?.startsWith("📍"))?.children[1]
+          ?.children[0]?.textContent,
+    ),
   );
   expect(new Set(centres)).toEqual(new Set(["Burnhamthorpe Community Centre"]));
 });
@@ -303,7 +317,7 @@ test(
     // "49 spots" beside the time; when it was checked is in the refresh button's name.
     await expect(first.getByText(/^\d+ spots?$/)).toBeVisible();
     await expect(
-      first.getByRole("button", { name: /^Refresh spots left, checked \d{1,2}:\d{2} [ap]m$/ }),
+      first.getByRole("button", { name: /^Refresh spots left, checked \d{1,2}:\d{2} [AP]M$/ }),
     ).toBeVisible();
     const enroll = first.getByRole("link", { name: /Enroll now/ });
     await expect(enroll).toHaveAttribute(
@@ -586,49 +600,18 @@ test("centre picker: type to filter the list, pick one or more centres", async (
   await expect(centre).toHaveAttribute("placeholder", "All centres");
 });
 
-test("a card's centre name adds that centre to the filter", async ({ page }, testInfo) => {
-  await page.goto("/?type=enroll&q=pickle");
-  // A tap before hydration can be lost under load (the URL never changed); wait like the popup tests.
-  await hydrated(page);
-  await page
-    .getByRole("article")
-    .first()
-    .getByRole("link", { name: "Burnhamthorpe Community Centre" })
-    .click();
-  // Same list, other filters kept, centre added.
-  await expect(page).toHaveURL(/^[^?]*\/\?(?=.*type=enroll)(?=.*q=pickle)(?=.*centre=290)/);
-  if (isPhone(testInfo.project.name)) await page.getByRole("button", { name: /^Filters/ }).click();
-  await expect(page.getByRole("list", { name: "Chosen centres" }).getByRole("button")).toHaveText([
-    "Burnhamthorpe Community Centre ✕",
-  ]);
-});
-
-test("a quick tick and untick in the picker doesn't hide a card's centre link later", async ({
+test("a card's centre is plain text; the popup's More at link goes to the centre's sessions", async ({
   page,
-}, testInfo) => {
-  const phone = isPhone(testInfo.project.name);
-  await page.goto("/?type=enroll");
-  await hydrated(page); // the picker only opens once the page is interactive
-  if (phone) await page.getByRole("button", { name: /^Filters/ }).click();
-  const sheet = page.getByRole("region", { name: "Filters" });
-  await sheet.getByRole("combobox", { name: "Community centre" }).click();
-  const option = sheet.getByRole("option", { name: "Burnhamthorpe Community Centre" });
-  await option.click();
-  await option.click(); // untick before the URL has caught up
-  await page.keyboard.press("Escape"); // closes the list
-  await expect(page).not.toHaveURL(/centre=/);
-  if (phone) await page.keyboard.press("Escape"); // closes the sheet
-
-  await page
-    .getByRole("article")
-    .first()
-    .getByRole("link", { name: "Burnhamthorpe Community Centre" })
-    .click();
-  await expect(page).toHaveURL(/centre=290/);
-  if (phone) await page.getByRole("button", { name: /^Filters/ }).click();
-  await expect(page.getByRole("list", { name: "Chosen centres" }).getByRole("button")).toHaveText([
-    "Burnhamthorpe Community Centre ✕",
-  ]);
+}) => {
+  await page.goto("/?type=enroll&q=pickle");
+  await hydrated(page);
+  const card = page.getByRole("article").first();
+  // It used to add the centre to the filter, which only a hover tooltip said.
+  await expect(card.getByText("Burnhamthorpe Community Centre", { exact: true })).toBeVisible();
+  await expect(card.getByRole("link", { name: /Community Centre/ })).toHaveCount(0);
+  await card.getByRole("heading", { level: 3 }).getByRole("link").click();
+  const more = page.getByRole("dialog").getByRole("link", { name: /^More at Burnhamthorpe/ });
+  await expect(more).toHaveAttribute("href", /\/centres\/burnhamthorpe-community-centre$/);
 });
 
 test(
@@ -733,7 +716,9 @@ test(
   },
 );
 
-test("open enroll cards get a green stripe; full ones are faded", async ({ page }) => {
+test("full enroll cards are faded; open ones are plain (the spots pill says it)", async ({
+  page,
+}) => {
   const cards = await enrollCards(page);
   const [open, full] = [cards.nth(0), cards.nth(1)];
   await expect(open.getByText(/^\d+ spots?$/)).toBeVisible();
@@ -765,9 +750,10 @@ test("open enroll cards get a green stripe; full ones are faded", async ({ page 
       };
     });
 
+  // No coloured stripe down the edge: the green pill beside the time carries it.
   const openLook = await look(open);
-  expect(openLook.shadow).toContain(openLook.open);
-  expect(openLook.shadow).toContain("inset");
+  expect(openLook.shadow).toBe("none");
+  expect(openLook.background).not.toBe(openLook.surface);
 
   const fullLook = await look(full);
   expect(fullLook.shadow).toBe("none");
@@ -837,9 +823,11 @@ test("tapping anywhere on a card opens its details; its own links still work", a
   await enroll.close();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  // The centre name still does its own thing (filters, in this tab).
-  await card.getByRole("link", { name: /Community Centre/ }).click();
-  await expect(page).toHaveURL(/centre=\d+/);
+  // The centre name is part of the card too: a tap there opens the details (the card-wide
+  // link is on top of it, so tap the spot, as for the time).
+  const centre = (await card.getByText(/Community Centre$/).boundingBox())!;
+  await page.mouse.click(centre.x + centre.width / 2, centre.y + centre.height / 2);
+  await expect(page.getByRole("dialog")).toBeVisible();
   expect(context.pages()).toHaveLength(1);
 });
 
@@ -1298,7 +1286,7 @@ test.describe("library programs", () => {
     const cards = page.getByRole("article");
     // No type badge: every card here is a library program.
     await expect(cards.getByText(/^(Library|Drop-in|Enroll online)$/)).toHaveCount(0);
-    await expect(cards.first().getByRole("link", { name: "Burnhamthorpe Library" })).toBeVisible();
+    await expect(cards.first().getByText("Burnhamthorpe Library", { exact: true })).toBeVisible();
     await expect(cards.getByRole("link", { name: /Enroll now/ })).toHaveCount(0);
 
     // Its own chips, filtering in place.

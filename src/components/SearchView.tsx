@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { KNOWN_CENTRES } from "@/lib/centres";
 import { toTorontoLocal } from "@/lib/dates";
-import { formatDate, formatDayHeading } from "@/lib/format";
+import { formatDate, formatDayHeading, listOr } from "@/lib/format";
 import {
   hrefWith,
   PAGE_SIZE,
@@ -90,22 +90,11 @@ export async function SearchView({
         )}
 
         {matches.length === 0 && !state.session && (
-          <p className="muted">
-            Try fewer words, {area === "library" ? "another library" : "another type"}, or{" "}
-            <Link href={path}>clear all filters</Link>.
-          </p>
+          <NoMatchesHint tries={tries(state, defaults, area)} clearHref={path} />
         )}
 
         {page.days.map((group) => (
-          <DayGroup
-            key={group.date}
-            group={group}
-            now={now}
-            // A card's centre name adds that centre to the filter.
-            centreHref={(id) =>
-              hrefWith(path, state, { centreIds: [...new Set([...state.centreIds, id])] })
-            }
-          />
+          <DayGroup key={group.date} group={group} now={now} />
         ))}
 
         {page.more && (
@@ -168,6 +157,37 @@ function dropInPills(
         href: link({ centreIds: state.centreIds.filter((c) => c !== id) }),
       })),
   ];
+}
+
+/**
+ * What to change when nothing matches, from the filters actually in use (not what the
+ * page itself sets, like a centre page's centre): "fewer or different words", "another day"…
+ */
+function tries(state: SearchState, defaults: Partial<SearchState>, area: Area): string[] {
+  return [
+    state.q && state.q !== defaults.q && "fewer or different words",
+    (state.from || state.to) && "another day",
+    state.times.length > 0 && "another time of day",
+    state.age !== null && "another age",
+    state.type && state.type !== defaults.type && "another type",
+    state.centreIds.some((id) => !defaults.centreIds?.includes(id)) &&
+      (area === "library" ? "another library" : "more centres"),
+  ].filter((t): t is string => Boolean(t));
+}
+
+/** "Try another day or another age, or clear all filters." Nothing to try: the City hasn't listed any. */
+export function NoMatchesHint({ tries, clearHref }: { tries: string[]; clearHref: string }) {
+  return (
+    <p className="muted">
+      {tries.length > 0 ? (
+        <>
+          Try {listOr(tries)}, or <Link href={clearHref}>clear all filters</Link>.
+        </>
+      ) : (
+        "Nothing is listed right now. The City publishes about 6 to 8 weeks ahead."
+      )}
+    </p>
+  );
 }
 
 /** Placeholder shown while results load (part of the static shell). */

@@ -14,10 +14,10 @@
 }
 
 /* "Sep 26 – Dec 12", right under the time: for a program the dates matter as much. */
+/* Text colour, not the accent: in blue they read as a link. */
 .dates {
   margin: 0;
   font-weight: 700;
-  color: var(--accent);
 }
 
 .started {

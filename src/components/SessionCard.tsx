@@ -1,22 +1,17 @@
-import Link from "next/link";
 import type { LocalDateTime } from "@/lib/activenet/types";
 import { displayTitle, formatTimeRange, sessionWhen, startsLabel } from "@/lib/format";
 import { iconFor, iconTint } from "@/models/activities";
 import { audienceLabel, type Session } from "@/models/session";
 import { DetailsLink } from "./DetailsPreview";
 import { CardSpots, EnrollPanel } from "./EnrollPanel";
-import { LinkPending } from "./LinkPending";
 import styles from "./SessionCard.module.css";
 
 /** One result. Time first and largest, centre second, then spots and Enroll for "enroll" sessions. */
 export function SessionCard({
   session,
-  centreHref,
   now,
 }: {
   session: Session;
-  /** Where the centre name goes: the list filtered to that centre. */
-  centreHref: string;
   /** Toronto time when the page was rendered, for "On now" / "Starts in". */
   now: LocalDateTime;
 }) {
@@ -82,14 +77,10 @@ export function SessionCard({
         <span aria-hidden="true">📍</span>
         {/* One column beside the pin, so every line (a wrapped name, the room) lines up. */}
         <span className={styles.whereText}>
-          <Link
-            className={styles.centre}
-            href={centreHref}
-            title={`Add ${session.centreName} to the filter`}
-          >
-            {session.centreName}
-            <LinkPending />
-          </Link>
+          {/* Plain text: a tap opens the details like the rest of the card. It used to add
+              the centre to the filter, which only a hover tooltip said; the popup's
+              "More at …" link goes to the centre's sessions instead. */}
+          <span className={styles.centre}>{session.centreName}</span>
           {/* The room on its own line under the centre's name, so it never splits after a "·". */}
           {session.facility && (
             <span className={styles.facility}>

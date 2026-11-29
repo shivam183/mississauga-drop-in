@@ -32,6 +32,7 @@ import { LinkPending } from "./LinkPending";
 import { RegisteredCard } from "./RegisteredCard";
 import { ScrollTopButton } from "./ScrollTopButton";
 import { SearchBox } from "./SearchBox";
+import { NoMatchesHint } from "./SearchView";
 import { Hidden } from "./SearchControls";
 import styles from "./Search.module.css";
 
@@ -124,10 +125,18 @@ export async function RegisteredView({ searchParams }: { searchParams: Promise<R
         )}
 
         {results?.total === 0 && (
-          <p className="muted">
-            Try fewer words, another age or day, or{" "}
-            <Link href="/registered">clear all filters</Link>.
-          </p>
+          // Only what's in use: words, age, days, location, open spots, and (by default) seasons under way.
+          <NoMatchesHint
+            tries={[
+              state.q && "fewer or different words",
+              state.age !== null && "another age",
+              state.days.length > 0 && "other days",
+              state.centreIds.length > 0 && "another location",
+              state.open && "turning off Has open spots",
+              state.season === null ? "all seasons" : state.season !== "all" && "another season",
+            ].filter((t): t is string => Boolean(t))}
+            clearHref="/registered"
+          />
         )}
 
         {/* Cards are h3s, like drop-in cards under their day h2s; with no day groups (and the

@@ -370,6 +370,17 @@ From the design critique (2026-11-29) and review on a phone: the ages pill jumpe
 - Tried and dropped: two cards per row on desktop (rows of unequal cards left gaps, and cards got cramped), and a "No registration · first come, first served" line on drop-ins (the pill fits the card better).
 - **Acceptance:** e2e (phone and desktop): spots read "N spots" with the checked time in the refresh button's name, on cards and in the popup; refresh still fetches a new count; drop-in cards show a Drop-in pill; a `?session=` link shows one session; Registered cards have no Share, the spots pill on the days' line and ages in the heading. Page readiness in tests is now the filter form's Clear filters button (a button only once hydrated), since cards no longer have Share. Checked by eye at 320/360/375/390 (light and dark) and 1280px.
 
+**Spec: clearer cards and messages**
+
+From the design critique (2026-11-29), step "clarify":
+
+- **A card's centre is plain text.** Tapping it used to add the centre to the filter, which only a hover tooltip said (phones never show it); now a tap there opens the details like the rest of the card, and the popup's "More at …" link goes to the centre's sessions. `centreHref` is gone from `SessionCard`, `DayGroup` and `SearchView`.
+- **No stripe on enroll cards.** The green or amber edge repeated the spots pill beside the time (and was the design scan's only warning); full cards stay faded.
+- **Registered dates** ("Sep 26 – Dec 12") are in the text colour, not the accent blue that reads as a link.
+- **"checked 3:42 PM"** in the spots refresh button's name: upper case, like every other time (`formatCheckedAt`).
+- **No matches:** the hint suggests only what's in use (`NoMatchesHint`, `listOr`): "Try fewer or different words or another day, or clear all filters." On the drop-in and library lists: words, day, time of day, age, type, centres (not a centre page's own); on `/registered`: words, age, days, location, Has open spots, and all seasons (the default hides those under way). With nothing to change: "Nothing is listed right now. The City publishes about 6 to 8 weeks ahead."
+- **Acceptance:** unit: `listOr`, `formatCheckedAt` ("3:42 PM"). e2e: a card's centre isn't a link, and the popup's More at link goes to the centre page; tapping the centre opens the details; open enroll cards have no stripe, full ones are faded; no matches for words and a day suggests just those two. Checked by eye at 375px.
+
 **Later:** favourites, a PWA, "notify me when spots open", activity detail pages as SEO pages (left out for now: thin, and they change every season), and, from Search Console data, landing pages for program categories (`/registered/swimming-lessons`).
 
 **Spec: swipe between tabs** (phones)
