@@ -113,6 +113,35 @@ test("the filters in use show as pills that each remove their filter", async ({
   await expect(filters.getByRole("checkbox", { name: /Evening/ })).toBeChecked();
 });
 
+test("the day row picks Today, Tomorrow, the weekend or any day in one tap", async ({ page }) => {
+  await page.goto("/?time=morning");
+  const days = page.getByRole("navigation", { name: "Day" });
+  await expect(days.getByRole("link")).toHaveText(["Today", "Tomorrow", "Weekend", "Any day"]);
+  await expect(days.getByRole("link", { name: "Any day" })).toHaveAttribute("aria-current", "page");
+
+  await days.getByRole("link", { name: "Tomorrow" }).click();
+  await expect(page).toHaveURL(/[?&]from=(\d{4}-\d{2}-\d{2})&to=\1\b/);
+  await expect(page).toHaveURL(/[?&]time=morning\b/); // other filters stay
+  await expect(days.getByRole("link", { name: "Tomorrow" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  const groups = page.locator('section[aria-labelledby^="day-"]');
+  await expect(groups).toHaveCount(1);
+  await expect(groups.getByRole("heading", { level: 2 })).toHaveText(/^Tomorrow · /);
+  // The row shows the day, so it isn't a pill too.
+  const pills = page.getByRole("list", { name: "Filters in use" });
+  await expect(pills.getByRole("link")).toHaveText(["Morning✕"]);
+
+  await days.getByRole("link", { name: "Any day" }).click();
+  await expect(page).not.toHaveURL(/[?&](from|to)=/);
+
+  // A range from a link or the full picker: no day in the row is on, and it's a pill.
+  await page.goto("/?from=2030-01-01&to=2030-01-31");
+  await expect(days.locator('[aria-current="page"]')).toHaveCount(0);
+  await expect(pills.getByRole("link", { name: /^Remove / })).toHaveCount(1);
+});
+
 test("activity chips filter in place, keep other filters and toggle off", async ({ page }) => {
   await page.goto("/?type=dropin");
   const chips = page.getByRole("navigation", { name: "Activity" });
@@ -708,6 +737,9 @@ test("open enroll cards get a green stripe; full ones are faded", async ({ page 
   const cards = await enrollCards(page);
   const [open, full] = [cards.nth(0), cards.nth(1)];
   await expect(open.getByText(/^\d+ spots?$/)).toBeVisible();
+  // Spots load as a card nears the screen; on a phone (with Linux's wider fonts in CI) the
+  // second card can start too far down for that.
+  await full.scrollIntoViewIfNeeded();
   await expect(full.getByText("Full", { exact: true })).toBeVisible();
 
   const look = (card: typeof open) =>
@@ -770,7 +802,7 @@ test("security headers are set, and the CSP doesn't break the page", ANY_SIZE, a
     page
       .getByRole("article")
       .first()
-      .getByText(/spots? left|^Full$/),
+      .getByText(/^\d+ spots?$|^Full$/),
   ).toBeVisible();
   expect(errors).toEqual([]);
 });

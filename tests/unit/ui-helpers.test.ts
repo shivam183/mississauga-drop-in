@@ -9,6 +9,7 @@ import {
   formatDayHeading,
   formatTimeRange,
   startsLabel,
+  weekendOf,
 } from "@/lib/format";
 import {
   activeFilterCount,
@@ -88,6 +89,11 @@ describe("format", () => {
 
   it("does date arithmetic across months", () => {
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    // 2026-11-23 is a Monday.
+    expect(weekendOf("2026-11-23")).toEqual(["2026-11-28", "2026-11-29"]);
+    expect(weekendOf("2026-11-28")).toEqual(["2026-11-28", "2026-11-29"]);
+    expect(weekendOf("2026-11-29")).toEqual(["2026-11-29", "2026-11-29"]);
+    expect(weekendOf("2026-12-31")).toEqual(["2027-01-02", "2027-01-03"]);
   });
 
   it("formats when a count was checked, in Toronto time", () => {

@@ -43,6 +43,14 @@ export function addDays(date: string, days: number): string {
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
 
+/** The coming weekend's first and last day: Sat–Sun, or just Sunday on a Sunday. */
+export function weekendOf(today: string): [string, string] {
+  const day = weekday(today);
+  if (day === 0) return [today, today];
+  const saturday = addDays(today, 6 - day);
+  return [saturday, addDays(saturday, 1)];
+}
+
 /** "Nov 14" */
 export function formatMonthDay(date: string): string {
   return `${MONTHS[Number(date.slice(5, 7)) - 1]} ${Number(date.slice(8, 10))}`;

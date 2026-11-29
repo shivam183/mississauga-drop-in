@@ -348,6 +348,16 @@ ActiveMississauga's calendar also lists Library programs (calendar 2): storytime
 - The chip in use, the filter toggles when on (Morning/Afternoon/Evening, Sun–Sat, Has open spots) and the pills above the results for filters in use ("Age 6 ✕") all look the same: a light accent tint (`--accent` at 14% over `--bg`, as in the popup's note) with an `--accent` border and text; a pill's tint is a little darker on hover. Before, the chip and toggles were filled with the text colour (a loud near-white in dark mode) and the pills were plain grey. Blue already marks on/active controls (filter count, Enroll, Today); red stays the header's "where you are". Text contrast: 5.1:1 light, 6.1:1 dark.
 - **Acceptance:** checked by eye in Chromium at 375px (light and dark) and 1280px; the e2e suite still passes.
 
+**Spec: a day row (Today · Tomorrow · Weekend · Any day)**
+
+From a design critique (2026-11-29): picking a day took three steps on phones (the icon-only Filters button, a 15-option Day menu, then applying behind the sheet), yet "what can I go to today or tomorrow" is the main question.
+
+- On `/`, `/library` and the pages built on them (activity and centre pages), a **segmented row** under the activity chips: Today, Tomorrow, Weekend (the coming Sat–Sun, or just Sunday on a Sunday: `weekendOf` in `src/lib/format.ts`), Any day. Each is a plain link setting `from`/`to` (`quickDays` in `SearchControls`), so it works without JavaScript and keeps the other filters. The one matching the URL is on (`aria-current`, the light accent tint); with another day or range from the Day menu or a link, none is. A tapped day takes the highlight at once while its list loads, like the header toggle, instead of a spinner (one would squeeze "Tomorrow" and "Weekend", which fill their segments). The full Day menu stays in the filters.
+- It looks different from the chips on purpose (one bordered row, pick one): "when" beside "what". Segments share the width on phones (12px labels below 360px) and are as wide as their labels on desktop. `/registered` has no row, and its grid has no empty row for one.
+- The date is no longer a pill above the results when it is Today, Tomorrow or Weekend (the row shows it); other dates and ranges still are.
+- **Day headings:** one pill each. Today or Tomorrow wins over Weekend; the amber band still marks a weekend day.
+- **Acceptance:** unit: `weekendOf` (weekday, Saturday, Sunday, across a year end). e2e (phone and desktop): the row lists the four days with Any day on; Tomorrow sets `from`=`to`, keeps `time`, is on, shows one day group headed "Tomorrow ·" and no date pill; Any day clears `from`/`to`; a 2030 range turns none on and shows one pill. Checked by eye at 320, 375 (light and dark) and 1280px.
+
 **Spec: card top row, ages by the name, and the chip row (phones)**
 
 From the design critique (2026-11-29) and review on a phone: the ages pill jumped from beside Share to under the room whenever the time was long; 7 of 10 activity chips looked missing on phones; and cards didn't say how you get in.
