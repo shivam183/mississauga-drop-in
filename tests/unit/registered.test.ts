@@ -197,6 +197,26 @@ describe("formatting", () => {
     expect(toFees({ estimateprice: {} })).toEqual([]);
   });
 
+  it("a team program's ways to register are fee rows after its charge", () => {
+    expect(
+      toFees({
+        estimateprice: {
+          prices: [{ details: [{ price: "$2,480.94", description: "Standard charge" }] }],
+          registration_type_prices: [
+            { type: 1, price: "$2,480.94", description: "Individual Registration" },
+            { type: 13, price: "$2,480.94", description: "Create and Join Team" },
+            { type: 2, price: "", description: "No price" },
+            { type: 3, price: "$10.00", description: "" },
+          ],
+        },
+      }),
+    ).toEqual([
+      { label: "Standard charge", price: "$2,480.94" },
+      { label: "Individual Registration", price: "$2,480.94" },
+      { label: "Create and Join Team", price: "$2,480.94" },
+    ]);
+  });
+
   it("payment plan", () => {
     expect(paymentPlan("Fall 50% now+50% Oct 5")).toBe("50% now, 50% on Oct 5");
     expect(paymentPlan("Winter 50%now+50% Feb 5")).toBe("50% now, 50% on Feb 5");

@@ -135,14 +135,22 @@ export function paymentPlan(termName: unknown): string {
   return steps.map((s) => `${s![1]}% ${/^now$/i.test(s![2]) ? "now" : `on ${s![2]}`}`).join(", ");
 }
 
-/** Fees from estimateprice: [] when unknown, [{ label: "", price: "Free" }] when free. */
+/**
+ * Fees from estimateprice: [] when unknown, [{ label: "", price: "Free" }] when free.
+ * A team program's ways to register ("Individual Registration", "Create and Join
+ * Team") follow as rows of their own, as the City lists them under its fees.
+ */
 export function toFees(body: EstimatePriceBody): Fee[] {
-  const { free, prices } = body.estimateprice;
+  const { free, prices, registration_type_prices: ways } = body.estimateprice;
   if (free) return [{ label: "", price: "Free" }];
-  return (prices ?? [])
-    .flatMap((p) => p.details ?? [])
-    .map((d) => ({ label: feeLabel(text(d.description)), price: text(d.price) }))
-    .filter((f) => /^\$\d/.test(f.price));
+  return [
+    ...(prices ?? [])
+      .flatMap((p) => p.details ?? [])
+      .map((d) => ({ label: feeLabel(text(d.description)), price: text(d.price) })),
+    ...(ways ?? [])
+      .map((w) => ({ label: noticeToText(text(w.description)), price: text(w.price) }))
+      .filter((w) => w.label),
+  ].filter((f) => /^\$\d/.test(f.price));
 }
 
 /**

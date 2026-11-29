@@ -251,6 +251,13 @@ export interface EstimatePriceBody {
   estimateprice: {
     free?: boolean;
     prices?: Array<{ details?: Array<{ price?: string; description?: string }> | null }> | null;
+    /** Ways to register, each with its own page: [{ type: 13, price: "$2,480.94", description: "Create and Join Team", href }]. */
+    registration_type_prices?: Array<{
+      type?: number;
+      price?: string;
+      description?: string;
+      href?: string;
+    }> | null;
     [field: string]: unknown;
   };
   [field: string]: unknown;
