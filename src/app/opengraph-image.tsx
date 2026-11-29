@@ -27,7 +27,8 @@ export default function Image() {
       <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
         <div style={{ fontSize: 70, color: "#111418" }}>Mississauga Drop-In</div>
         <div style={{ fontSize: 38, color: "#4a5058", marginTop: 20, lineHeight: 1.3 }}>
-          Drop-in swims, skates and sports at Mississauga community centres, with live spots left.
+          Drop-in swims, skates and sports with live spots left, plus swim lessons, camps and
+          library programs.
         </div>
         <div style={{ fontSize: 30, color: "#d52b1e", marginTop: 32 }}>mississaugadropin.com</div>
       </div>
