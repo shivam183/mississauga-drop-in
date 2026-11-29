@@ -36,6 +36,7 @@
 }
 
 .quickDay {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -47,6 +48,13 @@
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* A 44px tap target around the 40px segment, reaching into the group's 3px padding. */
+.quickDay::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
 }
 
 /*
@@ -125,6 +133,11 @@
 }
 
 /* Our own clear button replaces the browser's. */
+/* Empty, the clear button isn't there, so the placeholder gets the whole width ("e.g. storytime, chess" at 320px). */
+.searchInput:placeholder-shown {
+  padding-right: 14px;
+}
+
 .searchInput::-webkit-search-cancel-button {
   appearance: none;
 }
@@ -133,7 +146,7 @@
   width: 100%;
   min-height: 48px;
   padding: 10px 88px 10px 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   border-radius: var(--radius);
   background: var(--bg);
   color: var(--text);
@@ -429,7 +442,7 @@
   width: 20px;
   height: 20px;
   margin-right: 10px;
-  border: 2px solid var(--border);
+  border: 2px solid var(--field-border);
   border-radius: 5px;
 }
 
@@ -459,7 +472,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  /* Same height as the activity chips (.chip). */
+  min-height: 44px;
   padding: 4px 10px 4px 12px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -505,7 +519,7 @@
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px;
   min-height: 44px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   border-radius: 8px;
   background: var(--bg);
   overflow: hidden;
@@ -530,7 +544,7 @@
 .stepper input {
   min-width: 0;
   border: 0;
-  border-inline: 1px solid var(--border);
+  border-inline: 1px solid var(--field-border);
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -551,7 +565,7 @@
   min-width: 0;
   min-height: 44px;
   padding: 8px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   border-radius: 8px;
   background: var(--bg);
   color: var(--text);

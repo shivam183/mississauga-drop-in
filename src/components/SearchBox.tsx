@@ -139,7 +139,8 @@ export function SearchBox({
       />
       {hiddenFields}
       <span id="q-status" className={styles.searchStatus} role="status" aria-live="polite">
-        {pending ? "Searching…" : waiting ? <span aria-hidden="true">…</span> : ""}
+        {/* Not once the box is cleared: the full list coming back isn't a search. */}
+        {!hasText ? "" : pending ? "Searching…" : waiting ? <span aria-hidden="true">…</span> : ""}
       </span>
       {/* Shares the status's spot, so it hides while a search is running. */}
       {hasText && !pending && !waiting && (

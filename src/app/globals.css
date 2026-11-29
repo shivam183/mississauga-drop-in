@@ -7,6 +7,8 @@
   --text: #15181d;
   --muted: #555d68;
   --border: #d9dde3;
+  /* Form fields and checkboxes: 3:1 on --bg and --surface (WCAG 1.4.11); --border is for dividers. */
+  --field-border: #858c97;
   --accent: #0a5cc2;
   --on-accent: #ffffff;
   --open: #1d7a3a;
@@ -52,6 +54,7 @@
     --text: #eef1f5;
     --muted: #a8b2c6;
     --border: #27314a;
+    --field-border: #5f6b86;
     --accent: #6aa8ff;
     --on-accent: #0b1a2e;
     --open: #5cc97a;
@@ -158,6 +161,17 @@ main:focus {
 
 .muted {
   color: var(--muted);
+}
+
+/* Even heading lines, and no lone last word in paragraphs (browsers without these keep their default wrap). */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 h1 {
@@ -409,6 +423,27 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
   }
 }
 
+/* Reduced motion: the same message for the same 3s, shown and hidden in place, no pop or shrink. */
+@media (prefers-reduced-motion: reduce) {
+  .coffee-nudge {
+    animation-name: coffee-nudge-still;
+  }
+
+  .coffee-nudge-gone {
+    animation: none;
+  }
+}
+
+@keyframes coffee-nudge-still {
+  0%,
+  88% {
+    visibility: visible;
+  }
+  100% {
+    visibility: hidden;
+  }
+}
+
 .repo-link:hover {
   color: var(--accent);
 }
@@ -610,8 +645,11 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 36px;
-  padding: 0 14px;
+  /* A 36px pill, but a 44px tap target: the 4px above and below reach into the toggle's padding and border. */
+  min-height: 44px;
+  margin-block: -4px;
+  padding: 4px 14px;
+  background-clip: content-box;
   border-radius: 999px;
   color: var(--muted);
   font-size: 0.9375rem;
@@ -630,7 +668,8 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
 }
 
 .area-tabs a:focus-visible {
-  outline-offset: 2px;
+  /* Inside the taller tap box, so the ring hugs the pill instead of spilling past the toggle. */
+  outline-offset: -2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -692,7 +731,7 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
 
   .area-tabs a {
     min-width: 0;
-    padding: 0 6px;
+    padding-inline: 6px;
     font-size: 0.8125rem;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -705,7 +744,7 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
   }
 
   .area-tabs a {
-    padding: 0 5px;
+    padding-inline: 5px;
     font-size: 0.75rem;
   }
 }

@@ -422,6 +422,15 @@ Cards stopped guessing ages (polish pass), but the Age filter on `/` and `/libra
 
 No visible change. The cards' Drop-in and Library pills are the popup's `TypeBadge` (a `className` sets the card size, 14px like the spots pill), so the two can't drift apart again: the popup's stayed filled once after the cards' were outlined. `AgesPill` (in `SessionCard.tsx`) is the one ages pill, on session and registered cards. Buy Me a Coffee's yellow is a token (`--coffee`), and the unused `.top` style is gone.
 
+**Fix: accessibility audit**
+
+- **Form fields** (search box, Season and Location, the age stepper) and the centre picker's checkboxes are outlined in `--field-border`, 3:1 or more on `--bg` and `--surface` in both themes (WCAG 1.4.11; `--border` was about 1.4:1, and an unticked box was hard to see). `--border` stays for cards and dividers. The day and time-of-day toggles keep it: their labels identify them, and when on they turn accent.
+- **44px tap targets** where they were smaller, with no visual change: the Drop-in | Registered | Library tabs reach 4px into the toggle's padding and border (the pill stays 36px, the header 61px); Today | Tomorrow | Weekend | Any day reach 2px into their group's padding; the popup's Share and ✕ reach 4px out (their 8px gap leaves room). The chosen-centre chips in the filters are 44px tall, like the activity chips.
+- **Reduced motion:** the coffee bubble appears and goes in place, for the same 3s, with no pop or shrink.
+- **Wrapping:** headings balance their lines and paragraphs avoid a lone last word (`text-wrap`). An empty search box gives its placeholder the full width (the 88px for "Searching…" and ✕ only once there's text), so "e.g. storytime, chess" fits at 320px.
+- **No "Searching…" for an empty box:** clearing the search (✕ or deleting the text) brings the full list back without a status.
+- **Acceptance:** e2e: after ✕, the status is empty. Tap areas measured in Chromium at 320, 390 and 1280px; checked by eye in light and dark.
+
 **Later:** favourites, a PWA, "notify me when spots open", activity detail pages as SEO pages (left out for now: thin, and they change every season), and, from Search Console data, landing pages for program categories (`/registered/swimming-lessons`).
 
 **Spec: swipe between tabs** (phones)
