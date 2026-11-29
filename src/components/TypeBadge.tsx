@@ -11,6 +11,11 @@ export const TYPE_LABEL: Record<BadgeType, string> = {
   program: "Registered",
 };
 
-export function TypeBadge({ type }: { type: BadgeType }) {
-  return <span className={`${styles.badge} ${styles[type]}`}>{TYPE_LABEL[type]}</span>;
+/** In the popup, and at the top right of drop-in and library cards (`className` sets the size there). */
+export function TypeBadge({ type, className }: { type: BadgeType; className?: string }) {
+  return (
+    <span className={[styles.badge, styles[type], className].filter(Boolean).join(" ")}>
+      {TYPE_LABEL[type]}
+    </span>
+  );
 }

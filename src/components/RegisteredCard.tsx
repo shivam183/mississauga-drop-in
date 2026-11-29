@@ -8,6 +8,7 @@ import panelStyles from "./EnrollPanel.module.css";
 import { ProgramWaitlist } from "./ProgramWaitlist";
 import styles from "./RegisteredCard.module.css";
 import cardStyles from "./SessionCard.module.css";
+import { AgesPill } from "./SessionCard";
 import { SpotsPill } from "./SpotsLeft";
 
 /**
@@ -66,11 +67,7 @@ export function RegisteredCard({ program }: { program: Program }) {
           <p className={`${panelStyles.spots} ${panelStyles.compact}`} data-level={level}>
             <SpotsPill level={level}>{spots}</SpotsPill>
           </p>
-          {ages && (
-            <p className={cardStyles.ages} data-tone={audienceForLabel(ages) ?? undefined}>
-              {ages}
-            </p>
-          )}
+          {ages && <AgesPill label={ages} tone={audienceForLabel(ages)} />}
         </div>
       </div>
       <h3 className={`${cardStyles.title} ${styles.name}`}>

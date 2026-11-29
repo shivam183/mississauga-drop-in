@@ -28,13 +28,6 @@
   }
 }
 
-.top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 /*
  * A registered card's top row, two columns, both top-aligned: days, time and dates on the
  * left; spots, then the ages under them, on the right. The left gives way (a long list of
@@ -272,24 +265,10 @@
   --age-bg: var(--dropin-bg);
 }
 
-/* "Drop-in" or "Library" at the top right: the spots pill's shape and size, outlined in its
-   type's colour (violet, teal), as in the popup's badge. */
-.dropIn,
-.library {
-  --type: var(--dropin-text);
-  margin: 0;
-  padding: 2px 10px;
-  border: 1px solid color-mix(in srgb, var(--type) 35%, transparent);
-  border-radius: 999px;
-  color: var(--type);
+/* The popup's TypeBadge ("Drop-in", "Library") at the top right, at the spots pill's size;
+   scoped, so it beats .badge's size whichever stylesheet loads last. */
+.facts .typeBadge {
   font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.6;
-  white-space: nowrap;
-}
-
-.library {
-  --type: var(--library-text);
 }
 
 .centre {

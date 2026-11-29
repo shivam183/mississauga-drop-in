@@ -418,6 +418,10 @@ Cards stopped guessing ages (polish pass), but the Age filter on `/` and `/libra
 - The API keeps `age` on `/api/sessions` (documented, by the title's ages or the City's group), so nobody's calls break; `fitsAge` stays for it.
 - **Acceptance:** e2e: `/library?q=storytime&age=30` still lists Preschool and Families, with no Age pill and no Age field in the filters. Registered age tests unchanged.
 
+**Cleanup: one badge, one ages pill**
+
+No visible change. The cards' Drop-in and Library pills are the popup's `TypeBadge` (a `className` sets the card size, 14px like the spots pill), so the two can't drift apart again: the popup's stayed filled once after the cards' were outlined. `AgesPill` (in `SessionCard.tsx`) is the one ages pill, on session and registered cards. Buy Me a Coffee's yellow is a token (`--coffee`), and the unused `.top` style is gone.
+
 **Later:** favourites, a PWA, "notify me when spots open", activity detail pages as SEO pages (left out for now: thin, and they change every season), and, from Search Console data, landing pages for program categories (`/registered/swimming-lessons`).
 
 **Spec: swipe between tabs** (phones)
