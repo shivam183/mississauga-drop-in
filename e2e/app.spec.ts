@@ -1284,8 +1284,9 @@ test.describe("library programs", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("What’s on at the library");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/library$/);
     const cards = page.getByRole("article");
-    // No type badge: every card here is a library program.
-    await expect(cards.getByText(/^(Library|Drop-in|Enroll online)$/)).toHaveCount(0);
+    // A Library pill on every card, where drop-in cards say Drop-in; never Drop-in or Enroll here.
+    await expect(cards.first().getByText("Library", { exact: true })).toBeVisible();
+    await expect(cards.getByText(/^(Drop-in|Enroll online)$/)).toHaveCount(0);
     await expect(cards.first().getByText("Burnhamthorpe Library", { exact: true })).toBeVisible();
     await expect(cards.getByRole("link", { name: /Enroll now/ })).toHaveCount(0);
 
@@ -1456,7 +1457,7 @@ test.describe("registered programs", () => {
     expect(Math.abs(toggle.y + toggle.height / 2 - (coffee.y + coffee.height / 2))).toBeLessThan(4);
   });
 
-  test("cards are compact: time with spots, dates, name with ages, no price or Share, Enroll at the bottom", async ({
+  test("cards are compact: time with spots and ages, dates, name, no price or Share, Enroll at the bottom", async ({
     page,
   }) => {
     await page.goto("/registered");
@@ -1466,13 +1467,17 @@ test.describe("registered programs", () => {
     await expect(open.getByText("Sat 8:30 – 9 AM", { exact: true })).toBeVisible();
     await expect(open.getByText("Sep 26 – Dec 12", { exact: true })).toBeVisible();
     await expect(open.getByText(/\$\d/)).toHaveCount(0); // the price varies, so it is only in the popup
-    // As on session cards: no Share (the popup has it), spots beside the time, ages by the name.
+    // No Share (the popup has it); spots beside the days, ages right under the spots.
     await expect(open.getByRole("button", { name: /^Share / })).toHaveCount(0);
     const pill = open.getByText("12 spots", { exact: true });
     await expect(pill).toBeVisible();
     const top = (await open.getByText("Sat", { exact: true }).boundingBox())!;
-    expect(Math.abs((await pill.boundingBox())!.y - top.y)).toBeLessThan(8);
-    await expect(open.getByRole("heading", { level: 3 })).toContainText(/Ages /);
+    const spotsBox = (await pill.boundingBox())!;
+    expect(Math.abs(spotsBox.y - top.y)).toBeLessThan(8);
+    const agesBox = (await open.getByText(/^Ages /).boundingBox())!;
+    expect(agesBox.y).toBeGreaterThan(spotsBox.y + spotsBox.height - 1);
+    expect(Math.abs(agesBox.x + agesBox.width - (spotsBox.x + spotsBox.width))).toBeLessThan(16);
+    await expect(open.getByRole("heading", { level: 3 })).not.toContainText(/Ages /);
     const enroll = open.getByRole("link", { name: /Enroll now/ });
     await expect(enroll).toHaveAttribute("href", /\/activity\/search\/enroll\/158821\b/);
     // At the bottom of the card, full width.

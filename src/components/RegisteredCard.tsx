@@ -1,6 +1,6 @@
 import { iconFor, iconTint } from "@/models/activities";
 import { spotsLeftText, type EnrollState } from "@/models/availability";
-import { agesLabel, type Program } from "@/models/registered";
+import { cardAgesLabel, type Program } from "@/models/registered";
 import { audienceForLabel } from "@/models/session";
 import { DetailsLink } from "./DetailsPreview";
 import { EnrollButton } from "./EnrollButton";
@@ -12,7 +12,7 @@ import { SpotsPill } from "./SpotsLeft";
 
 /**
  * One registered program, laid out like an enroll-online session card: when it meets
- * with its spots pill, its dates, the name with its ages, the centre, then a full-width
+ * and its dates beside the spots and ages, the name, the centre, then a full-width
  * Enroll at the bottom. No badge: the tab already says
  * Registered. No fee: it depends on residency and membership (the popup lists them).
  */
@@ -26,7 +26,7 @@ export function RegisteredCard({ program }: { program: Program }) {
     status.state === "full" ? "Full" : spotsLeftText(status.spots).replace(/ left$/, "");
   const whenLine = [when, dates].filter(Boolean).join(" · ");
   const icon = iconFor(program.name);
-  const ages = program.ages ? agesLabel(program.ages) : "";
+  const ages = cardAgesLabel(program.ages);
   const state: EnrollState =
     status.state === "full"
       ? { state: "full" }
@@ -37,64 +37,60 @@ export function RegisteredCard({ program }: { program: Program }) {
           : { state: "enroll", url: program.enrollUrl };
   return (
     <article className={cardStyles.card} aria-label={program.name}>
-      {/* As on a session card: when it meets, then the spots pill at the right edge (it wraps
-          under when there's no room). No Share: the details popup has it. */}
+      {/* As on a session card: when on the left, who gets in on the right. No Share: the details popup has it. */}
       <div className={cardStyles.status}>
-        <p className={styles.when}>
-          {program.days && program.time ? (
-            // Days on one line, time on the next ("Mon, Tue, Wed" / "9 AM – 4 PM"); the space keeps them apart when read aloud.
-            <>
-              <span className={styles.line}>{program.days}</span>{" "}
-              <span className={styles.line}>{program.time}</span>
-            </>
-          ) : (
-            when
+        {/* Days, time and dates in one block, top-aligned beside the spots and ages column. */}
+        <div className={cardStyles.whenBlock}>
+          <p className={styles.when}>
+            {program.days && program.time ? (
+              // Days on one line, time on the next ("Mon, Tue, Wed" / "9 AM – 4 PM"); the space keeps them apart when read aloud.
+              <>
+                <span className={styles.line}>{program.days}</span>{" "}
+                <span className={styles.line}>{program.time}</span>
+              </>
+            ) : (
+              when
+            )}
+          </p>
+          {/* For a program, the dates matter as much as the time: right under it. */}
+          {(dates || program.started) && (
+            <p className={styles.dates}>
+              {dates}
+              {program.started && <span className={styles.started}> · Started</span>}
+            </p>
           )}
-        </p>
-        {/* data-level gives the card its stripe or faded look (SessionCard.module.css). */}
-        <p
-          className={`${panelStyles.spots} ${panelStyles.compact} ${styles.spots}`}
-          data-level={level}
-        >
-          <SpotsPill level={level}>{spots}</SpotsPill>
-        </p>
+        </div>
+        {/* Spots, then ages under it: a right-hand column of who can get in, in the same place on every card. */}
+        <div className={cardStyles.facts}>
+          {/* data-level gives the card its stripe or faded look (SessionCard.module.css). */}
+          <p className={`${panelStyles.spots} ${panelStyles.compact}`} data-level={level}>
+            <SpotsPill level={level}>{spots}</SpotsPill>
+          </p>
+          {ages && (
+            <p className={cardStyles.ages} data-tone={audienceForLabel(ages) ?? undefined}>
+              {ages}
+            </p>
+          )}
+        </div>
       </div>
-      {/* For a program, the dates matter as much as the time: right under it. */}
-      {(dates || program.started) && (
-        <p className={styles.dates}>
-          {dates}
-          {program.started && <span className={styles.started}> · Started</span>}
-        </p>
-      )}
       <h3 className={`${cardStyles.title} ${styles.name}`}>
         {icon && (
           <span aria-hidden="true" className={cardStyles.icon} data-tint={iconTint(icon)}>
             {icon}
           </span>
         )}
-        {/* The name, then its ages pill (wrapping under a long name), as on a session card. */}
-        <span className={cardStyles.name}>
-          {/* Opens the details popup, which shows this card's name and times straight away. */}
-          <DetailsLink
-            preview={{
-              href: `/registered/${program.id}`,
-              type: "program",
-              title: program.name,
-              when: whenLine,
-              where: program.centre,
-            }}
-          >
-            {program.name}
-          </DetailsLink>
-          {ages && (
-            <>
-              <span className="visually-hidden">, </span>
-              <span className={cardStyles.ages} data-tone={audienceForLabel(ages) ?? undefined}>
-                {ages}
-              </span>
-            </>
-          )}
-        </span>
+        {/* Opens the details popup, which shows this card's name and times straight away. */}
+        <DetailsLink
+          preview={{
+            href: `/registered/${program.id}`,
+            type: "program",
+            title: program.name,
+            when: whenLine,
+            where: program.centre,
+          }}
+        >
+          {program.name}
+        </DetailsLink>
       </h3>
       <p className={cardStyles.where}>
         <span aria-hidden="true">📍</span>

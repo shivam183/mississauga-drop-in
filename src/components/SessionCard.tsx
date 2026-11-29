@@ -24,30 +24,37 @@ export function SessionCard({
   const ages = audienceLabel(session);
   return (
     <article className={styles.card} aria-label={`${title}, ${time}`}>
-      {/* The time, then how you get in: a Drop-in pill, or live spots for enroll sessions
-          (nothing on /library, where the tab says it). No Share here, so both fit one line
-          on a phone even for the longest times; the details popup has Share. */}
-      <div className={styles.status}>
-        <p className={styles.time}>
-          <time dateTime={session.start.replace(" ", "T")}>{time}</time>
-        </p>
-        {session.type === "dropin" && <p className={styles.dropIn}>Drop-in</p>}
-        {session.type === "enroll" && <CardSpots activityId={session.activityId} />}
-      </div>
-      {soon && (
-        <p className={styles.soon} data-tone={soon.tone}>
-          {soon.text}
-        </p>
-      )}
-      <h3 className={styles.title}>
-        {icon && (
-          <span aria-hidden="true" className={styles.icon} data-tint={iconTint(icon)}>
-            {icon}
-          </span>
-        )}
-        {/* One inline run, so the ages pill follows the name and a long name wraps around it.
-            It used to share the time's row and drop under the room when the time was long. */}
-        <span className={styles.name}>
+      {/* Two columns. Left: the time and "On now", then the name. Right: how you get in (a
+          Drop-in pill, live spots for enroll sessions, or a Library pill: only most library
+          programs are first come, first served, so it does not say how), the ages right under
+          it. With no ages the name takes the full width. No Share here; the popup has it. */}
+      <div className={styles.grid}>
+        <div className={styles.whenBlock}>
+          <p className={styles.time}>
+            <time dateTime={session.start.replace(" ", "T")}>{time}</time>
+          </p>
+          {soon && (
+            <p className={styles.soon} data-tone={soon.tone}>
+              {soon.text}
+            </p>
+          )}
+        </div>
+        <div className={styles.facts}>
+          {session.type === "dropin" && <p className={styles.dropIn}>Drop-in</p>}
+          {session.type === "library" && <p className={styles.library}>Library</p>}
+          {session.type === "enroll" && <CardSpots activityId={session.activityId} />}
+          {ages && (
+            <p className={styles.ages} data-tone={session.audience ?? undefined}>
+              {ages}
+            </p>
+          )}
+        </div>
+        <h3 className={styles.title}>
+          {icon && (
+            <span aria-hidden="true" className={styles.icon} data-tint={iconTint(icon)}>
+              {icon}
+            </span>
+          )}
           {/* Opens the details popup, which shows this card's name, time and place straight away. */}
           <DetailsLink
             preview={{
@@ -62,16 +69,8 @@ export function SessionCard({
           >
             {title}
           </DetailsLink>
-          {ages && (
-            <>
-              <span className="visually-hidden">, </span>
-              <span className={styles.ages} data-tone={session.audience ?? undefined}>
-                {ages}
-              </span>
-            </>
-          )}
-        </span>
-      </h3>
+        </h3>
+      </div>
       {/* No Add to calendar here: it's in the details popup, so the card stays uncluttered. */}
       <p className={styles.where}>
         <span aria-hidden="true">📍</span>

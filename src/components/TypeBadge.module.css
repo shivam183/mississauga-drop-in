@@ -3,22 +3,20 @@
   padding: 2px 10px;
   border-radius: 999px;
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.6;
   white-space: nowrap;
 }
 
-/* Violet, so it reads apart from the solid blue Enroll online at a glance. */
+/* Outlined in violet, like the card's Drop-in, apart from the solid blue Enroll online. */
 .dropin {
-  background: var(--dropin-bg);
   color: var(--dropin-text);
-  border: 1px solid var(--dropin-bg);
+  border: 1px solid color-mix(in srgb, var(--dropin-text) 35%, transparent);
 }
 
 .library {
-  background: var(--library-bg);
   color: var(--library-text);
-  border: 1px solid var(--library-bg);
+  border: 1px solid color-mix(in srgb, var(--library-text) 35%, transparent);
 }
 
 .enroll {

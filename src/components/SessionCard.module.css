@@ -36,20 +36,66 @@
 }
 
 /*
- * A session card's top row: the time, then its status pill at the right edge. At 18px the
- * longest time ("11:15 AM – 12:45 PM", 180px) and "● 49 spots ↻" (115px) share one line
- * from a 375px phone; narrower, the pill wraps under the time. (A registered card keeps
- * .top: days, ages and Share.)
+ * A registered card's top row, two columns, both top-aligned: days, time and dates on the
+ * left; spots, then the ages under them, on the right. The left gives way (a long list of
+ * days wraps), so the right column never drops under it. Three lines on the left are as tall
+ * as the two pills, so no gap opens. (Session cards use .grid, below.)
  */
 .status {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
+  align-items: flex-start;
+  gap: 8px;
 }
 
-.status .time {
-  margin-right: auto;
+.whenBlock {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.facts {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.facts .ages {
+  margin: 0;
+}
+
+/*
+ * A session card's top: a grid. Left, the time and "On now", then the name; right, the
+ * Drop-in, Library or spots pill with the ages right under it (.facts). With ages the right
+ * column reaches down beside the name, so the left is always the taller side and no gap
+ * opens under the time; with none, the name takes both columns.
+ */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 8px;
+}
+
+.grid > .facts {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.grid:has(> .facts > .ages) > .facts {
+  grid-row: 1 / span 2;
+}
+
+.grid > .title {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.grid:has(> .facts > .ages) > .title {
+  grid-column: 1;
+}
+
+.grid .time {
   font-size: 1.125rem;
 }
 
@@ -171,6 +217,16 @@
   flex: none;
 }
 
+/* Under an icon, the pin takes the icon's 34px column and gap, so the centre lines up with the name. */
+.card:has(.title .icon) .where {
+  column-gap: 10px;
+}
+
+.card:has(.title .icon) .where > [aria-hidden="true"] {
+  width: 34px;
+  text-align: center;
+}
+
 .whereText {
   min-width: 0;
 }
@@ -216,30 +272,24 @@
   --age-bg: var(--dropin-bg);
 }
 
-/* The name, then its ages pill, centred on the name's line; the pill wraps under a long name. */
-.name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  min-width: 0;
-}
-
-.name .ages {
-  max-width: 100%;
-}
-
-/* "Drop-in" beside Share: the spots pill's shape and size, outlined in the drop-in violet. */
-.dropIn {
+/* "Drop-in" or "Library" at the top right: the spots pill's shape and size, outlined in its
+   type's colour (violet, teal), as in the popup's badge. */
+.dropIn,
+.library {
+  --type: var(--dropin-text);
   margin: 0;
   padding: 2px 10px;
-  border: 1px solid color-mix(in srgb, var(--dropin-text) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--type) 35%, transparent);
   border-radius: 999px;
-  color: var(--dropin-text);
+  color: var(--type);
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.6;
   white-space: nowrap;
+}
+
+.library {
+  --type: var(--library-text);
 }
 
 .centre {

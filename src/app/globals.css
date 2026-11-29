@@ -18,11 +18,10 @@
   /* Day headings: today in a blue band, weekends in an amber one. */
   --today-bg: #e8f0fc;
   --weekend-bg: #fdf1dc;
-  /* The Drop-in badge: violet, so it reads apart from Enroll online (solid --accent). */
+  /* Drop-in violet: the badge's text and outline (apart from solid --accent Enroll online); the wash is the Older adults ages pill. */
   --dropin-bg: #efe9fd;
   --dropin-text: #4c2a9e;
-  /* The Library badge: teal, apart from violet Drop-in and the green that means spots. */
-  --library-bg: #ddf1ee;
+  /* The Library badge: teal text and outline, apart from violet Drop-in and the green that means spots. */
   --library-text: #0e5a52;
   /* A select's chevron, in --muted (an image can't use currentColor). */
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23555d68' stroke-width='2' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -62,7 +61,6 @@
     --weekend-bg: #30240e;
     --dropin-bg: #2e2552;
     --dropin-text: #d4c6ff;
-    --library-bg: #173d3a;
     --library-text: #a6e6dc;
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23a8b2c6' stroke-width='2' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     --tint-water: #123b42;
@@ -355,9 +353,9 @@ h1 {
   display: none;
 }
 
-/* Not while a details popup is open: it showed through the popup's dimmed backdrop. Opacity,
-   which the animation doesn't touch, so closing the popup doesn't replay it. */
-html:has(dialog[open]) .coffee-nudge {
+/* Not while a details popup or the filter sheet is open: it showed over their dimmed backdrop.
+   Opacity, which the animation doesn't touch, so closing them doesn't replay it. */
+html:has(dialog[open], [data-open="true"]) .coffee-nudge {
   opacity: 0;
 }
 

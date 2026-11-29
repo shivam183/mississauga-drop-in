@@ -135,8 +135,11 @@ const AUDIENCE_RANGE: Record<Audience, [min: number, max: number]> = {
   all: [0, 99],
 };
 
-/** Groups whose range cards show as ages ("Ages 18+"); the rest by name ("Preschool"). */
-const SHOWN_AS_AGES = new Set<Audience>(["teen", "adult", "older"]);
+/**
+ * Groups whose name is really an age range we'd have to guess: the City's "Older adults"
+ * can be 55+ or 60+. Without ages in the title, cards show nothing for these.
+ */
+const GUESSED_AGES = new Set<Audience>(["teen", "adult", "older"]);
 
 /**
  * Whether someone of `age` can go: within the title's stated ages, else its
@@ -155,18 +158,16 @@ export function fitsAge(session: Pick<Session, "title" | "audience">, age: numbe
 }
 
 /**
- * What a card says about who it's for, as ages where known: the title's
- * ("Ages 16+"), else the group's usual range ("Ages 18+"), else the group's
- * name ("Preschool", "Families"). Null if neither.
+ * What a card says about who it's for, only where sure: the title's ages
+ * ("Ages 16+"), else the group's name ("Preschool", "Families", "All ages").
+ * Null for no group, or one whose ages we'd guess (GUESSED_AGES).
  */
 export function audienceLabel(session: Pick<Session, "title" | "audience">): string | null {
   const fromTitle = titleAges(session.title);
   if (fromTitle?.min !== undefined) return fromTitle.label;
   const { audience } = session;
-  if (!audience) return null;
-  if (!SHOWN_AS_AGES.has(audience)) return AUDIENCES[audience];
-  const [min, max] = AUDIENCE_RANGE[audience];
-  return `Ages ${min}${max >= 99 ? "+" : `–${max}`}`;
+  if (!audience || GUESSED_AGES.has(audience)) return null;
+  return AUDIENCES[audience];
 }
 
 /** One scheduled occurrence of a program. Plain data, so it can be cached and serialized. */
