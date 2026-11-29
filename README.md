@@ -5,7 +5,7 @@
 <h1 align="center">Mississauga Drop-In</h1>
 
 <p align="center">
-  Find drop-in swims, skates and sports at Mississauga community centres, with live spots left, plus registered programs like swim lessons and camps.
+  Find drop-in swims, skates and sports at Mississauga community centres, with live spots left, plus registered programs like swim lessons and camps, and what's on at the libraries.
 </p>
 
 <p align="center">
@@ -30,7 +30,8 @@ recreation programs in Mississauga: badminton, pickleball, swimming, skating and
 more. See **when** and **where** at a glance, how many **spots are left**, and
 tap straight through to enroll on the City's site. Registered programs (swim
 lessons, camps, sports, arts and more) have their own list, with season, age
-and day filters.
+and day filters, and so do the libraries' programs (storytimes, LEGO, book
+clubs, English conversation circles and more).
 
 > **Not affiliated with the City of Mississauga.** This project reads the same
 > public schedule data shown on ActiveMississauga and always links back to it.
@@ -44,22 +45,27 @@ what's done and what's next.
 
 - One list of drop-in sessions and online-enrollable programs, grouped by day.
 - Time and community centre shown first on every result.
-- Search as you type; filter by type, one or more centres, day and time of day.
+- Search as you type; filter by type, one or more centres, day, time of day and
+  age. Every card shows who it's for ("Ages 18+", "Preschool").
 - Spots left per session, with an **Enroll now** button that opens the City's
   enrollment page.
 - **Registered programs** at `/registered`: search the City's swim lessons,
   camps, sports, fitness, arts and more, filter by season, age, days, location
-  and open spots, then register on the City's site. A **Drop-in | Registered**
-  toggle in the header switches between the two lists.
+  and open spots, then register on the City's site.
+- **Library programs** at `/library`: storytimes, LEGO, book clubs, crafts and
+  more at Mississauga's libraries, with the same day groups and filters as
+  drop-ins.
+- A **Drop-in | Registered | Library** toggle in the header switches between the
+  three lists.
 - Built for phones first; works without JavaScript except for live spot counts.
 - A public JSON API: see below.
 
 ## Public API
 
 The schedule is also available as JSON, free and without a key:
-`/api/centres`, `/api/sessions` (with the same filters as the site),
-`/api/availability` (spots left) and `/api/programs` (registered programs). See
-[docs/api.md](docs/api.md).
+`/api/centres` (centres and libraries), `/api/sessions` (with the same filters
+as the site; library programs with `type=library`), `/api/availability` (spots
+left) and `/api/programs` (registered programs). See [docs/api.md](docs/api.md).
 
 ## Quick start
 

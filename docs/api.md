@@ -11,8 +11,9 @@ enroll there.
 Base URL: `https://mississaugadropin.com`
 
 **Please be gentle.** Every request that isn't cached reaches the City's
-servers. Responses are cached (schedules for 10 minutes, spots for 60
-seconds), so polling faster than that only returns the same data.
+servers. Responses are cached (the drop-in and library schedules are refreshed
+once a day, at 7 AM Toronto time; registered-program searches for 10 minutes;
+spots for 60 seconds), so polling faster than that only returns the same data.
 
 ## Conventions
 

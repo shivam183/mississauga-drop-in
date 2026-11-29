@@ -616,6 +616,11 @@ html:has(dialog[open]) .coffee-nudge {
   display: block;
 }
 
+/* During a swipe the pill follows the finger, with no lag. */
+.area-tabs[data-dragging]::before {
+  transition: none;
+}
+
 .area-tabs:not([data-measured]) a[aria-current="page"] {
   background: var(--brand);
 }
