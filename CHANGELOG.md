@@ -5,6 +5,13 @@ This file is updated automatically by
 Conventional Commit messages on `main`. Don't edit it by hand. The project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.1](https://github.com/shivam183/mississauga-drop-in/compare/v1.2.0...v1.2.1) (2026-11-29)
+
+
+### Documentation
+
+* Library programs in the README, API docs and link preview ([#118](https://github.com/shivam183/mississauga-drop-in/issues/118)) ([83b4c65](https://github.com/shivam183/mississauga-drop-in/commit/83b4c6580f5675e79a53afb8b4283f352d061d08))
+
 ## [1.2.0](https://github.com/shivam183/mississauga-drop-in/compare/v1.1.0...v1.2.0) (2026-11-29)
 
 
