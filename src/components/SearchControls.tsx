@@ -5,7 +5,6 @@ import { activeFilterCount, hrefWith, type SearchState } from "@/lib/params";
 import { ACTIVITIES, LIBRARY_CHIPS } from "@/models/activities";
 import type { TimeOfDay } from "@/models/filters";
 import type { Area, SessionType } from "@/models/session";
-import { AgeStepper } from "./AgeStepper";
 import { CentrePicker } from "./CentrePicker";
 import { FilterForm } from "./FilterForm";
 import { FilterSheet } from "./FilterSheet";
@@ -97,7 +96,6 @@ export function SearchControls({ path, state, today, area = "dropin" }: SearchCo
             <Hidden name="from" value={state.from} />
             <Hidden name="to" value={state.to} />
             <Hidden name="time" value={state.times.join(",")} />
-            <Hidden name="age" value={state.age === null ? null : String(state.age)} />
           </>
         }
       />
@@ -187,12 +185,6 @@ export function SearchControls({ path, state, today, area = "dropin" }: SearchCo
                 </option>
               ))}
             </select>
-          </div>
-
-          {/* One age, as on /registered: the sessions that age can go to (see fitsAge). */}
-          <div className={styles.field}>
-            <label htmlFor="age">Age</label>
-            <AgeStepper id="age" defaultValue={state.age} />
           </div>
 
           <fieldset className={styles.field}>

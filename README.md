@@ -45,8 +45,8 @@ what's done and what's next.
 
 - One list of drop-in sessions and online-enrollable programs, grouped by day.
 - Time and community centre shown first on every result.
-- Search as you type; filter by type, one or more centres, day, time of day and
-  age. Every card shows who it's for ("Ages 18+", "Preschool").
+- Search as you type; filter by type, one or more centres, day and time of day.
+  Cards show who it's for where the City says ("Ages 18+", "Preschool").
 - Spots left per session, with an **Enroll now** button that opens the City's
   enrollment page.
 - **Registered programs** at `/registered`: search the City's swim lessons,

@@ -1304,7 +1304,7 @@ test.describe("library programs", () => {
     await expect(filters.getByLabel("Type")).toHaveCount(0);
   });
 
-  test("cards say who a program is for, and an age narrows to what it can go to", async ({
+  test("cards say who a program is for; there's no age filter, and an old ?age= link is ignored", async ({
     page,
   }, testInfo) => {
     await page.goto("/library?q=storytime");
@@ -1313,15 +1313,14 @@ test.describe("library programs", () => {
     await expect(cards.getByText("Preschool", { exact: true }).first()).toBeVisible();
     await expect(cards.getByText("Families", { exact: true }).first()).toBeVisible();
 
-    // An adult: family programs stay, preschool ones go.
+    // Most ages would be a guess from the group, so the drop-in and library lists don't filter by age.
     await page.goto("/library?q=storytime&age=30");
     await expect(cards.getByText("Families", { exact: true }).first()).toBeVisible();
-    await expect(cards.getByText("Preschool", { exact: true })).toHaveCount(0);
-    const pills = page.getByRole("list", { name: "Filters in use" });
-    await expect(pills.getByRole("link", { name: "Remove Age 30" })).toBeVisible();
+    await expect(cards.getByText("Preschool", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Remove Age/ })).toHaveCount(0);
     if (isPhone(testInfo.project.name))
       await page.getByRole("button", { name: /^Filters/ }).click();
-    await expect(page.getByRole("region", { name: "Filters" }).getByLabel("Age")).toHaveValue("30");
+    await expect(page.getByRole("region", { name: "Filters" }).getByLabel("Age")).toHaveCount(0);
   });
 
   test("the drop-in list leaves library programs out", async ({ page }) => {

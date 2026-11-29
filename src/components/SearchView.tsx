@@ -42,8 +42,10 @@ export async function SearchView({
   area?: Area;
 }) {
   const parsed = withDefaults(parseSearchParams(await searchParams), defaults);
-  // The library list has one type, so there's no type filter there.
-  const state = area === "library" ? { ...parsed, type: null } : parsed;
+  // The library list has one type, so there's no type filter there. No age filter on either
+  // list: most sessions' ages would be a guess from the City's group (Older adults are 55+ or
+  // 60+), so an old ?age= link is ignored here. The API still takes it (docs/api.md).
+  const state = { ...(area === "library" ? { ...parsed, type: null } : parsed), age: null };
 
   const { sessions, failedCentres } = await getAreaSchedule(area);
   // "Now" (to hide ended sessions) must come from the request, never a prerender.
@@ -149,7 +151,6 @@ function dropInPills(
       label: TIMES.find(([t]) => t === time)?.[1] ?? time,
       href: link({ times: state.times.filter((t) => t !== time) }),
     })),
-    ...(state.age !== null ? [{ label: `Age ${state.age}`, href: link({ age: null }) }] : []),
     ...state.centreIds
       .filter((id) => !defaults.centreIds?.includes(id))
       .map((id) => ({
@@ -168,14 +169,13 @@ function tries(state: SearchState, defaults: Partial<SearchState>, area: Area): 
     state.q && state.q !== defaults.q && "fewer or different words",
     (state.from || state.to) && "another day",
     state.times.length > 0 && "another time of day",
-    state.age !== null && "another age",
     state.type && state.type !== defaults.type && "another type",
     state.centreIds.some((id) => !defaults.centreIds?.includes(id)) &&
       (area === "library" ? "another library" : "more centres"),
   ].filter((t): t is string => Boolean(t));
 }
 
-/** "Try another day or another age, or clear all filters." Nothing to try: the City hasn't listed any. */
+/** "Try another day or another time of day, or clear all filters." Nothing to try: the City hasn't listed any. */
 export function NoMatchesHint({ tries, clearHref }: { tries: string[]; clearHref: string }) {
   return (
     <p className="muted">
