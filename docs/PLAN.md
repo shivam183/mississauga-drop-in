@@ -343,6 +343,11 @@ ActiveMississauga's calendar also lists Library programs (calendar 2): storytime
 - **Known limit:** the full `/activity/{id}` page's ✕ goes to `/` for a library program too (it's built before the activity loads).
 - **Acceptance (done):** unit: library sessions from `events.2.json` (type, `l` ids, rooms), `roomName` for library facilities, `?type=library` and `l` session ids, the library list loaded on its own (with one filters request for audiences) and both lists for an activity, icons and tints for library titles, `audiencesByActivity`, `titleAges`, `audienceLabel`, `fitsAge` and `?age=`. e2e (the mock serves `events.2.json` and `filters.2.json`): `/library` shows library cards with no type badge, its chips, library picker and no Type filter; cards say Preschool / Families, and `?age=30` keeps Families and drops Preschool with an "Age 30" pill; `/` has no library cards; a library card's popup has no Enroll, keeps the Library tab highlighted and links "More at" to `/library?centre=`; the toggle switches to Library; at 320px the header is one row with no sideways scroll; the API filters by `type=library` and lists libraries.
 
+**Spec: filters in use, in accent blue**
+
+- The chip in use, the filter toggles when on (Morning/Afternoon/Evening, Sun–Sat, Has open spots) and the pills above the results for filters in use ("Age 6 ✕") all look the same: a light accent tint (`--accent` at 14% over `--bg`, as in the popup's note) with an `--accent` border and text; a pill's tint is a little darker on hover. Before, the chip and toggles were filled with the text colour (a loud near-white in dark mode) and the pills were plain grey. Blue already marks on/active controls (filter count, Enroll, Today); red stays the header's "where you are". Text contrast: 5.1:1 light, 6.1:1 dark.
+- **Acceptance:** checked by eye in Chromium at 375px (light and dark) and 1280px; the e2e suite still passes.
+
 **Later:** favourites, a PWA, "notify me when spots open", activity detail pages as SEO pages (left out for now: thin, and they change every season), and, from Search Console data, landing pages for program categories (`/registered/swimming-lessons`).
 
 ## Verification
