@@ -1379,6 +1379,55 @@ test.describe("registered programs", () => {
     );
   });
 
+  test("a sideways swipe on phones moves between the tabs", async ({ page }, testInfo) => {
+    test.skip(!isPhone(testInfo.project.name), "phone only");
+    await page.goto("/");
+    await hydrated(page);
+    const touch = (type: "touchstart" | "touchmove" | "touchend", x: number, y = 400) =>
+      page.evaluate(
+        ([type, x, y]) => {
+          const target = document.querySelector("h1")!;
+          const point = new Touch({ identifier: 1, target, clientX: +x, clientY: +y });
+          const down = type === "touchend" ? [] : [point];
+          target.dispatchEvent(
+            new TouchEvent(type as string, {
+              bubbles: true,
+              touches: down,
+              changedTouches: [point],
+            }),
+          );
+        },
+        [type, x, y] as const,
+      );
+    const swipe = async (fromX: number, toX: number, toY = 400) => {
+      await touch("touchstart", fromX);
+      await touch("touchend", toX, toY);
+    };
+    const toggle = page.getByRole("navigation", { name: "Area" });
+    const pillLeft = () =>
+      toggle.evaluate((nav) => parseFloat(nav.style.getPropertyValue("--pill-left")));
+    const tabLeft = (name: string) =>
+      toggle.getByRole("link", { name }).evaluate((a) => (a as HTMLElement).offsetLeft);
+
+    // The pill follows the finger, partway to Registered, before it lifts.
+    const [dropIn, registered] = [await tabLeft("Drop-in"), await tabLeft("Registered")];
+    await touch("touchstart", 300);
+    await touch("touchmove", 220);
+    await expect.poll(pillLeft).toBeGreaterThan(dropIn);
+    expect(await pillLeft()).toBeLessThan(registered);
+    await touch("touchend", 100); // left: the next tab
+    await expect(page).toHaveURL(/\/registered$/);
+    await hydrated(page);
+    // Neither moves to Drop-in; if one did, the swipe after would land on Registered, not Library.
+    await swipe(100, 120); // too short
+    await swipe(100, 250, 700); // mostly down: a scroll
+    await swipe(300, 100);
+    await expect(page).toHaveURL(/\/library$/);
+    await hydrated(page);
+    await swipe(100, 300); // right: the tab before
+    await expect(page).toHaveURL(/\/registered$/);
+  });
+
   test("on phones the header stays one row", async ({ page }, testInfo) => {
     test.skip(!isPhone(testInfo.project.name), "phone only");
     await page.goto("/registered");

@@ -343,6 +343,11 @@ ActiveMississauga's calendar also lists Library programs (calendar 2): storytime
 - **Known limit:** the full `/activity/{id}` page's ✕ goes to `/` for a library program too (it's built before the activity loads).
 - **Acceptance (done):** unit: library sessions from `events.2.json` (type, `l` ids, rooms), `roomName` for library facilities, `?type=library` and `l` session ids, the library list loaded on its own (with one filters request for audiences) and both lists for an activity, icons and tints for library titles, `audiencesByActivity`, `titleAges`, `audienceLabel`, `fitsAge` and `?age=`. e2e (the mock serves `events.2.json` and `filters.2.json`): `/library` shows library cards with no type badge, its chips, library picker and no Type filter; cards say Preschool / Families, and `?age=30` keeps Families and drops Preschool with an "Age 30" pill; `/` has no library cards; a library card's popup has no Enroll, keeps the Library tab highlighted and links "More at" to `/library?centre=`; the toggle switches to Library; at 320px the header is one row with no sideways scroll; the API filters by `type=library` and lists libraries.
 
+**Spec: filters in use, in accent blue**
+
+- The chip in use, the filter toggles when on (Morning/Afternoon/Evening, Sun–Sat, Has open spots) and the pills above the results for filters in use ("Age 6 ✕") all look the same: a light accent tint (`--accent` at 14% over `--bg`, as in the popup's note) with an `--accent` border and text; a pill's tint is a little darker on hover. Before, the chip and toggles were filled with the text colour (a loud near-white in dark mode) and the pills were plain grey. Blue already marks on/active controls (filter count, Enroll, Today); red stays the header's "where you are". Text contrast: 5.1:1 light, 6.1:1 dark.
+- **Acceptance:** checked by eye in Chromium at 375px (light and dark) and 1280px; the e2e suite still passes.
+
 **Spec: card top row, ages by the name, and the chip row (phones)**
 
 From the design critique (2026-11-29) and review on a phone: the ages pill jumped from beside Share to under the room whenever the time was long; 7 of 10 activity chips looked missing on phones; and cards didn't say how you get in.
@@ -356,6 +361,13 @@ From the design critique (2026-11-29) and review on a phone: the ages pill jumpe
 - **Acceptance:** e2e (phone and desktop): spots read "N spots" with the checked time in the refresh button's name, on cards and in the popup; refresh still fetches a new count; drop-in cards show a Drop-in pill; a `?session=` link shows one session; Registered cards have no Share, the spots pill on the days' line and ages in the heading. Page readiness in tests is now the filter form's Clear filters button (a button only once hydrated), since cards no longer have Share. Checked by eye at 320/360/375/390 (light and dark) and 1280px.
 
 **Later:** favourites, a PWA, "notify me when spots open", activity detail pages as SEO pages (left out for now: thin, and they change every season), and, from Search Console data, landing pages for program categories (`/registered/swimming-lessons`).
+
+**Spec: swipe between tabs** (phones)
+
+- On `/`, `/registered` and `/library`, a sideways swipe moves to the tab beside it: left for the next (Drop-in → Registered → Library), right for the one before; none past either end. While the finger is down the header pill follows it toward that tab (all the way at 160px; it stays put toward a tab that isn't there), and on lifting it slides on to the tab, or back if the swipe didn't count (`useSwipeBetweenAreas` in `AreaTabs`, touch listeners on the document).
+- It counts when it starts sideways (a touch that starts up or down is a scroll throughout) and goes at least 70px sideways and at least twice as far sideways as up or down, so a scroll that drifts doesn't switch. Not from within 24px of the screen edges (the browser's Back/Forward swipe), a field, a popup, an open filter sheet, or a row that scrolls sideways (the chips). Not on details pages or other pages (centre, activity type).
+- **Cards on touch screens:** touching a card (to scroll or swipe) no longer lights it: the accent border on hover is for a mouse only (`@media (hover: hover)`), and the title link that covers the card has no tap highlight. A tap still opens the popup.
+- **Acceptance:** e2e (phone): partway through a left swipe the pill sits between Drop-in and Registered; a left swipe on `/` goes to `/registered`, then `/library`; a right swipe goes back; a short swipe and a mostly-vertical one change nothing.
 
 ## Verification
 

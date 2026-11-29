@@ -5,6 +5,37 @@ This file is updated automatically by
 Conventional Commit messages on `main`. Don't edit it by hand. The project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.1](https://github.com/shivam183/mississauga-drop-in/compare/v1.2.0...v1.2.1) (2026-11-29)
+
+
+### Documentation
+
+* Library programs in the README, API docs and link preview ([#118](https://github.com/shivam183/mississauga-drop-in/issues/118)) ([83b4c65](https://github.com/shivam183/mississauga-drop-in/commit/83b4c6580f5675e79a53afb8b4283f352d061d08))
+
+## [1.2.0](https://github.com/shivam183/mississauga-drop-in/compare/v1.1.0...v1.2.0) (2026-11-29)
+
+
+### Features
+
+* emojis for 93 more program titles ([#105](https://github.com/shivam183/mississauga-drop-in/issues/105)) ([2c48291](https://github.com/shivam183/mississauga-drop-in/commit/2c4829178643bf3c424d865cd8bd6d52af910bcd))
+* filters in use in a light accent blue ([#117](https://github.com/shivam183/mississauga-drop-in/issues/117)) ([9e57295](https://github.com/shivam183/mississauga-drop-in/commit/9e57295f0163e1358c585eb06b34ff626b74c719))
+* Join waitlist for full programs ([#107](https://github.com/shivam183/mississauga-drop-in/issues/107)) ([d3dc2b4](https://github.com/shivam183/mississauga-drop-in/commit/d3dc2b493886aef7a679ac4f917263a9e9c25a9f))
+* Library programs tab, ages on every card, and tidier cards ([#113](https://github.com/shivam183/mississauga-drop-in/issues/113)) ([bace772](https://github.com/shivam183/mississauga-drop-in/commit/bace7721092971ab286d220794029f2cbad13519))
+* swipe between Drop-in, Registered and Library on phones ([#116](https://github.com/shivam183/mississauga-drop-in/issues/116)) ([bfc5951](https://github.com/shivam183/mississauga-drop-in/commit/bfc5951d7c748cc87c0f0c44cb56aad906ef982b))
+* weekly check of centre phone numbers against the City's pages ([#108](https://github.com/shivam183/mississauga-drop-in/issues/108)) ([acaad9e](https://github.com/shivam183/mississauga-drop-in/commit/acaad9e6cee451c9d25598e04d08a36d512e944d))
+
+
+### Bug Fixes
+
+* keep the ages pill beside Share for short times across noon ([#115](https://github.com/shivam183/mississauga-drop-in/issues/115)) ([44bd1ba](https://github.com/shivam183/mississauga-drop-in/commit/44bd1bab66978b128114615b0e54dab78a87ed37))
+* keep the Directions menu on screen on phones, and animate it ([#110](https://github.com/shivam183/mississauga-drop-in/issues/110)) ([2949d45](https://github.com/shivam183/mississauga-drop-in/commit/2949d45232fe862f16298ad8ae62a082d8c9fecc))
+* only write phone-shaped numbers from the City's pages ([#109](https://github.com/shivam183/mississauga-drop-in/issues/109)) ([a6d1f94](https://github.com/shivam183/mississauga-drop-in/commit/a6d1f9435cb826b498642020012933ed32db372c))
+
+
+### Performance
+
+* cut Runtime Cache reads and writes before moving to Hobby ([#114](https://github.com/shivam183/mississauga-drop-in/issues/114)) ([a0fa521](https://github.com/shivam183/mississauga-drop-in/commit/a0fa521773db1bff73c65031513bba628f469d99))
+
 ## [1.1.0](https://github.com/shivam183/mississauga-drop-in/compare/v1.0.0...v1.1.0) (2026-11-27)
 
 
