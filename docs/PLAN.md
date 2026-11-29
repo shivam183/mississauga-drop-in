@@ -345,6 +345,13 @@ ActiveMississauga's calendar also lists Library programs (calendar 2): storytime
 
 **Later:** favourites, a PWA, "notify me when spots open", activity detail pages as SEO pages (left out for now: thin, and they change every season), and, from Search Console data, landing pages for program categories (`/registered/swimming-lessons`).
 
+**Spec: swipe between tabs** (phones)
+
+- On `/`, `/registered` and `/library`, a sideways swipe moves to the tab beside it: left for the next (Drop-in → Registered → Library), right for the one before; none past either end. While the finger is down the header pill follows it toward that tab (all the way at 160px; it stays put toward a tab that isn't there), and on lifting it slides on to the tab, or back if the swipe didn't count (`useSwipeBetweenAreas` in `AreaTabs`, touch listeners on the document).
+- It counts when it starts sideways (a touch that starts up or down is a scroll throughout) and goes at least 70px sideways and at least twice as far sideways as up or down, so a scroll that drifts doesn't switch. Not from within 24px of the screen edges (the browser's Back/Forward swipe), a field, a popup, an open filter sheet, or a row that scrolls sideways (the chips). Not on details pages or other pages (centre, activity type).
+- **Cards on touch screens:** touching a card (to scroll or swipe) no longer lights it: the accent border on hover is for a mouse only (`@media (hover: hover)`), and the title link that covers the card has no tap highlight. A tap still opens the popup.
+- **Acceptance:** e2e (phone): partway through a left swipe the pill sits between Drop-in and Registered; a left swipe on `/` goes to `/registered`, then `/library`; a right swipe goes back; a short swipe and a mostly-vertical one change nothing.
+
 ## Verification
 
 - `npm run format:check && npm run lint && npm run typecheck && npm test && npm run build` pass (CI's `check` job runs all of them, Prettier included).
