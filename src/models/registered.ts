@@ -39,10 +39,11 @@ export interface Program {
 }
 
 export type ProgramStatus =
-  | { state: "open"; spots: number; few: boolean }
+  /** `spots` is null when there's no cap (the City's `total_open` of -1). */
+  | { state: "open"; spots: number | null; few: boolean }
   | { state: "full" }
   /** Online registration opens at `at` (Toronto time); `spots` are open now. */
-  | { state: "opens"; at: LocalDateTime; spots: number; few: boolean };
+  | { state: "opens"; at: LocalDateTime; spots: number | null; few: boolean };
 
 const text = (value: unknown) =>
   typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
@@ -68,13 +69,15 @@ export function formatDateSpan(start: string, end: string): string {
 }
 
 export function programStatus(row: RawProgram, now: LocalDateTime): ProgramStatus {
-  if (/^full$/i.test(text(row.urgent_message?.status_description)) || row.total_open <= 0) {
+  if (/^full$/i.test(text(row.urgent_message?.status_description)) || row.total_open === 0) {
     return { state: "full" };
   }
+  // -1 is no cap: the City's detail says "Unlimited openings" (a league team, say).
+  const spots = row.total_open < 0 ? null : row.total_open;
+  const few = spots !== null && spots <= FEW_SPACES;
   const opens = text(row.activity_online_start_time);
-  const few = row.total_open <= FEW_SPACES;
-  if (opens && opens > now) return { state: "opens", at: opens, spots: row.total_open, few };
-  return { state: "open", spots: row.total_open, few };
+  if (opens && opens > now) return { state: "opens", at: opens, spots, few };
+  return { state: "open", spots, few };
 }
 
 export function toProgram(row: RawProgram, now: LocalDateTime): Program {
@@ -176,6 +179,19 @@ export function meetingLines(body: MeetingDatesBody): Meeting[] {
       return { time: [text(d.weekdays), time].filter(Boolean).join(" · "), dates };
     });
   });
+}
+
+/**
+ * The days a program doesn't meet (the City's "Exception date(s)"), across its
+ * patterns: ["2027-03-26", "2027-05-07"]. Its notes can miss some, so these come
+ * from the dates.
+ */
+export function skippedDates(body: MeetingDatesBody): string[] {
+  const patterns = body.meeting_and_registration_dates.activity_patterns ?? [];
+  const dates = patterns.flatMap((p) =>
+    (p.exception_dates ?? []).flatMap((raw) => cityDates(text(raw))),
+  );
+  return [...new Set(dates)].sort();
 }
 
 const clock = (value: unknown) =>

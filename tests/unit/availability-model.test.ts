@@ -23,6 +23,7 @@ describe("parseSpaces", () => {
     ["6 openings remaining", { level: "open", count: 6 }],
     ["24 openings remaining", { level: "open", count: 24 }],
     [" 8 openings remaining ", { level: "open", count: 8 }],
+    ["Unlimited openings", { level: "open", count: null }],
   ])("%j", (text, expected) => {
     expect(parseSpaces(text)).toEqual(expected);
   });

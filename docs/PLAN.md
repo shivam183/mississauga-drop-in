@@ -431,6 +431,14 @@ No visible change. The cards' Drop-in and Library pills are the popup's `TypeBad
 - **No "Searching…" for an empty box:** clearing the search (✕ or deleting the text) brings the full list back without a status.
 - **Acceptance:** e2e: after ✕, the status is empty. Tap areas measured in Chromium at 320, 390 and 1280px; checked by eye in light and dark.
 
+**Fix: no-limit programs and skipped dates**
+
+Two places we disagreed with the City's own page.
+
+- **"No limit", not "Full":** league teams and some programs have no cap. The City's list sends `total_open: -1` and its detail says "Unlimited openings"; we read anything up to 0 as full. Now `-1` is open with no count (`spots: null`), only `0` or a "Full" status is full, and the card and the popup's pill say "No limit". `/api/programs` gives `spots: null` for these (documented).
+- **Days off:** a program's meeting dates list the days it doesn't run (`exception_dates`, already used for the calendar file). The popup shows them in their own section above Good to know, an amber note with a warning sign: "Doesn't run on Mar 26 and May 7." (`skippedDates`, across all of its patterns). Good to know stays the City's own words, which can miss some ("No Games on March 26" when May 7 is skipped too).
+- **Acceptance:** unit: `parseSpaces("Unlimited openings")`, `toProgram` with `total_open: -1`, and `skippedDates` across patterns. Checked against the City's pages for 150689 (Unlimited openings) and 150683 (Exception dates 26 Mar 2027 / 7 May 2027).
+
 **Later:** favourites, a PWA, "notify me when spots open", activity detail pages as SEO pages (left out for now: thin, and they change every season), and, from Search Console data, landing pages for program categories (`/registered/swimming-lessons`).
 
 **Spec: swipe between tabs** (phones)
