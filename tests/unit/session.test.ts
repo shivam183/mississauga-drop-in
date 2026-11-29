@@ -92,14 +92,15 @@ describe("titleAges and audienceLabel", () => {
     expect(audienceForLabel("Some other text")).toBeNull();
   });
 
-  it("shows ages where known: the title's, else the group's range, else its name", () => {
+  it("shows ages only where sure: the title's, else the group's name, never a guessed range", () => {
     expect(audienceLabel({ title: "Drop In Basketball 16+", audience: "youth" })).toBe("Ages 16+");
-    // `audience` already holds the title's group (normalizeEvents): "Adult" over the City's Youth.
-    expect(audienceLabel({ title: "Drop In Adult Basketball", audience: "adult" })).toBe(
-      "Ages 18+",
+    expect(audienceLabel({ title: "Drop In 55+ Hockey Shinny", audience: "older" })).toBe(
+      "Ages 55+",
     );
-    expect(audienceLabel({ title: "Lane Swim", audience: "older" })).toBe("Ages 55+");
-    expect(audienceLabel({ title: "Teen Social", audience: "teen" })).toBe("Ages 13–17");
+    // Older adults can be 55+ or 60+; Adults and Teens likewise vary. No pill rather than a guess.
+    expect(audienceLabel({ title: "Drop In Adult Basketball", audience: "adult" })).toBeNull();
+    expect(audienceLabel({ title: "Seniors' Centre Billiards", audience: "older" })).toBeNull();
+    expect(audienceLabel({ title: "Teen Social", audience: "teen" })).toBeNull();
     expect(audienceLabel({ title: "Baby Storytime", audience: "preschool" })).toBe("Preschool");
     expect(audienceLabel({ title: "Chess Club", audience: "all" })).toBe("All ages");
     expect(audienceLabel({ title: "Lane Swim", audience: null })).toBeNull();

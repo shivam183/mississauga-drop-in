@@ -520,11 +520,10 @@ button.iconLink {
   text-align: left;
 }
 
-/* A program's "Sep 26 – Dec 12", on its own line under the time, like the card. */
+/* A program's "Sep 26 – Dec 12", on its own line under the time, like the card: text colour, since blue reads as a link. */
 .meetingDates {
   margin: 0;
-  font-weight: 700;
-  color: var(--accent);
+  font-weight: 600;
 }
 
 .feesSection {

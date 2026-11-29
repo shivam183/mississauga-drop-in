@@ -104,6 +104,12 @@ export function agesLabel(ages: string): string {
   return /^\d/.test(short) ? `Ages ${short}` : short;
 }
 
+/** A card's ages pill: only real ages or "All ages"; "" for anything we couldn't read (the popup shows it as sent). */
+export function cardAgesLabel(ages: string): string {
+  const label = ages ? agesLabel(ages) : "";
+  return /^Ages \d|^All ages$/i.test(label) ? label : "";
+}
+
 // Fees ---------------------------------------------------------------------
 
 export interface Fee {

@@ -16,6 +16,7 @@ import {
 import {
   activeProgramFilterCount,
   agesLabel,
+  cardAgesLabel,
   chipSearch,
   EMPTY_PROGRAM_SEARCH,
   formatCityTimeRange,
@@ -148,6 +149,14 @@ describe("formatting", () => {
       "At least 4½ but less than 13",
     );
     expect(agesLabel("All ages")).toBe("All ages");
+  });
+
+  it("a card's ages pill only for real ages", () => {
+    expect(cardAgesLabel("At least 9 but less than 13")).toBe("Ages 9–12");
+    expect(cardAgesLabel("All ages")).toBe("All ages");
+    expect(cardAgesLabel("")).toBe("");
+    // Text we can't read as ages: no pill rather than the City's raw wording.
+    expect(cardAgesLabel("See program description")).toBe("");
   });
 
   it("fees, resident first; free", () => {
