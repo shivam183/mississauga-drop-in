@@ -400,7 +400,7 @@ The first look in the light theme (375 and 1280px, every list, popup and the fil
 - The coffee bubble is hidden while the **filter sheet** is open too (it showed over the sheet's backdrop, as it once did over the popup's): `html:has(dialog[open], [data-open="true"])`.
 - The popup's **Drop-in and Library badges** are outlined like the card's (text colour and a 35% border, weight 600); `--library-bg` is gone. Enroll online stays solid, Registered outlined in blue.
 - A registered popup's **meeting dates** are in the text colour (600), like the card's since #123, not the accent blue that reads as a link.
-- **No guessed ages on cards.** The billiards card said "Ages 55+" (the Older adults group's usual range) while its popup said the City's "Ages 60+". A card now shows ages only from the title, else the group's name where that isn't a range (Preschool, Kids, Families, All ages); Teens, Adults and Older adults without ages in the title get no pill. The popup still shows the City's exact ages. The Age filter still uses the groups' usual ranges (`fitsAge`). Registered cards likewise: a pill only for ages we could read or "All ages" (`cardAgesLabel`), none for no ages or other wording (the popup shows it as sent).
+- **No guessed ages on cards.** The billiards card said "Ages 55+" (the Older adults group's usual range) while its popup said the City's "Ages 60+". A card now shows ages only from the title, else the group's name where that isn't a range (Preschool, Kids, Families, All ages); Teens, Adults and Older adults without ages in the title get no pill. The popup still shows the City's exact ages. The Age filter used the groups' usual ranges (`fitsAge`) until it was removed from Drop-in and Library (below). Registered cards likewise: a pill only for ages we could read or "All ages" (`cardAgesLabel`), none for no ages or other wording (the popup shows it as sent).
 - **Library cards** get a "Library" pill beside the time, outlined in teal like the popup's badge, where Drop-in and enroll cards show a Drop-in pill or spots (the top right was empty). Not "Drop-in" or "Free": only most library programs are first come, first served, and a card can't tell which.
 - **Ages under the type or spots pill, on every card.** With guessed ages gone, the pill beside the name came and went, and on registered cards it wrapped under the name or not depending on a few pixels. Now it sits at the right, right under how you get in:
   - **Registered:** the top row is two top-aligned columns, days, time and dates on the left, spots then ages on the right (`.status`, `.whenBlock`, `.facts`). The left gives way (a long list of days wraps at 320px), so the column never drops under it; three lines on the left are as tall as the two pills, so no gap.
@@ -408,6 +408,15 @@ The first look in the light theme (375 and 1280px, every list, popup and the fil
   - The ages are no longer part of the card's heading; screen readers reach them after the pill.
 - **Centre lines up with the name.** Under an icon, the 📍 takes the icon's 34px column and 10px gap (centred in it), so the centre and room start where the activity name does, on session and registered cards. Cards without an icon keep the pin's narrow gap.
 - **Acceptance:** existing unit and e2e pass; checked by eye at 375 and 1280px, light and dark.
+
+**Spec: no age filter on Drop-in and Library**
+
+Cards stopped guessing ages (polish pass), but the Age filter on `/` and `/library` still did: a session with no ages in its title matched by its group's usual range, so Age 57 listed a "60+" Older adults drop-in. Most drop-ins have no ages in the title, so a guess-free filter would hide nearly everything.
+
+- The Age field, its "Age N" pill and the "another age" hint are gone from the drop-in and library lists (`SearchControls`, `SearchView`). An old `?age=` link is ignored there (`age: null` in `SearchView`), so it can't filter with no control to undo it.
+- `/registered` keeps its Age filter: the City filters by each program's real ages.
+- The API keeps `age` on `/api/sessions` (documented, by the title's ages or the City's group), so nobody's calls break; `fitsAge` stays for it.
+- **Acceptance:** e2e: `/library?q=storytime&age=30` still lists Preschool and Families, with no Age pill and no Age field in the filters. Registered age tests unchanged.
 
 **Later:** favourites, a PWA, "notify me when spots open", activity detail pages as SEO pages (left out for now: thin, and they change every season), and, from Search Console data, landing pages for program categories (`/registered/swimming-lessons`).
 
