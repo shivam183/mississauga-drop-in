@@ -45,11 +45,7 @@ export function DayGroup({
               )}
               {lead && (
                 <>
-                  <span
-                    className={`${styles.pill} ${lead === "Tomorrow" ? styles.tomorrowPill : ""}`}
-                  >
-                    {lead}
-                  </span>
+                  <span className={styles.pill}>{lead}</span>
                   {/* Read as "Today · Sat Nov 14", as before; the pill stands in for the dot on screen. */}
                   <span className="visually-hidden"> · </span>
                 </>

@@ -15,12 +15,9 @@
   /* Mississauga red, from the logo: the header stripe and the Drop-in | Registered toggle. */
   --brand: #d52b1e;
   --on-brand: #ffffff;
-  /* Page headings in brand red: a darker shade, since text needs more contrast than the stripe. */
-  --title: #b3241a;
-  /* Day headings: today in a blue band, weekends in an amber one (pill text on --few). */
+  /* Day headings: today in a blue band, weekends in an amber one. */
   --today-bg: #e8f0fc;
   --weekend-bg: #fdf1dc;
-  --on-few: #ffffff;
   /* The Drop-in badge: violet, so it reads apart from Enroll online (solid --accent). */
   --dropin-bg: #efe9fd;
   --dropin-text: #4c2a9e;
@@ -61,10 +58,8 @@
     --full: #ff7b6e;
     --brand: #ff6b5e;
     --on-brand: #2a0603;
-    --title: #ff8a7f;
     --today-bg: #16263f;
     --weekend-bg: #30240e;
-    --on-few: #2a1a00;
     --dropin-bg: #2e2552;
     --dropin-text: #d4c6ff;
     --library-bg: #173d3a;
@@ -241,7 +236,7 @@ h1 {
   gap: 8px;
   min-height: 44px;
   color: var(--text);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -300,12 +295,6 @@ h1 {
   position: relative;
 }
 
-.coffee-link::before,
-.coffee-link img,
-.coffee-text {
-  animation: coffee-bounce 0.6s ease 1s 3;
-}
-
 /* Phones: just the cup in a circle, so the header stays one row. */
 @media (max-width: 479.98px) {
   .coffee {
@@ -333,34 +322,28 @@ h1 {
   }
 }
 
-@keyframes coffee-bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  40% {
-    transform: translateY(-6px);
-  }
-}
-
 /*
  * Shows under the icon, then goes. It pops from the cup (scale) rather than fading:
  * text that is half transparent fails contrast checks, and scaled text doesn't.
  * Clicks pass through it to the page; the link is the cup or pill above.
  */
 .coffee-nudge {
+  /* The pill's yellow washed into the page: still the coffee's colour, not a second loud block. */
+  --nudge-bg: color-mix(in srgb, #ffdd00 22%, var(--bg));
+  --nudge-border: color-mix(in srgb, #ffdd00 60%, var(--bg));
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
   z-index: 20;
   padding: 8px 12px;
+  border: 1px solid var(--nudge-border);
   border-radius: 8px;
-  background: #ffdd00;
-  color: #0d0c22;
+  background: var(--nudge-bg);
+  color: var(--text);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 6px 16px rgb(0 0 0 / 0.3);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
   visibility: hidden;
   pointer-events: none;
   transform-origin: top right;
@@ -392,14 +375,21 @@ html:has(dialog[open]) .coffee-nudge {
   }
 }
 
-/* An arrow up at the link: the cup on phones, the end of the pill on wider screens. */
-.coffee-nudge::before {
+/* An arrow up at the link: the cup on phones, the end of the pill on wider screens.
+   A border-coloured triangle with a fill-coloured one 1px inside it. */
+.coffee-nudge::before,
+.coffee-nudge::after {
   content: "";
   position: absolute;
   bottom: 100%;
   right: 16px;
   border: 6px solid transparent;
-  border-bottom-color: #ffdd00;
+  border-bottom-color: var(--nudge-border);
+}
+
+.coffee-nudge::after {
+  margin-bottom: -1px;
+  border-bottom-color: var(--nudge-bg);
 }
 
 @keyframes coffee-nudge {
@@ -419,14 +409,6 @@ html:has(dialog[open]) .coffee-nudge {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .coffee-link::before,
-  .coffee-link img,
-  .coffee-text {
-    animation: none;
-  }
-}
-
 .repo-link:hover {
   color: var(--accent);
 }
@@ -440,7 +422,6 @@ html:has(dialog[open]) .coffee-nudge {
 
 .page-title {
   margin-top: 8px;
-  color: var(--title);
 }
 
 .intro {

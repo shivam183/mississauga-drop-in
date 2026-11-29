@@ -4,7 +4,7 @@
 .when {
   margin: 0;
   font-size: 1.125rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
@@ -17,7 +17,7 @@
 /* Text colour, not the accent: in blue they read as a link. */
 .dates {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .started {
