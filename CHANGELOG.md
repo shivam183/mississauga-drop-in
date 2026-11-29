@@ -5,6 +5,26 @@ This file is updated automatically by
 Conventional Commit messages on `main`. Don't edit it by hand. The project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0](https://github.com/shivam183/mississauga-drop-in/compare/v1.2.1...v1.3.0) (2026-11-29)
+
+
+### Features
+
+* a clearer details popup ([#131](https://github.com/shivam183/mississauga-drop-in/issues/131)) ([8ac6325](https://github.com/shivam183/mississauga-drop-in/commit/8ac632537bbe6d3794fc08a2aec00f10e7ae307b))
+* a quieter look: one red at the top, lighter weights, less motion ([#124](https://github.com/shivam183/mississauga-drop-in/issues/124)) ([072f7ae](https://github.com/shivam183/mississauga-drop-in/commit/072f7ae76c1b173514f11e9822b4f67ad8a676c1))
+* a Today / Tomorrow / Weekend / Any day row above the results ([#120](https://github.com/shivam183/mississauga-drop-in/issues/120)) ([b7a079f](https://github.com/shivam183/mississauga-drop-in/commit/b7a079f5e59e00c7c54e6bd4615d79981ac6683a))
+* no age filter on Drop-in and Library ([#126](https://github.com/shivam183/mississauga-drop-in/issues/126)) ([5616ef9](https://github.com/shivam183/mississauga-drop-in/commit/5616ef923d0685006b71de91e7aebcf3774e5809))
+* time and status on one line, ages by the name, chips cut at the screen edge ([#121](https://github.com/shivam183/mississauga-drop-in/issues/121)) ([02a422e](https://github.com/shivam183/mississauga-drop-in/commit/02a422efa86ba3726998fd9a4ead366d54e07661))
+
+
+### Bug Fixes
+
+* "No limit" for uncapped programs, and their days off ([#129](https://github.com/shivam183/mississauga-drop-in/issues/129)) ([dbb664d](https://github.com/shivam183/mississauga-drop-in/commit/dbb664d9423be353c72362a9d110e39c22baa4c4))
+* a team program's ways to register in its fees ([#130](https://github.com/shivam183/mississauga-drop-in/issues/130)) ([0311eb5](https://github.com/shivam183/mississauga-drop-in/commit/0311eb5062659b27e2b665b6f53ac376d0eb51f8))
+* accessibility audit: field borders, 44px targets, calmer motion ([#128](https://github.com/shivam183/mississauga-drop-in/issues/128)) ([14c5ace](https://github.com/shivam183/mississauga-drop-in/commit/14c5aceda5cf1595f574b5e5ecc57338f8e61b4c))
+* plainer cards and clearer messages ([#123](https://github.com/shivam183/mississauga-drop-in/issues/123)) ([fae94e8](https://github.com/shivam183/mississauga-drop-in/commit/fae94e8d6a08f65cfb33858aa1998c1b4fffda83))
+* polish: ages only where sure, under the pill on every card ([#125](https://github.com/shivam183/mississauga-drop-in/issues/125)) ([7971023](https://github.com/shivam183/mississauga-drop-in/commit/7971023b7344539aa136418f95987eafea31279b))
+
 ## [1.2.1](https://github.com/shivam183/mississauga-drop-in/compare/v1.2.0...v1.2.1) (2026-11-29)
 
 
