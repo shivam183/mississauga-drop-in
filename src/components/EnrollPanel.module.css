@@ -40,49 +40,12 @@
   white-space: nowrap;
 }
 
-/*
- * The dot pulses (a ring growing out of it): the count is live. The ring is its
- * own layer animating only transform and opacity, so it costs no repaints.
- * Still under reduced motion.
- */
+/* A still dot: a pulse on every card at once was noise; the ↻ says the count is live. */
 .dot {
-  position: relative;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: currentColor;
-}
-
-.dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0;
-  animation: pulse 2s ease-out infinite;
-}
-
-.unknown .dot::after {
-  animation: none;
-}
-
-@keyframes pulse {
-  0% {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(2.5);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dot::after {
-    animation: none;
-  }
 }
 
 .open {
