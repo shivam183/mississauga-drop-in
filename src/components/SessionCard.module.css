@@ -244,13 +244,7 @@
 }
 
 .centre {
-  color: inherit;
   font-weight: 700;
-  text-decoration: none;
-}
-
-.centre:hover {
-  text-decoration: underline;
 }
 
 /* The room: its own line under the centre's name. */
@@ -260,19 +254,10 @@
 }
 
 /*
- * Enroll-online cards get a cue once spots are known (data-level on the
- * panel): a green stripe with plenty of spots, amber with only a few (only
- * when you can enroll), and a faded card when full. The text always says it too. The stripe is an inset
- * shadow so nothing shifts when the count loads.
+ * A full card (data-level on its Enroll panel) fades, so open ones stand out. Open and
+ * few-spots cards had a coloured stripe down the left edge too; the spots pill beside the
+ * time says it in colour and words, so the stripe went.
  */
-.card:has([data-level="open"]) {
-  box-shadow: inset 5px 0 0 var(--open);
-}
-
-.card:has([data-level="few"]) {
-  box-shadow: inset 5px 0 0 var(--few);
-}
-
 .card:has([data-level="full"]) {
   background: var(--surface);
 }
