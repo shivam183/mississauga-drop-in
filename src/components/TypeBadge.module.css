@@ -8,7 +8,7 @@
   white-space: nowrap;
 }
 
-/* Outlined in violet, like the card's Drop-in, apart from the solid blue Enroll online. */
+/* Outlined in violet (cards use this badge too), apart from the solid blue Enroll online. */
 .dropin {
   color: var(--dropin-text);
   border: 1px solid color-mix(in srgb, var(--dropin-text) 35%, transparent);

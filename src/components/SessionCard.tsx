@@ -1,10 +1,20 @@
 import type { LocalDateTime } from "@/lib/activenet/types";
 import { displayTitle, formatTimeRange, sessionWhen, startsLabel } from "@/lib/format";
 import { iconFor, iconTint } from "@/models/activities";
-import { audienceLabel, type Session } from "@/models/session";
+import { type Audience, audienceLabel, type Session } from "@/models/session";
 import { DetailsLink } from "./DetailsPreview";
 import { CardSpots, EnrollPanel } from "./EnrollPanel";
 import styles from "./SessionCard.module.css";
+import { TypeBadge } from "./TypeBadge";
+
+/** "Ages 18+", "Preschool": who it's for, tinted by group. Under the type or spots pill on every card. */
+export function AgesPill({ label, tone }: { label: string; tone: Audience | null }) {
+  return (
+    <p className={styles.ages} data-tone={tone ?? undefined}>
+      {label}
+    </p>
+  );
+}
 
 /** One result. Time first and largest, centre second, then spots and Enroll for "enroll" sessions. */
 export function SessionCard({
@@ -40,14 +50,12 @@ export function SessionCard({
           )}
         </div>
         <div className={styles.facts}>
-          {session.type === "dropin" && <p className={styles.dropIn}>Drop-in</p>}
-          {session.type === "library" && <p className={styles.library}>Library</p>}
-          {session.type === "enroll" && <CardSpots activityId={session.activityId} />}
-          {ages && (
-            <p className={styles.ages} data-tone={session.audience ?? undefined}>
-              {ages}
-            </p>
+          {session.type === "enroll" ? (
+            <CardSpots activityId={session.activityId} />
+          ) : (
+            <TypeBadge type={session.type} className={styles.typeBadge} />
           )}
+          {ages && <AgesPill label={ages} tone={session.audience} />}
         </div>
         <h3 className={styles.title}>
           {icon && (

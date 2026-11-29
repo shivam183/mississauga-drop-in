@@ -37,6 +37,8 @@
   --space: 16px;
   /* The sticky header: a 44px row, 8px padding above and below, a 1px border. */
   --header-h: 61px;
+  /* Buy Me a Coffee's yellow: the header pill, and the bubble's wash and border. */
+  --coffee: #ffdd00;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* The light band that sweeps across loading placeholders. */
   --shimmer: rgb(255 255 255 / 0.7);
@@ -280,7 +282,7 @@ h1 {
   position: absolute;
   inset: 6px 0;
   border-radius: 999px;
-  background: #ffdd00;
+  background: var(--coffee);
 }
 
 .coffee-link:hover::before {
@@ -327,8 +329,8 @@ h1 {
  */
 .coffee-nudge {
   /* The pill's yellow washed into the page: still the coffee's colour, not a second loud block. */
-  --nudge-bg: color-mix(in srgb, #ffdd00 22%, var(--bg));
-  --nudge-border: color-mix(in srgb, #ffdd00 60%, var(--bg));
+  --nudge-bg: color-mix(in srgb, var(--coffee) 22%, var(--bg));
+  --nudge-border: color-mix(in srgb, var(--coffee) 60%, var(--bg));
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
