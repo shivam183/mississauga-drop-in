@@ -38,8 +38,9 @@ export function DayGroup({
         summary={
           <>
             <h2 id={id} className={styles.title}>
-              {weekend && lead !== "Today" && (
-                // Decoration: the date already says Sat or Sun.
+              {weekend && !lead && (
+                // Decoration: the date already says Sat or Sun. One pill per heading: Today or
+                // Tomorrow wins, and the amber band still marks the weekend.
                 <span className={`${styles.pill} ${styles.weekendPill}`} aria-hidden="true">
                   Weekend
                 </span>
