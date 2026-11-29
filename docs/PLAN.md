@@ -14,7 +14,7 @@ There were two earlier private attempts, used as reference only (this repo is a 
 - **Time and centre are the most prominent things on each result.**
 - **One merged list** of calendars 1 and 3, and a filter can show just one type. (Cards used to carry a **Drop-in** or **Enroll online** badge; since the library work they don't: an enroll card is the one with spots and Enroll, the rest are drop-ins, and the popup still names the type. The top row holds the ages pill instead.)
 - **Calendar 3 rows** show spots left and an Enroll button.
-- **Spots left** is cached for **60 seconds**. Each count shows "as of 3:42 pm", and a refresh button fetches new counts.
+- **Spots left** is cached for **60 seconds**. Each count is a pill with a refresh button inside ("● 49 spots ↻"); when it was checked ("checked 3:42 pm") is in the button's name and tooltip (on screen until 2026-11-29; see "Spec: card top row").
 
 ## Data source
 
@@ -342,6 +342,18 @@ ActiveMississauga's calendar also lists Library programs (calendar 2): storytime
 - **API:** `GET /api/sessions?type=library` lists library sessions; without it the response is unchanged (drop-in and enroll only). `age` filters like the site. `GET /api/centres` lists libraries too, with `"library"` in `types`.
 - **Known limit:** the full `/activity/{id}` page's ✕ goes to `/` for a library program too (it's built before the activity loads).
 - **Acceptance (done):** unit: library sessions from `events.2.json` (type, `l` ids, rooms), `roomName` for library facilities, `?type=library` and `l` session ids, the library list loaded on its own (with one filters request for audiences) and both lists for an activity, icons and tints for library titles, `audiencesByActivity`, `titleAges`, `audienceLabel`, `fitsAge` and `?age=`. e2e (the mock serves `events.2.json` and `filters.2.json`): `/library` shows library cards with no type badge, its chips, library picker and no Type filter; cards say Preschool / Families, and `?age=30` keeps Families and drops Preschool with an "Age 30" pill; `/` has no library cards; a library card's popup has no Enroll, keeps the Library tab highlighted and links "More at" to `/library?centre=`; the toggle switches to Library; at 320px the header is one row with no sideways scroll; the API filters by `type=library` and lists libraries.
+
+**Spec: card top row, ages by the name, and the chip row (phones)**
+
+From the design critique (2026-11-29) and review on a phone: the ages pill jumped from beside Share to under the room whenever the time was long; 7 of 10 activity chips looked missing on phones; and cards didn't say how you get in.
+
+- **Top row: the time and how you get in, on one line.** Session cards: the time at 18px (was 22px), then at the right edge a **Drop-in** pill (violet, `--dropin-bg/text`) on drop-ins, live spots on enroll sessions ("● 49 spots ↻", "● Full ↻": the refresh inside the pill, no "as of" on screen; "checked 3:42 pm" is in the button's name and tooltip), nothing on `/library`. Measured: the longest time ("11:15 AM – 12:45 PM", 180px) and "● 49 spots ↻" (115px) fit one line from 360px; 30 of 30 cards in the mock list stay on one line at 360/375/390/1280px. If one ever doesn't fit, the pill wraps under the time (left). The details popup shows the same pill (`SpotsLeft`, now one compact form). Enroll now stays at the bottom (`EnrollPanel`; the card's spots are `CardSpots`, reading the same entry).
+- **No Share on cards** (the popups have it), which is what makes room. `/?session=` links made by the old card Share still show that one session; nothing makes new ones.
+- **Ages pill after the name**, on the title line (wrapping under a long name), on every card, instead of beside Share or under the room.
+- **Registered cards** match: days and time with the spots pill ("● 12 spots", no ↻: counts come with the search) aligned to the first line, ages after the name, no Share, Enroll at the bottom.
+- **Chip row on phones** runs to the screen edges (the gutter kept as padding), so the next chip is cut by the edge rather than the row ending at the gutter looking complete.
+- Tried and dropped: two cards per row on desktop (rows of unequal cards left gaps, and cards got cramped), and a "No registration · first come, first served" line on drop-ins (the pill fits the card better).
+- **Acceptance:** e2e (phone and desktop): spots read "N spots" with the checked time in the refresh button's name, on cards and in the popup; refresh still fetches a new count; drop-in cards show a Drop-in pill; a `?session=` link shows one session; Registered cards have no Share, the spots pill on the days' line and ages in the heading. Page readiness in tests is now the filter form's Clear filters button (a button only once hydrated), since cards no longer have Share. Checked by eye at 320/360/375/390 (light and dark) and 1280px.
 
 **Later:** favourites, a PWA, "notify me when spots open", activity detail pages as SEO pages (left out for now: thin, and they change every season), and, from Search Console data, landing pages for program categories (`/registered/swimming-lessons`).
 

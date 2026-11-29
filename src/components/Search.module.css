@@ -122,6 +122,19 @@
   scrollbar-width: none;
 }
 
+/*
+ * Out to the screen's edges, the gutter kept as padding: the first chip still lines
+ * up with the search box, but the next one is cut by the edge instead of the row
+ * ending at the gutter, where a chip that happened to fit made it look complete.
+ */
+@media (max-width: 899.98px) {
+  .chips {
+    margin-inline: calc(-1 * var(--space));
+    padding-inline: var(--space);
+    scroll-padding-inline: var(--space);
+  }
+}
+
 .chip {
   flex-shrink: 0;
   white-space: nowrap;

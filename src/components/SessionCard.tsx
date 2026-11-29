@@ -1,14 +1,12 @@
 import Link from "next/link";
 import type { LocalDateTime } from "@/lib/activenet/types";
-import { displayTitle, formatDate, formatTimeRange, sessionWhen, startsLabel } from "@/lib/format";
-import { EMPTY_SEARCH, hrefWith } from "@/lib/params";
+import { displayTitle, formatTimeRange, sessionWhen, startsLabel } from "@/lib/format";
 import { iconFor, iconTint } from "@/models/activities";
-import { AREA_PATH, areaOf, audienceLabel, type Session } from "@/models/session";
+import { audienceLabel, type Session } from "@/models/session";
 import { DetailsLink } from "./DetailsPreview";
-import { EnrollPanel } from "./EnrollPanel";
+import { CardSpots, EnrollPanel } from "./EnrollPanel";
 import { LinkPending } from "./LinkPending";
 import styles from "./SessionCard.module.css";
-import { ShareButton } from "./ShareButton";
 
 /** One result. Time first and largest, centre second, then spots and Enroll for "enroll" sessions. */
 export function SessionCard({
@@ -24,42 +22,22 @@ export function SessionCard({
 }) {
   const title = displayTitle(session.title);
   const time = formatTimeRange(session.start, session.end);
-  const day = session.start.slice(0, 10);
   // shortcut: computed at render time, so it can be a few minutes stale if the page sits open; move to a client tick if users notice.
   const soon = startsLabel(session.start, session.end, now);
   const icon = iconFor(session.title);
   // Who it's for, like a registered program's ages (the popup has the City's exact ages).
   const ages = audienceLabel(session);
-  // No type badge on cards: enroll cards have their Enroll button, the rest are drop-ins (or,
-  // on /library, library programs); the popup still names the type.
-  // Beside Share where the row has room, else at the end of the 📍 line (CSS shows one).
-  const agePill = (place: string) =>
-    ages && (
-      <span className={`${styles.ages} ${place}`} data-tone={session.audience ?? undefined}>
-        {ages}
-      </span>
-    );
-  // A long time ("11:30 AM – 1:30 PM", 17+ characters) needs more room beside the
-  // age pill; measured on every card, shorter ones ("10 AM – 12 PM") always fit.
-  const longTime = time.length >= 17;
   return (
-    <article
-      className={`${styles.card} ${longTime ? styles.longTime : ""}`}
-      aria-label={`${title}, ${time}`}
-    >
-      <div className={styles.top}>
+    <article className={styles.card} aria-label={`${title}, ${time}`}>
+      {/* The time, then how you get in: a Drop-in pill, or live spots for enroll sessions
+          (nothing on /library, where the tab says it). No Share here, so both fit one line
+          on a phone even for the longest times; the details popup has Share. */}
+      <div className={styles.status}>
         <p className={styles.time}>
           <time dateTime={session.start.replace(" ", "T")}>{time}</time>
         </p>
-        <div className={styles.actions}>
-          {agePill(styles.agesTop)}
-          <ShareButton
-            title={title}
-            text={[title, `${formatDate(day)}, ${time}`, session.centreName].join("\n")}
-            // Opens our list showing just this session, with live spots and Enroll.
-            href={hrefWith(AREA_PATH[areaOf(session.type)], EMPTY_SEARCH, { session: session.id })}
-          />
-        </div>
+        {session.type === "dropin" && <p className={styles.dropIn}>Drop-in</p>}
+        {session.type === "enroll" && <CardSpots activityId={session.activityId} />}
       </div>
       {soon && (
         <p className={styles.soon} data-tone={soon.tone}>
@@ -72,20 +50,32 @@ export function SessionCard({
             {icon}
           </span>
         )}
-        {/* Opens the details popup, which shows this card's name, time and place straight away. */}
-        <DetailsLink
-          preview={{
-            href: `/activity/${session.activityId}?session=${session.id}`,
-            type: session.type,
-            title,
-            when: sessionWhen(session.start, session.end, now.slice(0, 10)),
-            where: session.facility
-              ? `${session.centreName} · ${session.facility}`
-              : session.centreName,
-          }}
-        >
-          {title}
-        </DetailsLink>
+        {/* One inline run, so the ages pill follows the name and a long name wraps around it.
+            It used to share the time's row and drop under the room when the time was long. */}
+        <span className={styles.name}>
+          {/* Opens the details popup, which shows this card's name, time and place straight away. */}
+          <DetailsLink
+            preview={{
+              href: `/activity/${session.activityId}?session=${session.id}`,
+              type: session.type,
+              title,
+              when: sessionWhen(session.start, session.end, now.slice(0, 10)),
+              where: session.facility
+                ? `${session.centreName} · ${session.facility}`
+                : session.centreName,
+            }}
+          >
+            {title}
+          </DetailsLink>
+          {ages && (
+            <>
+              <span className="visually-hidden">, </span>
+              <span className={styles.ages} data-tone={session.audience ?? undefined}>
+                {ages}
+              </span>
+            </>
+          )}
+        </span>
       </h3>
       {/* No Add to calendar here: it's in the details popup, so the card stays uncluttered. */}
       <p className={styles.where}>
@@ -107,7 +97,6 @@ export function SessionCard({
               {session.facility}
             </span>
           )}
-          {agePill(styles.agesInline)}
         </span>
       </p>
       {session.type === "enroll" && (

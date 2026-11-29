@@ -28,3 +28,13 @@
 .name {
   margin-top: 4px;
 }
+
+/* In the card's top row: the days and time push the spots pill to the right edge. */
+.when {
+  margin-right: auto;
+}
+
+/* Beside the days (the first line) when they and the time take two lines. */
+.spots {
+  align-self: flex-start;
+}

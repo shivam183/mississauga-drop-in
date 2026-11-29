@@ -21,7 +21,17 @@ export function enrollButtonProps(entry: AvailabilityEntry): {
   };
 }
 
-/** Spots left and the Enroll button for one "enroll online" session. */
+/**
+ * A card's spots pill, beside the time: "(● 49 spots ↻)". It reads the same entry as the
+ * card's EnrollPanel below (the provider requests each session once).
+ */
+export function CardSpots({ activityId }: { activityId: number }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const { entry, refresh, refreshState } = useAvailability(activityId, ref);
+  return <SpotsLeft ref={ref} entry={entry} onRefresh={refresh} refreshState={refreshState} />;
+}
+
+/** The Enroll button for one "enroll online" session, at the bottom of its card. */
 export function EnrollPanel({
   activityId,
   cityUrl,
@@ -30,7 +40,7 @@ export function EnrollPanel({
   cityUrl: string | null;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { entry, refresh, refreshState } = useAvailability(activityId, ref);
+  const { entry } = useAvailability(activityId, ref);
   const status = entry.phase === "ready" ? entry.status : null;
   const { state, loading } = enrollButtonProps(entry);
   // For the card's visual cue (see SessionCard.module.css). A stripe only when
@@ -45,7 +55,6 @@ export function EnrollPanel({
 
   return (
     <div ref={ref} className={styles.panel} data-level={level}>
-      <SpotsLeft entry={entry} onRefresh={refresh} refreshState={refreshState} />
       <EnrollButton
         state={state}
         cityUrl={cityUrl}

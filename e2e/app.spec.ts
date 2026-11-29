@@ -48,32 +48,18 @@ test("results are grouped by day and lead with time and centre", async ({ page }
 });
 
 test(
-  "Share copies a link to this session where the browser can't share",
+  "a link to one session (?session=) shows just it, with a way back to everything",
   ANY_SIZE,
   async ({ page }) => {
-    // No share sheet (as on most desktops), and a clipboard we can read back.
-    await page.addInitScript(() => {
-      Object.defineProperty(Navigator.prototype, "share", { value: undefined });
-      Object.defineProperty(navigator, "clipboard", {
-        value: { writeText: async (t: string) => ((window as { copied?: string }).copied = t) },
-      });
-    });
+    // Cards no longer have Share (the details popup does), but links made by it still work.
     await page.goto("/");
     const card = page.getByRole("article").first();
-    // The card is labelled "<title>, <time>".
+    // The card is labelled "<title>, <time>"; its details link carries the session id.
     const title = (await card.getAttribute("aria-label"))!.split(",")[0];
-    await card.getByRole("button", { name: `Share ${title}` }).click();
-    await expect(card.getByRole("status")).toHaveText("Copied");
-
-    const copied = (await page.evaluate(() => (window as { copied?: string }).copied))!;
-    // One detail per line, then the link on its own line.
-    const [name, when, centre, url] = copied.split("\n");
-    expect(name).toBe(title);
-    expect(when).toMatch(/^\w{3} \w{3} \d{1,2}, \d{1,2}(:\d{2})? /);
-    expect(centre).toBe("Burnhamthorpe Community Centre");
-    // The link shows just that one session, with a way back to everything.
-    expect(url).toMatch(/\/\?session=[de]\d+-\d{12}$/);
-    await page.goto(url);
+    const details = (await card.getByRole("link", { name: title }).getAttribute("href"))!;
+    const session = new URL(details, page.url()).searchParams.get("session")!;
+    expect(session).toMatch(/^[de]\d+-\d{12}$/);
+    await page.goto(`/?session=${session}`);
     await expect(page.getByRole("article")).toHaveCount(1);
     await expect(page.getByRole("article")).toHaveAttribute(
       "aria-label",
@@ -102,8 +88,13 @@ test("the Type filter narrows the list and lives in the URL", async ({ page }, t
   await type.selectOption("enroll");
   await expect(page).toHaveURL(/[?&]type=enroll\b/);
   await expect(type).toHaveValue("enroll");
-  // No type badge on cards: an enroll card is the one with spots and Enroll.
-  await expect(page.getByRole("article").first().getByText(/as of/)).toBeVisible();
+  // No type badge on enroll cards: they're the ones with live spots (and Enroll).
+  await expect(
+    page
+      .getByRole("article")
+      .first()
+      .getByRole("button", { name: /^Refresh spots left/ }),
+  ).toBeVisible();
   await expect(page.getByRole("article").getByText(/^(Drop-in|Enroll online)$/)).toHaveCount(0);
 });
 
@@ -280,8 +271,11 @@ test(
   async ({ page }) => {
     const cards = await enrollCards(page);
     const first = cards.first();
-    await expect(first.getByText(/^\d+ spots? left$/)).toBeVisible();
-    await expect(first.getByText(/as of \d{1,2}:\d{2} [ap]m/)).toBeVisible();
+    // "49 spots" beside the time; when it was checked is in the refresh button's name.
+    await expect(first.getByText(/^\d+ spots?$/)).toBeVisible();
+    await expect(
+      first.getByRole("button", { name: /^Refresh spots left, checked \d{1,2}:\d{2} [ap]m$/ }),
+    ).toBeVisible();
     const enroll = first.getByRole("link", { name: /Enroll now/ });
     await expect(enroll).toHaveAttribute(
       "href",
@@ -303,16 +297,16 @@ test("a full session says Full and has no Enroll button", ANY_SIZE, async ({ pag
 
 test("the refresh button fetches a new count", ANY_SIZE, async ({ page }) => {
   const first = (await enrollCards(page)).first();
-  const spots = first.getByText(/^\d+ spots? left$/);
+  const spots = first.getByText(/^\d+ spots?$/);
   await expect(spots).toBeVisible();
   const before = parseInt((await spots.textContent())!, 10);
 
   const refreshed = page.waitForResponse(
     (r) => r.url().includes("/api/availability") && r.url().includes("fresh=1"),
   );
-  await first.getByRole("button", { name: "Refresh spots left" }).click();
+  await first.getByRole("button", { name: /^Refresh spots left/ }).click();
   expect((await refreshed).status()).toBe(200);
-  await expect(spots).not.toHaveText(`${before} ${before === 1 ? "spot" : "spots"} left`);
+  await expect(spots).not.toHaveText(`${before} ${before === 1 ? "spot" : "spots"}`);
   expect(parseInt((await spots.textContent())!, 10)).toBeLessThan(before);
 });
 
@@ -713,7 +707,7 @@ test(
 test("open enroll cards get a green stripe; full ones are faded", async ({ page }) => {
   const cards = await enrollCards(page);
   const [open, full] = [cards.nth(0), cards.nth(1)];
-  await expect(open.getByText(/^\d+ spots? left$/)).toBeVisible();
+  await expect(open.getByText(/^\d+ spots?$/)).toBeVisible();
   await expect(full.getByText("Full", { exact: true })).toBeVisible();
 
   const look = (card: typeof open) =>
@@ -748,9 +742,11 @@ test("open enroll cards get a green stripe; full ones are faded", async ({ page 
   expect(fullLook.background).toBe(fullLook.surface);
   expect(fullLook.timeColor).toBe(fullLook.muted);
 
-  // Drop-in cards stay plain.
+  // Drop-in cards stay plain, with a Drop-in pill where enroll cards show spots.
   await page.goto("/?type=dropin");
-  expect((await look(page.getByRole("article").first())).shadow).toBe("none");
+  const dropIn = page.getByRole("article").first();
+  expect((await look(dropIn)).shadow).toBe("none");
+  await expect(dropIn.getByText("Drop-in", { exact: true })).toBeVisible();
 });
 
 test("security headers are set, and the CSP doesn't break the page", ANY_SIZE, async ({ page }) => {
@@ -815,9 +811,14 @@ test("tapping anywhere on a card opens its details; its own links still work", a
   expect(context.pages()).toHaveLength(1);
 });
 
-/** Waits for hydration (Share buttons appear only then), so taps are handled by the app. */
+/**
+ * Waits for hydration, so taps are handled by the app: the filter form's Clear filters
+ * is a button only then (a plain link without JavaScript), on every list page.
+ */
 async function hydrated(page: Page) {
-  await expect(page.getByRole("button", { name: /^Share / }).first()).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Clear filters", includeHidden: true }).first(),
+  ).toBeAttached();
 }
 
 test.describe("details popup", () => {
@@ -1061,7 +1062,11 @@ test.describe("details popup", () => {
 
   test("an enroll session shows spots and Enroll without scrolling", async ({ page }) => {
     const { dialog } = await openFirst(page, "/?type=enroll");
-    await expect(dialog.getByText(/^\d+ spots? left$/)).toBeVisible();
+    // The same pill as the card's: "49 spots ↻", when it was checked in the button's name.
+    await expect(dialog.getByText(/^\d+ spots?$/)).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: /^Refresh spots left, checked / }),
+    ).toBeVisible();
     const enroll = dialog.getByRole("link", { name: /Enroll now/ });
     await expect(enroll).toBeInViewport();
     await expect(enroll).toHaveAttribute("target", "_blank");
@@ -1142,10 +1147,10 @@ test.describe("details popup", () => {
 
 test.describe("collapsible days", () => {
   const day = (page: Page, n: number) => page.locator("details").nth(n);
-  /** Opens the page and waits for hydration (Share buttons appear only then). */
+  /** Opens the page and waits for hydration (see hydrated). */
   async function open(page: Page) {
     await page.goto("/");
-    await expect(page.getByRole("button", { name: /^Share / }).first()).toBeVisible();
+    await hydrated(page);
     // The headings themselves must be hydrated: a tap before then collapses the
     // day natively, without holding the page height, and the page jumps.
     await expect
@@ -1382,9 +1387,9 @@ test.describe("registered programs", () => {
     expect(Math.abs(toggle.y + toggle.height / 2 - (coffee.y + coffee.height / 2))).toBeLessThan(4);
   });
 
-  test("cards are compact: time with dates, spots and Share, no price, Enroll at the bottom", async ({
+  test("cards are compact: time with spots, dates, name with ages, no price or Share, Enroll at the bottom", async ({
     page,
-  }, testInfo) => {
+  }) => {
     await page.goto("/registered");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/registered$/);
     const cards = page.getByRole("article");
@@ -1392,22 +1397,23 @@ test.describe("registered programs", () => {
     await expect(open.getByText("Sat 8:30 – 9 AM", { exact: true })).toBeVisible();
     await expect(open.getByText("Sep 26 – Dec 12", { exact: true })).toBeVisible();
     await expect(open.getByText(/\$\d/)).toHaveCount(0); // the price varies, so it is only in the popup
-    await expect(open.getByRole("button", { name: /^Share / })).toBeVisible();
-    await expect(open.getByText("12 spots left")).toBeVisible();
+    // As on session cards: no Share (the popup has it), spots beside the time, ages by the name.
+    await expect(open.getByRole("button", { name: /^Share / })).toHaveCount(0);
+    const pill = open.getByText("12 spots", { exact: true });
+    await expect(pill).toBeVisible();
+    const top = (await open.getByText("Sat", { exact: true }).boundingBox())!;
+    expect(Math.abs((await pill.boundingBox())!.y - top.y)).toBeLessThan(8);
+    await expect(open.getByRole("heading", { level: 3 })).toContainText(/Ages /);
     const enroll = open.getByRole("link", { name: /Enroll now/ });
     await expect(enroll).toHaveAttribute("href", /\/activity\/search\/enroll\/158821\b/);
-    // At the bottom of the card: full width on phones, beside the spots pill where there's room.
+    // At the bottom of the card, full width.
     const [card, button] = [(await open.boundingBox())!, (await enroll.boundingBox())!];
     expect(card.y + card.height - (button.y + button.height)).toBeLessThan(24);
     expect(button.width).toBeGreaterThan(Math.min(card.width - 48, 340));
-    const pill = (await open.getByText("12 spots left").boundingBox())!;
-    if (testInfo.project.name === "phone") expect(pill.y).toBeLessThan(button.y);
-    else
-      expect(Math.abs(pill.y + pill.height / 2 - (button.y + button.height / 2))).toBeLessThan(4);
     await expect(cards.nth(1).getByText("Full", { exact: true })).toBeVisible();
     await expect(cards.nth(1).getByRole("link", { name: /Enroll/ })).toHaveCount(0);
     await expect(cards.nth(2).getByText(/^Opens /)).toBeVisible();
-    await expect(cards.nth(2).getByText(/\d+ spots? left/)).toBeVisible();
+    await expect(cards.nth(2).getByText(/^\d+ spots?$/)).toBeVisible();
     // Beside it, Remind me: a calendar event when registration opens, with an alert.
     const remind = cards.nth(2).getByRole("link", { name: /^Remind me when enrollment opens/ });
     const href = (await remind.getAttribute("href"))!;
