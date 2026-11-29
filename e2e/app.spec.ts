@@ -743,6 +743,9 @@ test("open enroll cards get a green stripe; full ones are faded", async ({ page 
   const cards = await enrollCards(page);
   const [open, full] = [cards.nth(0), cards.nth(1)];
   await expect(open.getByText(/^\d+ spots? left$/)).toBeVisible();
+  // Spots load as a card nears the screen; on a phone (with Linux's wider fonts in CI) the
+  // second card can start too far down for that.
+  await full.scrollIntoViewIfNeeded();
   await expect(full.getByText("Full", { exact: true })).toBeVisible();
 
   const look = (card: typeof open) =>
