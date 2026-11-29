@@ -1,7 +1,8 @@
 /**
- * Refreshes data/centres.dropin.json (calendar 1) and data/centres.enroll.json
- * (calendar 3) from the live API. Output is sorted so it only changes when the
- * City's list does. Run weekly by .github/workflows/update-centres.yml.
+ * Refreshes data/centres.dropin.json (calendar 1), data/centres.library.json
+ * (calendar 2) and data/centres.enroll.json (calendar 3) from the live API.
+ * Output is sorted so it only changes when the City's list does. Run weekly by
+ * .github/workflows/update-centres.yml.
  *
  *   npm run update-centres
  */
@@ -12,6 +13,7 @@ import { run, writeJson } from "./lib";
 
 const OUTPUTS: Array<[CalendarId, string]> = [
   [1, "data/centres.dropin.json"],
+  [2, "data/centres.library.json"],
   [3, "data/centres.enroll.json"],
 ];
 

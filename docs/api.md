@@ -19,18 +19,20 @@ seconds), so polling faster than that only returns the same data.
 - **Times** are ISO 8601 with Toronto's UTC offset, e.g.
   `2026-11-15T07:30:00-05:00` (`-04:00` in summer).
 - **Errors** return a 4xx/5xx status with `{ "error": "message" }`.
-- **Session types:** `dropin` (drop-in programs) and `enroll` (programs you
-  enroll in online, with spots left).
+- **Session types:** `dropin` (drop-in programs), `enroll` (programs you
+  enroll in online, with spots left) and `library` (library programs, as on
+  [/library](https://mississaugadropin.com/library)).
 
 ## `GET /api/centres`
 
-Every community centre, sorted by name, with the session types it lists.
+Every community centre and library, sorted by name, with the session types it lists.
 
 ```json
 {
   "centres": [
     { "id": 290, "name": "Burnhamthorpe Community Centre", "types": ["dropin", "enroll"] },
-    { "id": 403, "name": "Clarkson Library", "types": ["dropin"] }
+    { "id": 291, "name": "Burnhamthorpe Library", "types": ["library"] },
+    { "id": 403, "name": "Clarkson Library", "types": ["dropin", "library"] }
   ]
 }
 ```
@@ -44,12 +46,13 @@ Upcoming sessions (those that haven't ended), soonest first.
 | Parameter | Example                | Meaning                                                                            |
 | --------- | ---------------------- | ---------------------------------------------------------------------------------- |
 | `q`       | `pickleball`           | Words that must all appear in the title, centre or room                            |
-| `type`    | `enroll`               | `dropin` or `enroll`                                                               |
+| `type`    | `enroll`               | `dropin`, `enroll` or `library` (library sessions are only listed with `library`)  |
 | `centre`  | `290,119`              | Centre ids (or exact names); repeat or comma-separate for several                  |
 | `day`     | `2026-11-16`           | One day (Toronto)                                                                  |
 | `from`    | `2026-11-16`           | First day, inclusive (with `to`, a range)                                          |
 | `to`      | `2026-11-20`           | Last day, inclusive                                                                |
 | `time`    | `morning,evening`      | Start time: `morning` (before 12 PM), `afternoon` (12–5 PM), `evening` (from 5 PM) |
+| `age`     | `6`                    | 1–99: sessions that age can go to, by the title's ages or the City's group         |
 | `session` | `e164373-202611160745` | One session by its `id` (what the site's Share links use)                          |
 | `limit`   | `100`                  | Sessions per page, 1–200 (default 50)                                              |
 | `offset`  | `100`                  | How many to skip (default 0)                                                       |

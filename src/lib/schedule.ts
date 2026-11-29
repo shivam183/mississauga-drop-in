@@ -1,5 +1,5 @@
 /**
- * Schedule service: loads sessions for both calendars in small batches and
+ * Schedule service: loads sessions for the calendars in small batches and
  * caches the normalised result packed by activity (the raw calendar 1 response
  * is ~12 MB; the packed sessions are well under 1 MB). Server-side only.
  */
@@ -9,10 +9,13 @@ import type { CalendarId } from "@/lib/activenet/types";
 import { CENTRES_BY_TYPE, type Centre } from "@/lib/centres";
 import { secondsUntilTorontoHour } from "@/lib/dates";
 import {
+  audiencesByActivity,
   CALENDAR_FOR_TYPE,
   normalizeEvents,
   packSessions,
   unpackSessions,
+  type Area,
+  type Audience,
   type PackedActivity,
   type Session,
   type SessionType,
@@ -28,9 +31,29 @@ export const CENTRES_PER_REQUEST = 5;
 export async function getCentreBatch(
   calendar: CalendarId,
   centreIds: readonly number[],
+  audiences?: Promise<ReadonlyMap<number, Audience>>,
 ): Promise<PackedActivity[]> {
-  const body = await getActiveNetClient().getEvents(calendar, centreIds);
-  return packSessions(normalizeEvents(body, calendar));
+  const [body, byActivity] = await Promise.all([
+    getActiveNetClient().getEvents(calendar, centreIds),
+    audiences,
+  ]);
+  return packSessions(normalizeEvents(body, calendar, byActivity));
+}
+
+/**
+ * A calendar's activity id -> who it's for: one filters request lists them all.
+ * Empty if the lookup fails: the list still loads, with ages from titles only.
+ */
+async function calendarAudiences(calendar: CalendarId): Promise<Map<number, Audience>> {
+  try {
+    return audiencesByActivity(await getActiveNetClient().getFilters(calendar));
+  } catch (cause) {
+    console.error(
+      `[schedule] calendar ${calendar} audiences failed:`,
+      cause instanceof Error ? cause.message : cause,
+    );
+    return new Map();
+  }
 }
 
 export interface Schedule {
@@ -47,7 +70,7 @@ function batches<T>(items: readonly T[], size: number): T[][] {
 }
 
 /**
- * Sessions of the given types (default both), merged into one list. The merged
+ * Sessions of the given types (default the drop-in list), merged into one list. The merged
  * list is cached too, so a page render or API call is one cache read instead
  * of one per batch plus a merge and sort. A list with failed centres is only
  * kept for a minute so they're retried soon.
@@ -78,6 +101,15 @@ export async function getSchedule(
   return { sessions: unpackSessions(packed), failedCentres };
 }
 
+/**
+ * One area's list. The drop-in list is getSchedule() with no arguments, as
+ * everywhere else: the cache key includes the arguments, so passing its types
+ * would cache it twice.
+ */
+export function getAreaSchedule(area: Area): Promise<Schedule> {
+  return area === "library" ? getSchedule(["library"]) : getSchedule();
+}
+
 async function remoteSchedule(
   types: readonly SessionType[],
 ): Promise<{ packed: PackedActivity[]; failedCentres: Centre[] }> {
@@ -86,11 +118,16 @@ async function remoteSchedule(
   const jobs = types.flatMap((type) =>
     batches(CENTRES_BY_TYPE[type], CENTRES_PER_REQUEST).map((centres) => ({ type, centres })),
   );
+  // Who each activity is for: one filters request per calendar, alongside the batches.
+  const audiences = new Map(
+    types.map((type) => [type, calendarAudiences(CALENDAR_FOR_TYPE[type])]),
+  );
   const results = await Promise.allSettled(
     jobs.map(({ type, centres }) =>
       getCentreBatch(
         CALENDAR_FOR_TYPE[type],
         centres.map((c) => c.id),
+        audiences.get(type),
       ),
     ),
   );

@@ -84,6 +84,7 @@ describe("toApiSession", () => {
       activityId: 164373,
       url: "https://ca.apm.activecommunities.com/activemississauga/Activity_Search/x/164373",
       searchText: "drop in adult pickleball carmen corbasson community centre gym a",
+      audience: null,
     };
     expect(toApiSession(session)).toEqual({
       id: "e164373-202612310830",

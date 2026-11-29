@@ -256,7 +256,7 @@ export function DetailsLoading({ close }: { close: ReactNode }) {
             >
               <p className={styles.when}>{preview.when}</p>
               <p className={styles.where}>
-                <span aria-hidden="true">📍 </span>
+                <span aria-hidden="true">📍</span>
                 {preview.where}
               </p>
             </section>

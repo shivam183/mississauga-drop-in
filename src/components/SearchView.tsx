@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { ALL_CENTRES } from "@/lib/centres";
+import { KNOWN_CENTRES } from "@/lib/centres";
 import { toTorontoLocal } from "@/lib/dates";
 import { formatDate, formatDayHeading } from "@/lib/format";
 import {
@@ -12,8 +12,9 @@ import {
   type RawSearchParams,
   type SearchState,
 } from "@/lib/params";
-import { getSchedule } from "@/lib/schedule";
+import { getAreaSchedule } from "@/lib/schedule";
 import { filterSessions, pageDays } from "@/models/filters";
+import type { Area } from "@/models/session";
 import { DayGroup } from "./DayGroup";
 import { ReopenDetails } from "./DetailsPreview";
 import { FilterPills, type FilterPill } from "./FilterPills";
@@ -31,15 +32,20 @@ export async function SearchView({
   searchParams,
   path,
   defaults = {},
+  area = "dropin",
 }: {
   searchParams: Promise<RawSearchParams>;
   path: string;
   /** Fill fields the URL leaves empty; every control still links to `path`. */
   defaults?: Partial<SearchState>;
+  /** Which list: drop-ins and enroll online, or library programs. */
+  area?: Area;
 }) {
-  const state = withDefaults(parseSearchParams(await searchParams), defaults);
+  const parsed = withDefaults(parseSearchParams(await searchParams), defaults);
+  // The library list has one type, so there's no type filter there.
+  const state = area === "library" ? { ...parsed, type: null } : parsed;
 
-  const { sessions, failedCentres } = await getSchedule();
+  const { sessions, failedCentres } = await getAreaSchedule(area);
   // "Now" (to hide ended sessions) must come from the request, never a prerender.
   await connection();
   const now = toTorontoLocal(new Date());
@@ -51,7 +57,7 @@ export async function SearchView({
 
   return (
     <div className={styles.layout}>
-      <SearchControls path={path} state={state} today={now.slice(0, 10)} />
+      <SearchControls path={path} state={state} today={now.slice(0, 10)} area={area} />
 
       <div className={styles.results}>
         {/* After a refresh of an open popup: reopens it over this list. */}
@@ -85,7 +91,8 @@ export async function SearchView({
 
         {matches.length === 0 && !state.session && (
           <p className="muted">
-            Try fewer words, another type, or <Link href={path}>clear all filters</Link>.
+            Try fewer words, {area === "library" ? "another library" : "another type"}, or{" "}
+            <Link href={path}>clear all filters</Link>.
           </p>
         )}
 
@@ -149,10 +156,11 @@ function dropInPills(
       label: TIMES.find(([t]) => t === time)?.[1] ?? time,
       href: link({ times: state.times.filter((t) => t !== time) }),
     })),
+    ...(state.age !== null ? [{ label: `Age ${state.age}`, href: link({ age: null }) }] : []),
     ...state.centreIds
       .filter((id) => !defaults.centreIds?.includes(id))
       .map((id) => ({
-        label: ALL_CENTRES.find((c) => c.id === id)?.name ?? "A centre",
+        label: KNOWN_CENTRES.find((c) => c.id === id)?.name ?? "A centre",
         href: link({ centreIds: state.centreIds.filter((c) => c !== id) }),
       })),
   ];

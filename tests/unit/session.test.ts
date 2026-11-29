@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { Envelope, EventsBody } from "@/lib/activenet/types";
+import type { Envelope, EventsBody, FiltersBody } from "@/lib/activenet/types";
 import { foldText } from "@/models/filters";
 import {
+  audienceForLabel,
+  audienceLabel,
+  audiencesByActivity,
   mergeSessions,
+  titleAges,
   normalizeEvents,
   packSessions,
   roomName,
@@ -13,6 +17,7 @@ import {
 import { fixture } from "./fixtures";
 
 const events1 = fixture<Envelope<EventsBody>>("events.1.json").body;
+const events2 = fixture<Envelope<EventsBody>>("events.2.json").body;
 const events3 = fixture<Envelope<EventsBody>>("events.3.json").body;
 
 describe("roomName", () => {
@@ -33,6 +38,19 @@ describe("roomName", () => {
       "Mississauga Sports and Ent. Centre SportsPlex",
       "Fitness Centre",
     ],
+    ["Lorne Park Library - Program Rm", "Lorne Park Library", "Program Rm"],
+    ["Churchill Mdws Library - Program Rm C", "Churchill Meadows Library", "Program Rm C"],
+    [
+      "Central Library – Community Connections",
+      "Hazel McCallion Central Library",
+      "Community Connections",
+    ],
+    [
+      "Miss Valley Library - Cent Lions Club Rm",
+      "Mississauga Valley Library",
+      "Cent Lions Club Rm",
+    ],
+    ["Frank McKechnie Library Children's Area", "Frank McKechnie Library", "Children's Area"],
   ])("%s -> %s", (facility, centre, expected) => {
     expect(roomName(facility, centre)).toBe(expected);
   });
@@ -40,6 +58,51 @@ describe("roomName", () => {
   it("keeps names it doesn't recognise", () => {
     expect(roomName("Gym A", "Malton Community Centre")).toBe("Gym A");
     expect(roomName("Clarkson CC Gym", "Malton Community Centre")).toBe("Clarkson CC Gym");
+  });
+});
+
+describe("titleAges and audienceLabel", () => {
+  it.each([
+    ["Drop In Basketball 16+", "Ages 16+", "adult"],
+    ["Drop In 55+ Hockey Shinny", "Ages 55+", "older"],
+    ["Drop In Youth Basketball Pick Up (10-13)", "Ages 10–13", "youth"],
+    ["Drop In Hockey Stick & Puck 14-17 years", "Ages 14–17", "teen"],
+    ["Drop In Hockey Stick & Puck with Adult (3-8 yrs)", "Ages 3–8", "preschool"],
+    ["Drop In Adult Basketball", "Adults", "adult"],
+    ["Drop In Basketball Shoot Around for Older Adults", "Older adults", "older"],
+    ["Parent & Tot Swim", "Preschool", "preschool"],
+    ["Family Storytime", "Families", "family"],
+  ])("%s -> %s", (title, label, audience) => {
+    expect(titleAges(title)).toMatchObject({ label, audience });
+  });
+
+  it("finds no ages in titles that don't state them", () => {
+    for (const title of ["Drop In 20/20/20", "Fit, Balance and Strength Level 1", "Lane Swim"])
+      expect(titleAges(title)).toBeNull();
+  });
+
+  it("colours a registered program's ages by group", () => {
+    expect(audienceForLabel("Ages 4½–12")).toBe("youth");
+    expect(audienceForLabel("Ages 4y 9m–14")).toBe("youth");
+    expect(audienceForLabel("Ages 3–5")).toBe("preschool");
+    expect(audienceForLabel("Ages 6m–3y 2m")).toBe("preschool");
+    expect(audienceForLabel("Ages 18+")).toBe("adult");
+    expect(audienceForLabel("Ages 55+")).toBe("older");
+    expect(audienceForLabel("All ages")).toBe("all");
+    expect(audienceForLabel("Some other text")).toBeNull();
+  });
+
+  it("shows ages where known: the title's, else the group's range, else its name", () => {
+    expect(audienceLabel({ title: "Drop In Basketball 16+", audience: "youth" })).toBe("Ages 16+");
+    // `audience` already holds the title's group (normalizeEvents): "Adult" over the City's Youth.
+    expect(audienceLabel({ title: "Drop In Adult Basketball", audience: "adult" })).toBe(
+      "Ages 18+",
+    );
+    expect(audienceLabel({ title: "Lane Swim", audience: "older" })).toBe("Ages 55+");
+    expect(audienceLabel({ title: "Teen Social", audience: "teen" })).toBe("Ages 13–17");
+    expect(audienceLabel({ title: "Baby Storytime", audience: "preschool" })).toBe("Preschool");
+    expect(audienceLabel({ title: "Chess Club", audience: "all" })).toBe("All ages");
+    expect(audienceLabel({ title: "Lane Swim", audience: null })).toBeNull();
   });
 });
 
@@ -61,6 +124,8 @@ describe("normalizeEvents", () => {
       activityId: raw.event_item_id,
       url: raw.activity_detail_url,
       searchText: foldText(`${raw.title} ${sessions[0].centreName} ${sessions[0].facility}`),
+      // "Drop In Adult Pickleball": the title says who it's for.
+      audience: "adult",
     });
     expect(sessions[0].facility).not.toMatch(/\bCC\b/);
   });
@@ -71,6 +136,27 @@ describe("normalizeEvents", () => {
     expect(new Set(sessions.map((s) => s.id)).size).toBe(sessions.length);
     expect(new Set(sessions.map((s) => s.activityId)).size).toBeLessThan(sessions.length);
     expect(sessions.every((s) => s.type === "dropin")).toBe(true);
+  });
+
+  it("turns calendar 2 events into library sessions with their own ids", () => {
+    const sessions = normalizeEvents(events2, 2);
+    expect(sessions).toHaveLength(events2.center_events[0].events.length);
+    expect(sessions.every((s) => s.type === "library" && s.id.startsWith("l"))).toBe(true);
+    expect(new Set(sessions.map((s) => s.id)).size).toBe(sessions.length);
+    // A library activity repeats, like a drop-in.
+    expect(new Set(sessions.map((s) => s.activityId)).size).toBeLessThan(sessions.length);
+    expect(sessions[0].facility).not.toMatch(/^Burnhamthorpe Library/);
+  });
+
+  it("gives library sessions who they're for, from the calendar's filters", () => {
+    const audiences = audiencesByActivity(fixture<Envelope<FiltersBody>>("filters.2.json").body);
+    const sessions = normalizeEvents(events2, 2, audiences);
+    expect(sessions.every((s) => s.audience !== null)).toBe(true);
+    const baby = sessions.find((s) => s.title.includes("Baby Storytime"));
+    expect(baby?.audience).toBe("preschool");
+    expect(sessions.find((s) => s.title.includes("Family LEGO"))?.audience).toBe("family");
+    // Anything not shaped as expected is skipped.
+    expect(audiencesByActivity({ activity: "x", activity_sub_category: [{ id: 1 }] }).size).toBe(0);
   });
 
   it("sorts by start time and drops unsafe links", () => {

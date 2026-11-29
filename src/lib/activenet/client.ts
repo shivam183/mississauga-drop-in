@@ -262,7 +262,8 @@ export function createActiveNetClient(options: ActiveNetClientOptions = {}): Act
 }
 
 function assertCalendar(calendar: number): asserts calendar is CalendarId {
-  if (calendar !== 1 && calendar !== 3) throw new RangeError("calendar must be 1 or 3");
+  if (calendar !== 1 && calendar !== 2 && calendar !== 3)
+    throw new RangeError("calendar must be 1, 2 or 3");
 }
 
 function assertId(id: number, name: string): void {

@@ -468,6 +468,13 @@
   font: inherit;
 }
 
+/* The centre picker's chevron in the same place (centred in the last 44px), not the browser's arrow. */
+.field select {
+  appearance: none;
+  padding-right: 44px;
+  background: var(--bg) var(--select-chevron) no-repeat right 13px center / 18px;
+}
+
 .toggles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -701,6 +708,10 @@
     grid-area: side;
     position: sticky;
     top: calc(var(--header-h) + var(--space));
+    /* Taller than the window (the Age field, a short window): it scrolls on its own. */
+    max-height: calc(100vh - var(--header-h) - 2 * var(--space));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     /* The open centre list draws over day headings (2) and cards (1). */
     z-index: 3;
     padding: var(--space);

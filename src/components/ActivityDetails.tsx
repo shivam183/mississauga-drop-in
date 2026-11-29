@@ -16,7 +16,7 @@ import { EMPTY_SEARCH, hrefWith } from "@/lib/params";
 import { activityFor, iconFor, iconTint } from "@/models/activities";
 import type { ActivityInfo } from "@/models/activity";
 import { telHref } from "@/models/phones";
-import type { Session } from "@/models/session";
+import { AREA_PATH, areaOf, type Session } from "@/models/session";
 import styles from "./ActivityDetails.module.css";
 import { DETAILS_TITLE_ID } from "./detailsIds";
 import { DetailsEnrollButton, DetailsSpots } from "./DetailsEnroll";
@@ -142,13 +142,15 @@ export function ActivityDetails({
   const shown = sessions.find((s) => s.id === selectedId) ?? sessions[0];
   const name = info?.name || displayTitle(shown.title);
   const soon = startsLabel(shown.start, shown.end, now);
-  const others =
-    shown.type === "dropin" ? sessions.filter((s) => s !== shown).slice(0, UPCOMING) : [];
-  const summary = shown.type === "dropin" ? runSummary(sessions, info) : "";
-  const chip = activityFor(shown.title);
+  // Drop-in and library activities run many times; an enroll session is its own activity.
+  const enroll = shown.type === "enroll";
+  const library = shown.type === "library";
+  const others = enroll ? [] : sessions.filter((s) => s !== shown).slice(0, UPCOMING);
+  const summary = enroll ? "" : runSummary(sessions, info);
+  // The chips' pages (/swim) list community centres only.
+  const chip = library ? null : activityFor(shown.title);
   const icon = iconFor(shown.title);
   const tint = iconTint(icon);
-  const enroll = shown.type === "enroll";
   const Heading = page ? "h1" : "h2";
   const factList = facts(info);
 
@@ -193,7 +195,11 @@ export function ActivityDetails({
         )}
 
         <section className={styles.session} data-tint={tint} aria-label="This session">
-          <p className={styles.label}>{shown === sessions[0] ? "Next" : "Session"}</p>
+          {/* Spots top right, on the label's line, as in a registered program's popup. */}
+          <div className={styles.labelRow}>
+            <p className={styles.label}>{shown === sessions[0] ? "Next" : "Session"}</p>
+            {enroll && <DetailsSpots activityId={shown.activityId} className={styles.spots} />}
+          </div>
           <p className={styles.when}>
             <time dateTime={shown.start.replace(" ", "T")}>
               {sessionWhen(shown.start, shown.end, now.slice(0, 10))}
@@ -211,7 +217,6 @@ export function ActivityDetails({
             info={info}
             calendarHref={`/activity/${shown.activityId}/calendar?session=${shown.id}`}
           />
-          {enroll && <DetailsSpots activityId={shown.activityId} className={styles.spots} />}
         </section>
 
         {others.length > 0 && (
@@ -269,8 +274,11 @@ export function ActivityDetails({
             <Link
               className={styles.pill}
               href={
-                centrePath(shown.centreId) ??
-                hrefWith("/", EMPTY_SEARCH, { centreIds: [shown.centreId] })
+                // Centre pages list community centres' sessions; a library's are on /library.
+                (!library && centrePath(shown.centreId)) ||
+                hrefWith(AREA_PATH[areaOf(shown.type)], EMPTY_SEARCH, {
+                  centreIds: [shown.centreId],
+                })
               }
             >
               <span aria-hidden="true" className={styles.pillIcon}>
@@ -319,10 +327,18 @@ export function WhereRow({
   const phone = info?.centre?.phone ?? "";
   return (
     <div className={styles.whereRow}>
+      {/* As on the card: the pin, then the centre and its room on their own lines, lined up. */}
       <p className={styles.where}>
-        <span aria-hidden="true">📍 </span>
-        <strong className={styles.centre}>{centreName}</strong>
-        {facility && ` · ${facility}`}
+        <span aria-hidden="true">📍</span>
+        <span>
+          <strong className={styles.centre}>{centreName}</strong>
+          {facility && (
+            <span className={styles.room}>
+              <span className="visually-hidden">, </span>
+              {facility}
+            </span>
+          )}
+        </span>
       </p>
       {/* Each visible label is part of the button's name ("Directions to …", "Call 905-…"). */}
       <span className={styles.quick}>

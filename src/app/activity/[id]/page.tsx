@@ -36,6 +36,8 @@ export async function generateMetadata({ params }: ActivityRouteProps): Promise<
 /** The details as a full page: a shared link, a refresh, or no JavaScript. */
 export default function ActivityPage(props: ActivityRouteProps) {
   // No history to go back to here, so ✕ is a plain link to the list.
+  // shortcut: always the drop-in list, even for a library program (built before the
+  // activity loads); pass the area through ActivityDetailsRoute if people notice.
   const close = (
     <Link
       href="/"

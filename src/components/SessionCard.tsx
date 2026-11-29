@@ -3,13 +3,12 @@ import type { LocalDateTime } from "@/lib/activenet/types";
 import { displayTitle, formatDate, formatTimeRange, sessionWhen, startsLabel } from "@/lib/format";
 import { EMPTY_SEARCH, hrefWith } from "@/lib/params";
 import { iconFor, iconTint } from "@/models/activities";
-import type { Session } from "@/models/session";
+import { AREA_PATH, areaOf, audienceLabel, type Session } from "@/models/session";
 import { DetailsLink } from "./DetailsPreview";
 import { EnrollPanel } from "./EnrollPanel";
 import { LinkPending } from "./LinkPending";
 import styles from "./SessionCard.module.css";
 import { ShareButton } from "./ShareButton";
-import { TypeBadge } from "./TypeBadge";
 
 /** One result. Time first and largest, centre second, then spots and Enroll for "enroll" sessions. */
 export function SessionCard({
@@ -29,19 +28,35 @@ export function SessionCard({
   // shortcut: computed at render time, so it can be a few minutes stale if the page sits open; move to a client tick if users notice.
   const soon = startsLabel(session.start, session.end, now);
   const icon = iconFor(session.title);
+  // Who it's for, like a registered program's ages (the popup has the City's exact ages).
+  const ages = audienceLabel(session);
+  // No type badge on cards: enroll cards have their Enroll button, the rest are drop-ins (or,
+  // on /library, library programs); the popup still names the type.
+  // Beside Share where the row has room, else at the end of the 📍 line (CSS shows one).
+  const agePill = (place: string) =>
+    ages && (
+      <span className={`${styles.ages} ${place}`} data-tone={session.audience ?? undefined}>
+        {ages}
+      </span>
+    );
+  // A time across noon ("10:15 AM – 12:15 PM") needs more room beside the age pill.
+  const acrossNoon = session.start.slice(11, 13) < "12" && session.end.slice(11, 13) >= "12";
   return (
-    <article className={styles.card} aria-label={`${title}, ${time}`}>
+    <article
+      className={`${styles.card} ${acrossNoon ? styles.longTime : ""}`}
+      aria-label={`${title}, ${time}`}
+    >
       <div className={styles.top}>
         <p className={styles.time}>
           <time dateTime={session.start.replace(" ", "T")}>{time}</time>
         </p>
         <div className={styles.actions}>
-          <TypeBadge type={session.type} />
+          {agePill(styles.agesTop)}
           <ShareButton
             title={title}
             text={[title, `${formatDate(day)}, ${time}`, session.centreName].join("\n")}
             // Opens our list showing just this session, with live spots and Enroll.
-            href={hrefWith("/", EMPTY_SEARCH, { session: session.id })}
+            href={hrefWith(AREA_PATH[areaOf(session.type)], EMPTY_SEARCH, { session: session.id })}
           />
         </div>
       </div>
@@ -73,16 +88,26 @@ export function SessionCard({
       </h3>
       {/* No Add to calendar here: it's in the details popup, so the card stays uncluttered. */}
       <p className={styles.where}>
-        <span aria-hidden="true">📍 </span>
-        <Link
-          className={styles.centre}
-          href={centreHref}
-          title={`Add ${session.centreName} to the filter`}
-        >
-          {session.centreName}
-          <LinkPending />
-        </Link>
-        {session.facility && <span className={styles.facility}> · {session.facility}</span>}
+        <span aria-hidden="true">📍</span>
+        {/* One column beside the pin, so every line (a wrapped name, the room) lines up. */}
+        <span className={styles.whereText}>
+          <Link
+            className={styles.centre}
+            href={centreHref}
+            title={`Add ${session.centreName} to the filter`}
+          >
+            {session.centreName}
+            <LinkPending />
+          </Link>
+          {/* The room on its own line under the centre's name, so it never splits after a "·". */}
+          {session.facility && (
+            <span className={styles.facility}>
+              <span className="visually-hidden">, </span>
+              {session.facility}
+            </span>
+          )}
+          {agePill(styles.agesInline)}
+        </span>
       </p>
       {session.type === "enroll" && (
         <EnrollPanel activityId={session.activityId} cityUrl={session.url} />

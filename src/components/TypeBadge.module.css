@@ -15,6 +15,12 @@
   border: 1px solid var(--dropin-bg);
 }
 
+.library {
+  background: var(--library-bg);
+  color: var(--library-text);
+  border: 1px solid var(--library-bg);
+}
+
 .enroll {
   background: var(--accent);
   color: var(--on-accent);

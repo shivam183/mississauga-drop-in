@@ -35,6 +35,8 @@ describe("iconTint", () => {
     expect(iconTint(iconFor("Basketball 16+"))).toBe("ball");
     expect(iconTint(iconFor("Gentle Yoga"))).toBe("fitness");
     expect(iconTint(iconFor("Winter Break Camp"))).toBe("camp");
+    expect(iconTint(iconFor("Family Storytime"))).toBe("camp");
+    expect(iconTint(iconFor("Family LEGO"))).toBe("ball");
     expect(iconTint(iconFor("Euchre"))).toBeUndefined();
     expect(iconTint(undefined)).toBeUndefined();
   });
@@ -111,6 +113,24 @@ describe("params", () => {
     }
   });
 
+  it("reads an age of 1 to 99, like /registered; anything else is all ages", () => {
+    expect(parseSearchParams({ age: "6" }).age).toBe(6);
+    expect(toQueryString(parseSearchParams({ age: "6" }))).toBe("?age=6");
+    for (const bad of ["0", "100", "6.5", "teen", "-1"])
+      expect(parseSearchParams({ age: bad }).age).toBeNull();
+  });
+
+  it("reads library sessions, types and libraries", () => {
+    const state = parseSearchParams({
+      session: "l163165-202611281030",
+      type: "library",
+      centre: "Burnhamthorpe Library",
+    });
+    expect(state.session).toBe("l163165-202611281030");
+    expect(state.type).toBe("library");
+    expect(state.centreIds).toEqual([291]);
+  });
+
   it("parses valid params", () => {
     const state = parseSearchParams({
       q: "  pickle   ball ",
@@ -119,6 +139,7 @@ describe("params", () => {
       from: "2026-11-20",
       to: "2026-11-16",
       time: "evening,bogus,morning",
+      age: "6",
       limit: "100",
     });
     expect(state).toEqual({
@@ -128,6 +149,7 @@ describe("params", () => {
       from: "2026-11-16",
       to: "2026-11-20",
       times: ["morning", "evening"],
+      age: 6,
       limit: 4 * PAGE_SIZE, // rounded up to whole pages
       session: null,
       collapsed: [],
@@ -306,6 +328,20 @@ describe("activity pages", () => {
     expect(iconFor("Drop In Seniors' Centre Euchre - 8 Card")).toBe("🃏");
     expect(iconFor("Drop In Hip & Knee")).toBe("💪");
     expect(iconFor("Birthday Party")).toBeUndefined();
+    // Library titles.
+    expect(iconFor("Handicraft Social")).toBe("🎨");
+    expect(iconFor("Teen Social")).toBe("💬");
+    expect(iconFor("Game On!")).toBe("🎲");
+    expect(iconFor("3D Printer Introduction")).toBe("💻");
+    expect(iconFor("PA Day Drop In")).toBe("🧸");
+    expect(iconFor("Family Storytime")).toBe("📖");
+    expect(iconFor("Stories & Crafts")).toBe("📖");
+    expect(iconFor("Family LEGO")).toBe("🧱");
+    expect(iconFor("English Conversation Circle")).toBe("💬");
+    expect(iconFor("Tween STEAM")).toBe("🔬");
+    expect(iconFor("Book Club")).toBe("📚");
+    expect(iconFor("Movie Screening")).toBe("🎬");
+    expect(iconFor("Crafting with Cricut")).toBe("🎨");
     expect(iconFor("Drop In Youth Sauga At Play Weight Room")).toBe("💪");
     expect(iconFor("Chair-ercise")).toBe("💪");
     expect(iconFor("Tri Splash & Dash Level 1")).toBe("🏊");

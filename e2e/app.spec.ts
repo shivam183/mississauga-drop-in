@@ -102,8 +102,9 @@ test("the Type filter narrows the list and lives in the URL", async ({ page }, t
   await type.selectOption("enroll");
   await expect(page).toHaveURL(/[?&]type=enroll\b/);
   await expect(type).toHaveValue("enroll");
-  await expect(page.getByRole("article").first().getByText("Enroll online")).toBeVisible();
-  await expect(page.getByRole("article").getByText("Drop-in", { exact: true })).toHaveCount(0);
+  // No type badge on cards: an enroll card is the one with spots and Enroll.
+  await expect(page.getByRole("article").first().getByText(/as of/)).toBeVisible();
+  await expect(page.getByRole("article").getByText(/^(Drop-in|Enroll online)$/)).toHaveCount(0);
 });
 
 test("the filters in use show as pills that each remove their filter", async ({
@@ -1249,6 +1250,98 @@ test.describe("collapsible days", () => {
   });
 });
 
+// The mock's calendar 2: one library's recorded sessions (tests/fixtures/events.2.json).
+test.describe("library programs", () => {
+  test("/library lists library programs only, with their own cards, chips and filter", async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/library");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("What’s on at the library");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/library$/);
+    const cards = page.getByRole("article");
+    // No type badge: every card here is a library program.
+    await expect(cards.getByText(/^(Library|Drop-in|Enroll online)$/)).toHaveCount(0);
+    await expect(cards.first().getByRole("link", { name: "Burnhamthorpe Library" })).toBeVisible();
+    await expect(cards.getByRole("link", { name: /Enroll now/ })).toHaveCount(0);
+
+    // Its own chips, filtering in place.
+    const chips = page.getByRole("navigation", { name: "Activity" });
+    await chips.getByRole("link", { name: "Storytime" }).click();
+    await expect(page).toHaveURL(/\/library\?q=storytime$/);
+    await expect(cards.first().getByRole("heading")).toContainText("Storytime");
+
+    // Libraries in the picker, and no Type filter (there's one type here).
+    if (isPhone(testInfo.project.name))
+      await page.getByRole("button", { name: /^Filters/ }).click();
+    const filters = page.getByRole("region", { name: "Filters" });
+    await expect(filters.getByLabel("Library")).toBeVisible();
+    await expect(filters.getByLabel("Type")).toHaveCount(0);
+  });
+
+  test("cards say who a program is for, and an age narrows to what it can go to", async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/library?q=storytime");
+    const cards = page.getByRole("article");
+    // Baby Storytime is the City's Preschool group; Family Storytime is Families.
+    await expect(cards.getByText("Preschool", { exact: true }).first()).toBeVisible();
+    await expect(cards.getByText("Families", { exact: true }).first()).toBeVisible();
+
+    // An adult: family programs stay, preschool ones go.
+    await page.goto("/library?q=storytime&age=30");
+    await expect(cards.getByText("Families", { exact: true }).first()).toBeVisible();
+    await expect(cards.getByText("Preschool", { exact: true })).toHaveCount(0);
+    const pills = page.getByRole("list", { name: "Filters in use" });
+    await expect(pills.getByRole("link", { name: "Remove Age 30" })).toBeVisible();
+    if (isPhone(testInfo.project.name))
+      await page.getByRole("button", { name: /^Filters/ }).click();
+    await expect(page.getByRole("region", { name: "Filters" }).getByLabel("Age")).toHaveValue("30");
+  });
+
+  test("the drop-in list leaves library programs out", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("article").first()).toBeVisible();
+    await expect(page.getByRole("article").getByRole("link", { name: /Library$/ })).toHaveCount(0);
+  });
+
+  test("a library card opens its details: upcoming times, no Enroll, More at the library", async ({
+    page,
+  }) => {
+    await page.goto("/library");
+    await hydrated(page);
+    await page.getByRole("article").first().getByRole("heading").getByRole("link").click();
+    const dialog = page.getByRole("dialog");
+    await expect(page).toHaveURL(/\/activity\/\d+\?session=l\d+-\d{12}$/);
+    await expect(dialog.getByText("Library", { exact: true })).toBeVisible();
+    // The header stays on Library under its popup.
+    await expect(
+      page.getByRole("navigation", { name: "Area" }).getByRole("link", { name: "Library" }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(dialog.getByRole("link", { name: /Enroll now/ })).toHaveCount(0);
+    await expect(
+      dialog.getByRole("link", { name: /More at Burnhamthorpe Library/ }),
+    ).toHaveAttribute("href", "/library?centre=291");
+  });
+
+  test("on a 320px phone the three tabs and both icons fit one row", async ({ page }, testInfo) => {
+    test.skip(!isPhone(testInfo.project.name), "phone only");
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/library");
+    const area = page.getByRole("navigation", { name: "Area" });
+    // The toggle streams in after the static shell; measure the real one.
+    await expect(area.getByRole("link", { name: "Library" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const toggle = (await area.boundingBox())!;
+    const coffee = (await page.getByRole("link", { name: /Buy me a coffee/ }).boundingBox())!;
+    expect(Math.abs(toggle.y + toggle.height / 2 - (coffee.y + coffee.height / 2))).toBeLessThan(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+  });
+});
+
 // The mock's recorded "swim" search: #0 open with 12 spots, #1 full, #2 opening tomorrow (see mock-activenet.mjs).
 test.describe("registered programs", () => {
   test("the header toggle switches between Drop-in and Registered", async ({ page }) => {
@@ -1264,6 +1357,12 @@ test.describe("registered programs", () => {
       "Find your next registered program",
     );
     await expect(toggle.getByRole("link", { name: "Registered" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await toggle.getByRole("link", { name: "Library" }).click();
+    await expect(page).toHaveURL(/\/library$/);
+    await expect(toggle.getByRole("link", { name: "Library" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -1285,7 +1384,7 @@ test.describe("registered programs", () => {
 
   test("cards are compact: time with dates, spots and Share, no price, Enroll at the bottom", async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.goto("/registered");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/registered$/);
     const cards = page.getByRole("article");
@@ -1297,10 +1396,14 @@ test.describe("registered programs", () => {
     await expect(open.getByText("12 spots left")).toBeVisible();
     const enroll = open.getByRole("link", { name: /Enroll now/ });
     await expect(enroll).toHaveAttribute("href", /\/activity\/search\/enroll\/158821\b/);
-    // Full width, at the bottom of the card.
+    // At the bottom of the card: full width on phones, beside the spots pill where there's room.
     const [card, button] = [(await open.boundingBox())!, (await enroll.boundingBox())!];
     expect(card.y + card.height - (button.y + button.height)).toBeLessThan(24);
-    expect(button.width).toBeGreaterThan(card.width - 48);
+    expect(button.width).toBeGreaterThan(Math.min(card.width - 48, 340));
+    const pill = (await open.getByText("12 spots left").boundingBox())!;
+    if (testInfo.project.name === "phone") expect(pill.y).toBeLessThan(button.y);
+    else
+      expect(Math.abs(pill.y + pill.height / 2 - (button.y + button.height / 2))).toBeLessThan(4);
     await expect(cards.nth(1).getByText("Full", { exact: true })).toBeVisible();
     await expect(cards.nth(1).getByRole("link", { name: /Enroll/ })).toHaveCount(0);
     await expect(cards.nth(2).getByText(/^Opens /)).toBeVisible();

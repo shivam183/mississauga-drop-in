@@ -12,6 +12,7 @@ import { EnrollButton } from "./EnrollButton";
 import { ButtonIcon, WEB_ICON } from "./ButtonIcon";
 import { ExternalLink } from "./ExternalLink";
 import { ShareButton } from "./ShareButton";
+import { SpotsPill } from "./SpotsLeft";
 import { TypeBadge } from "./TypeBadge";
 
 /** Both /registered/{id} routes: the popup and the full page. */
@@ -168,11 +169,7 @@ export function RegisteredDetails({
             <p className={styles.label}>
               {info.sessionCount && info.sessionCount > 1 ? `${info.sessionCount} classes` : "When"}
             </p>
-            {spots && (
-              <span className={styles.spotsCount} data-level={program.spaces.level}>
-                {spots}
-              </span>
-            )}
+            {spots && <SpotsPill level={program.spaces.level}>{spots}</SpotsPill>}
           </div>
           {when.map((m) => (
             <div key={`${m.time}|${m.dates}`}>

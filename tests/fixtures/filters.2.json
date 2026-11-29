@@ -1,0 +1,528 @@
+{
+  "headers": {
+    "sessionRefreshedOn": null,
+    "sessionExtendedCount": 0,
+    "response_code": "0000",
+    "response_message": "Successful",
+    "page_info": {
+      "order_by": "Date",
+      "order_option": "ASC",
+      "total_page": 682,
+      "total_records_per_page": 20,
+      "total_records": 13621,
+      "page_number": 701
+    }
+  },
+  "body": {
+    "center": [
+      {
+        "id": 291,
+        "name": "Burnhamthorpe Library"
+      },
+      {
+        "id": 402,
+        "name": "Churchill Meadows Library"
+      },
+      {
+        "id": 403,
+        "name": "Clarkson Library"
+      },
+      {
+        "id": 292,
+        "name": "Cooksville Library"
+      },
+      {
+        "id": 404,
+        "name": "Courtneypark Library"
+      },
+      {
+        "id": 405,
+        "name": "Erin Meadows Library"
+      },
+      {
+        "id": 406,
+        "name": "Frank McKechnie Library"
+      },
+      {
+        "id": 298,
+        "name": "Hazel McCallion Central Library"
+      },
+      {
+        "id": 75,
+        "name": "Lakeview Library"
+      },
+      {
+        "id": 59,
+        "name": "Lorne Park Library"
+      },
+      {
+        "id": 407,
+        "name": "Malton Library"
+      },
+      {
+        "id": 408,
+        "name": "Meadowvale Library"
+      },
+      {
+        "id": 409,
+        "name": "Mississauga Valley Library"
+      },
+      {
+        "id": 32,
+        "name": "Port Credit Library"
+      },
+      {
+        "id": 46,
+        "name": "Sheridan Library"
+      },
+      {
+        "id": 33,
+        "name": "Streetsville Library"
+      },
+      {
+        "id": 64,
+        "name": "Virtual Library"
+      },
+      {
+        "id": 39,
+        "name": "Woodlands Library"
+      }
+    ],
+    "activity": [
+      {
+        "id": 168346,
+        "name": "3D Design with TinkerCAD",
+        "category_id": 56,
+        "sub_category_id": 2,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 163173,
+        "name": "3D Printer Introduction",
+        "category_id": 56,
+        "sub_category_id": 6,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168337,
+        "name": "3D Printer Introduction",
+        "category_id": 56,
+        "sub_category_id": 6,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 163162,
+        "name": "Baby Storytime",
+        "category_id": 55,
+        "sub_category_id": 7,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168348,
+        "name": "Baby Storytime",
+        "category_id": 55,
+        "sub_category_id": 7,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168349,
+        "name": "Baby Storytime",
+        "category_id": 55,
+        "sub_category_id": 7,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168352,
+        "name": "Crafting with Cricut ",
+        "category_id": 56,
+        "sub_category_id": 3,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 163170,
+        "name": "Family Drop-In",
+        "category_id": 55,
+        "sub_category_id": 8,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 163171,
+        "name": "Family Drop-In",
+        "category_id": 55,
+        "sub_category_id": 8,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168354,
+        "name": "Family Drop-In",
+        "category_id": 55,
+        "sub_category_id": 8,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 163165,
+        "name": "Family LEGO",
+        "category_id": 56,
+        "sub_category_id": 8,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168356,
+        "name": "Family LEGO",
+        "category_id": 56,
+        "sub_category_id": 8,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 163163,
+        "name": "Family Storytime",
+        "category_id": 55,
+        "sub_category_id": 8,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168357,
+        "name": "Family Storytime",
+        "category_id": 55,
+        "sub_category_id": 8,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168361,
+        "name": "Makerspace Open House",
+        "category_id": 56,
+        "sub_category_id": 6,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168363,
+        "name": "PA Day Drop In",
+        "category_id": 55,
+        "sub_category_id": 8,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168364,
+        "name": "PA Day Drop In",
+        "category_id": 55,
+        "sub_category_id": 8,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 163167,
+        "name": "Sewing Machine Introduction",
+        "category_id": 56,
+        "sub_category_id": 3,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168365,
+        "name": "Sewing Machine Introduction",
+        "category_id": 56,
+        "sub_category_id": 3,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168366,
+        "name": "Sewing Machine Introduction",
+        "category_id": 56,
+        "sub_category_id": 3,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168369,
+        "name": "Tween STEAM",
+        "category_id": 56,
+        "sub_category_id": 2,
+        "center_ids": [
+          291
+        ]
+      },
+      {
+        "id": 168370,
+        "name": "Tween STEAM",
+        "category_id": 56,
+        "sub_category_id": 2,
+        "center_ids": [
+          291
+        ]
+      }
+    ],
+    "activity_category": [
+      {
+        "id": 47,
+        "name": "Arts",
+        "centerIds": [
+          408,
+          298,
+          75,
+          46
+        ]
+      },
+      {
+        "id": 55,
+        "name": "Books & Reading",
+        "centerIds": [
+          32,
+          64,
+          33,
+          291,
+          292,
+          39,
+          298,
+          75,
+          46,
+          402,
+          403,
+          404,
+          405,
+          406,
+          407,
+          408,
+          409,
+          59
+        ]
+      },
+      {
+        "id": 53,
+        "name": "Jobs & Careers",
+        "centerIds": [
+          298
+        ]
+      }
+    ],
+    "facilities": [
+      {
+        "facility_id": 1904,
+        "facility_name": "Burnhamthorpe Library - Makerspace",
+        "center_id": 291,
+        "center_name": "Burnhamthorpe Library",
+        "is_center_valid": true,
+        "event_type_ids": [
+          0
+        ]
+      },
+      {
+        "facility_id": 65,
+        "facility_name": "Burnhamthorpe Library - Program Rm",
+        "center_id": 291,
+        "center_name": "Burnhamthorpe Library",
+        "is_center_valid": true,
+        "event_type_ids": [
+          0
+        ]
+      },
+      {
+        "facility_id": 2162,
+        "facility_name": "Central Library - Children's Area",
+        "center_id": 298,
+        "center_name": "Hazel McCallion Central Library",
+        "is_center_valid": true,
+        "event_type_ids": [
+          0
+        ]
+      }
+    ],
+    "calendar_period": {
+      "start_date": "2026-11-23",
+      "end_date": "2027-03-08"
+    },
+    "event_types": [],
+    "activity_center": [
+      {
+        "id": 291,
+        "name": "Burnhamthorpe Library"
+      },
+      {
+        "id": 402,
+        "name": "Churchill Meadows Library"
+      },
+      {
+        "id": 403,
+        "name": "Clarkson Library"
+      }
+    ],
+    "activity_sub_category": [
+      {
+        "id": 3,
+        "name": "Adult",
+        "centerIds": [
+          32,
+          64,
+          33,
+          291,
+          292,
+          39,
+          298,
+          75,
+          46,
+          402,
+          403,
+          404,
+          405,
+          406,
+          407,
+          408,
+          409,
+          59
+        ]
+      },
+      {
+        "id": 6,
+        "name": "All Ages",
+        "centerIds": [
+          32,
+          291,
+          292,
+          298,
+          75,
+          46,
+          403,
+          404,
+          405,
+          406,
+          407,
+          408,
+          409
+        ]
+      },
+      {
+        "id": 8,
+        "name": "Family/Group",
+        "centerIds": [
+          32,
+          33,
+          291,
+          292,
+          39,
+          298,
+          75,
+          46,
+          402,
+          403,
+          404,
+          405,
+          406,
+          407,
+          408,
+          409,
+          59
+        ]
+      },
+      {
+        "id": 9,
+        "name": "Older Adult",
+        "centerIds": [
+          32,
+          33,
+          292,
+          39,
+          298,
+          75,
+          46,
+          402,
+          403,
+          404,
+          405,
+          407,
+          408,
+          409
+        ]
+      },
+      {
+        "id": 7,
+        "name": "Preschool",
+        "centerIds": [
+          32,
+          33,
+          291,
+          39,
+          298,
+          75,
+          402,
+          403,
+          404,
+          405,
+          406,
+          407,
+          408,
+          409,
+          59
+        ]
+      },
+      {
+        "id": 10,
+        "name": "Teen",
+        "centerIds": [
+          33,
+          402,
+          403,
+          404,
+          39,
+          407,
+          298,
+          59,
+          75,
+          46
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Youth",
+        "centerIds": [
+          33,
+          402,
+          291,
+          403,
+          404,
+          407,
+          39,
+          409,
+          298,
+          59
+        ]
+      }
+    ],
+    "permit_center": []
+  }
+}

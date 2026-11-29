@@ -102,6 +102,22 @@ export const ACTIVITIES: Activity[] = [
   activity("soccer", "soccer", "Soccer", "Drop-in soccer in Mississauga", "soccer drop-ins"),
 ];
 
+/**
+ * The chips on /library: one-tap searches, no pages of their own. Each matches
+ * dozens of the City's library titles (counted 2026-11-28; "craft" finds Handicraft Social too).
+ */
+export const LIBRARY_CHIPS: Array<Pick<Activity, "q" | "label" | "icon">> = [
+  { q: "storytime", label: "Storytime", icon: "📖" },
+  { q: "lego", label: "LEGO", icon: "🧱" },
+  { q: "english", label: "English circles", icon: "💬" },
+  { q: "craft", label: "Crafts", icon: "🎨" },
+  { q: "book club", label: "Book clubs", icon: "📚" },
+  { q: "computer", label: "Computers", icon: "💻" },
+  { q: "steam", label: "STEAM", icon: "🔬" },
+  { q: "movie", label: "Movies", icon: "🎬" },
+  { q: "chess", label: "Chess", icon: "♟️" },
+];
+
 /** The activity a page slug names ("swim"), or undefined. */
 export function activityBySlug(slug: string): Activity | undefined {
   return ACTIVITIES.find((a) => a.slug === slug);
@@ -179,11 +195,20 @@ const MORE_ICONS: Array<[string[], string]> = [
   [["camp"], "🏕️"],
   [["euchre", "bridge", "cribbage", "bingo", "mah jongg", "cards"], "🃏"],
   [["shuffleboard", "bowling"], "🎳"],
-  [["stay and play", "playtime", "kinder"], "🧸"],
+  [["stay and play", "playtime", "kinder", "family drop", "pa day", "discover"], "🧸"],
   [["chill zone", "games room"], "🎮"],
   [["open gym", "walking", "sport", "smorgasport", "track", "in motion"], "🏃"],
-  [["scrabble", "board game", "dungeons"], "🎲"],
-  [["scien"], "🔬"],
+  [["scrabble", "board game", "dungeons", "game", "escape room", "fandom"], "🎲"],
+  [["scien", "steam", "stem"], "🔬"],
+  [["storytime", "stories", "story"], "📖"],
+  [["lego"], "🧱"],
+  // Before "social": "Handicraft Social" and "Teen Social: Origami" are crafts.
+  [["handicraft", "origami"], "🎨"],
+  [["conversation", "english", "french", "social", "newcomer"], "💬"],
+  [["movie", "film"], "🎬"],
+  [["book"], "📚"],
+  [["trivia"], "🧠"],
+  [["commissioner", "citizenship", "service canada", "job", "resume", "genealog"], "📋"],
   [["babysit"], "👶"],
   [["home alone"], "🏠"],
   [["first aid", "cpr"], "🩹"],
@@ -193,8 +218,22 @@ const MORE_ICONS: Array<[string[], string]> = [
   [["archery"], "🏹"],
   [["music", "piano", "guitar", "singing", "vocal", "choir", "drum", "ukulele"], "🎵"],
   [["drama", "theatre", "acting"], "🎭"],
-  [["computer", "digital", "app design"], "💻"],
-  [["sew"], "🧵"],
+  [
+    [
+      "computer",
+      "digital",
+      "app design",
+      "apps",
+      "coding",
+      "scratch",
+      "3d",
+      "laser",
+      "vinyl",
+      "makerspace",
+    ],
+    "💻",
+  ],
+  [["sew", "embroider"], "🧵"],
   [["photo"], "📷"],
   [["wood"], "🪚"],
   [
@@ -203,6 +242,8 @@ const MORE_ICONS: Array<[string[], string]> = [
       "paint",
       "draw",
       "craft",
+      "zine",
+      "cricut",
       "pottery",
       "sketch",
       "cartoon",
@@ -245,6 +286,20 @@ const TINT: Record<string, IconTint> = {
   "🏃": "fitness",
   "🥋": "fitness",
   "🏕️": "camp",
+  // Library programs borrow the nearest colour, so their cards aren't all plain grey.
+  "📖": "camp",
+  "📚": "camp",
+  "🧱": "ball",
+  "💬": "water",
+  "🔬": "ice",
+  "💻": "ice",
+  "🎬": "ice",
+  "🎨": "fitness",
+  "🧵": "fitness",
+  "🧸": "camp",
+  "🎲": "ball",
+  "🧠": "ice",
+  "📋": "water",
 };
 
 /** The colour family for an icon from iconFor ("🏊" -> "water"), or undefined for a plain circle. */

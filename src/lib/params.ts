@@ -2,7 +2,7 @@
  * All filter state lives in the URL. This reads it defensively (anything
  * invalid is ignored) and builds links that change one thing at a time.
  */
-import { ALL_CENTRES } from "@/lib/centres";
+import { KNOWN_CENTRES } from "@/lib/centres";
 import { TIME_OF_DAY_HOURS, type SessionFilters, type TimeOfDay } from "@/models/filters";
 import type { SessionType } from "@/models/session";
 
@@ -21,6 +21,8 @@ export interface SearchState {
   from: string | null;
   to: string | null;
   times: TimeOfDay[];
+  /** Someone's age, 1–99 (?age=6), as on /registered: sessions they can go to. */
+  age: number | null;
   /** How many results to show. */
   limit: number;
   /** One session's id (see sessionId), from a shared link: show only it. */
@@ -36,17 +38,18 @@ export const EMPTY_SEARCH: SearchState = {
   from: null,
   to: null,
   times: [],
+  age: null,
   limit: PAGE_SIZE,
   session: null,
   collapsed: [],
 };
 
-/** sessionId's shape: "d" or "e", the activity id, "-", then YYYYMMDDHHmm. */
-const SESSION_ID = /^[de]\d{1,12}-\d{12}$/;
+/** sessionId's shape: "d", "l" or "e", the activity id, "-", then YYYYMMDDHHmm. */
+const SESSION_ID = /^[dle]\d{1,12}-\d{12}$/;
 
 const TIMES = Object.keys(TIME_OF_DAY_HOURS) as TimeOfDay[];
-const CENTRE_IDS = new Set(ALL_CENTRES.map((c) => c.id));
-const CENTRE_BY_NAME = new Map(ALL_CENTRES.map((c) => [c.name.toLowerCase(), c.id]));
+const CENTRE_IDS = new Set(KNOWN_CENTRES.map((c) => c.id));
+const CENTRE_BY_NAME = new Map(KNOWN_CENTRES.map((c) => [c.name.toLowerCase(), c.id]));
 
 /** A centre given by id ("290") or by name, as the filter form's type-ahead sends it. */
 function centreId(value: string): number | null {
@@ -86,11 +89,12 @@ export function parseSearchParams(params: RawSearchParams): SearchState {
   const from = isIsoDate(day) ? day : anyDay ? undefined : first(params, "from");
   const to = isIsoDate(day) ? day : anyDay ? undefined : first(params, "to");
   const limit = Number(first(params, "limit"));
+  const age = Number(first(params, "age"));
   const session = first(params, "session");
 
   const state: SearchState = {
     q,
-    type: type === "dropin" || type === "enroll" ? type : null,
+    type: type === "dropin" || type === "library" || type === "enroll" ? type : null,
     centreIds: [
       ...new Set(
         values(params, "centre")
@@ -101,6 +105,8 @@ export function parseSearchParams(params: RawSearchParams): SearchState {
     from: isIsoDate(from) ? from : null,
     to: isIsoDate(to) ? to : null,
     times: TIMES.filter((t) => values(params, "time").includes(t)),
+    // 1 to 99, as on /registered; 0 or anything else means all ages.
+    age: Number.isInteger(age) && age >= 1 && age <= 99 ? age : null,
     limit:
       Number.isInteger(limit) && limit > PAGE_SIZE
         ? Math.min(Math.ceil(limit / PAGE_SIZE) * PAGE_SIZE, MAX_LIMIT)
@@ -134,6 +140,7 @@ export function toFilters(state: SearchState): SessionFilters {
     from: state.from ?? undefined,
     to: state.to ?? undefined,
     timesOfDay: state.times,
+    age: state.age ?? undefined,
     sessionId: state.session ?? undefined,
   };
 }
@@ -147,6 +154,7 @@ export function toQueryString(state: SearchState): string {
   if (state.from) params.set("from", state.from);
   if (state.to) params.set("to", state.to);
   if (state.times.length) params.set("time", state.times.join(","));
+  if (state.age !== null) params.set("age", String(state.age));
   if (state.limit !== PAGE_SIZE) params.set("limit", String(state.limit));
   if (state.session) params.set("session", state.session);
   if (state.collapsed.length) params.set("collapsed", state.collapsed.join(","));
@@ -200,6 +208,7 @@ export function activeFilterCount(state: SearchState): number {
     (state.type ? 1 : 0) +
     state.centreIds.length +
     (state.from || state.to ? 1 : 0) +
-    state.times.length
+    state.times.length +
+    (state.age !== null ? 1 : 0)
   );
 }
