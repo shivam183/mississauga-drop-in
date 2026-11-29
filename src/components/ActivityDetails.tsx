@@ -6,6 +6,7 @@ import { centrePath } from "@/lib/centres";
 import {
   displayTitle,
   formatDate,
+  formatDayHeading,
   formatMonthDay,
   formatTimeRange,
   sessionWhen,
@@ -55,22 +56,32 @@ export async function ActivityDetailsRoute({
 
 const UPCOMING = 4;
 
-export function facts(info: ActivityInfo | null): Array<{ text: string; age?: boolean }> {
-  if (!info) return [];
-  const season =
-    info.season && info.firstDate && info.lastDate && info.firstDate !== info.lastDate
-      ? `${info.season} · ${formatMonthDay(info.firstDate)} – ${formatMonthDay(info.lastDate)}`
-      : info.season;
-  return [
-    { text: info.category },
-    // "Ages 16+", but "All ages" as the City says it.
-    { text: /^\d/.test(info.ages) ? `Ages ${info.ages}` : info.ages, age: true },
-    { text: info.gender },
-    { text: season },
-  ].filter((f) => f.text);
+/**
+ * Under the name: who can come as chips (the ages, and "Male" / "Female" when the
+ * City limits it), then the rest as plain text ("Sports"). A program also names
+ * its season ("2026/27 Winter Camps"); a drop-in's season is in its Upcoming summary.
+ */
+export function Facts({ info, season = false }: { info: ActivityInfo | null; season?: boolean }) {
+  if (!info) return null;
+  // "Ages 16+", but "All ages" as the City says it.
+  const ages = /^\d/.test(info.ages) ? `Ages ${info.ages}` : info.ages;
+  const rest = [info.category, season ? info.season : ""].filter(Boolean);
+  if (!ages && !info.gender && rest.length === 0) return null;
+  return (
+    <p className={styles.facts}>
+      {ages && (
+        <span className={styles.age}>
+          <span aria-hidden="true">👤 </span>
+          {ages}
+        </span>
+      )}
+      {info.gender && <span className={styles.age}>{info.gender}</span>}
+      {rest.length > 0 && <span className={styles.factText}>{rest.join(" · ")}</span>}
+    </p>
+  );
 }
 
-/** "Every Tuesday until Dec 29 · 9 sessions this season", or as much of it as is known. */
+/** "Fall 2026 · Every Tuesday until Dec 29 · 9 sessions this season", or as much of it as is known. */
 function runSummary(sessions: Session[], info: ActivityInfo | null): string {
   const days = new Set(sessions.map((s) => weekdayName(s.start.slice(0, 10))));
   const every =
@@ -79,7 +90,7 @@ function runSummary(sessions: Session[], info: ActivityInfo | null): string {
       : "";
   const count =
     info?.sessionCount && info.sessionCount > 1 ? `${info.sessionCount} sessions this season` : "";
-  return [every, count].filter(Boolean).join(" · ");
+  return [info?.season, every, count].filter(Boolean).join(" · ");
 }
 
 /**
@@ -152,7 +163,6 @@ export function ActivityDetails({
   const icon = iconFor(shown.title);
   const tint = iconTint(icon);
   const Heading = page ? "h1" : "h2";
-  const factList = facts(info);
 
   return (
     <>
@@ -183,34 +193,27 @@ export function ActivityDetails({
           )}
           {name}
         </Heading>
-        {factList.length > 0 && (
-          <ul className={styles.facts} aria-label="About this program">
-            {factList.map((f) => (
-              <li key={f.text} className={f.age ? `${styles.fact} ${styles.age}` : styles.fact}>
-                {f.age && <span aria-hidden="true">👤 </span>}
-                {f.text}
-              </li>
-            ))}
-          </ul>
-        )}
+        <Facts info={info} />
 
         <section className={styles.session} data-tint={tint} aria-label="This session">
-          {/* Spots top right, on the label's line, as in a registered program's popup. */}
-          <div className={styles.labelRow}>
-            <p className={styles.label}>{shown === sessions[0] ? "Next" : "Session"}</p>
+          {/* The day, with spots top right as on the cards; the time large under it,
+              then "On now" or "Starts in…". */}
+          <div className={styles.top}>
+            <p className={styles.day}>
+              {formatDayHeading(shown.start.slice(0, 10), now.slice(0, 10))}
+            </p>
             {enroll && <DetailsSpots activityId={shown.activityId} className={styles.spots} />}
           </div>
           <p className={styles.when}>
             <time dateTime={shown.start.replace(" ", "T")}>
-              {sessionWhen(shown.start, shown.end, now.slice(0, 10))}
+              {formatTimeRange(shown.start, shown.end)}
             </time>
-            {soon && (
-              <span className={styles.soon} data-tone={soon.tone}>
-                {" "}
-                {soon.text}
-              </span>
-            )}
           </p>
+          {soon && (
+            <p className={styles.soon} data-tone={soon.tone}>
+              {soon.text}
+            </p>
+          )}
           <WhereRow
             centreName={shown.centreName}
             facility={shown.facility}
@@ -218,6 +221,16 @@ export function ActivityDetails({
             calendarHref={`/activity/${shown.activityId}/calendar?session=${shown.id}`}
           />
         </section>
+
+        {/* The City's notes are mostly how you get in ("No registration…"): before the rest. */}
+        {info?.notes && (
+          <section aria-labelledby="details-notes">
+            <h3 id="details-notes" className={styles.heading}>
+              Good to know
+            </h3>
+            <Notes text={info.notes} />
+          </section>
+        )}
 
         {others.length > 0 && (
           <section aria-labelledby="details-upcoming">
@@ -242,15 +255,6 @@ export function ActivityDetails({
               About
             </h3>
             <p className={styles.text}>{info.description}</p>
-          </section>
-        )}
-
-        {info?.notes && (
-          <section aria-labelledby="details-notes">
-            <h3 id="details-notes" className={styles.heading}>
-              Good to know
-            </h3>
-            <Notes text={info.notes} />
           </section>
         )}
 

@@ -30,6 +30,7 @@ import {
   toProgram,
   seasonStatus,
   skippedDates,
+  splitMeeting,
   toSearchPattern,
   upcomingSeasonIds,
   type SeasonInfo,
@@ -242,6 +243,16 @@ describe("formatting", () => {
     };
     expect(skippedDates(body)).toEqual(["2027-03-26", "2027-05-07"]);
     expect(skippedDates(meetings.body)).toEqual([]);
+  });
+
+  it("splits a meeting into its days and its time, for the popup", () => {
+    expect(splitMeeting("Mon, Tue, Wed · 7:30 – 9 AM")).toEqual({
+      days: "Mon, Tue, Wed",
+      clock: "7:30 – 9 AM",
+    });
+    expect(splitMeeting("8:30 – 9 AM")).toEqual({ days: "", clock: "8:30 – 9 AM" });
+    expect(splitMeeting("Weekdays")).toEqual({ days: "Weekdays", clock: "" });
+    expect(splitMeeting("")).toEqual({ days: "", clock: "" });
   });
 });
 

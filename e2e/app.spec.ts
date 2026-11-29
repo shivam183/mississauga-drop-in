@@ -931,7 +931,11 @@ test.describe("details popup", () => {
     await title.click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("heading", { name })).toBeVisible();
-    await expect(dialog.getByText(/^(Today|Tomorrow|\w{3} \w{3} \d+) · /)).toBeVisible();
+    // The card's "Today · 3:30 – 5 PM" as the box lays it out: the day, then the time.
+    await expect(dialog.getByText(/^(Today|Tomorrow|\w{3} \w{3} \d+)$/)).toBeVisible();
+    await expect(
+      dialog.getByText(/^\d{1,2}(:\d{2})?( [AP]M)? – \d{1,2}(:\d{2})? [AP]M$/),
+    ).toBeVisible();
     await expect(dialog.getByText("About", { exact: true })).toHaveCount(0);
     release();
     await expect(dialog.getByText("About", { exact: true })).toBeVisible();
@@ -1635,8 +1639,11 @@ test.describe("registered programs", () => {
     await page.getByRole("article").first().getByRole("heading").getByRole("link").click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("heading", { name: "H3O Swim For Life 1" })).toBeVisible();
-    await expect(dialog.getByText("Sat · 8:30 – 9 AM", { exact: true })).toBeVisible();
-    await expect(dialog.getByText("Sep 26 – Dec 12", { exact: true })).toBeVisible();
+    // The program's dates and classes top left, then the meeting's days (with its own
+    // dates, which differ in the mock) small and its time large.
+    await expect(dialog.getByText(/ · \d+ classes$/)).toBeVisible();
+    await expect(dialog.getByText("Sat · Sep 26 – Dec 12", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("8:30 – 9 AM", { exact: true })).toBeVisible();
     await expect(dialog.getByText("Non-resident")).toBeVisible();
     await expect(dialog.getByText("$298.00")).toBeVisible();
     await expect(dialog.getByRole("link", { name: /Enroll now/ })).toBeVisible();
