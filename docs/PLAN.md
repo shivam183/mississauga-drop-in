@@ -343,6 +343,16 @@ ActiveMississauga's calendar also lists Library programs (calendar 2): storytime
 - **Known limit:** the full `/activity/{id}` page's ✕ goes to `/` for a library program too (it's built before the activity loads).
 - **Acceptance (done):** unit: library sessions from `events.2.json` (type, `l` ids, rooms), `roomName` for library facilities, `?type=library` and `l` session ids, the library list loaded on its own (with one filters request for audiences) and both lists for an activity, icons and tints for library titles, `audiencesByActivity`, `titleAges`, `audienceLabel`, `fitsAge` and `?age=`. e2e (the mock serves `events.2.json` and `filters.2.json`): `/library` shows library cards with no type badge, its chips, library picker and no Type filter; cards say Preschool / Families, and `?age=30` keeps Families and drops Preschool with an "Age 30" pill; `/` has no library cards; a library card's popup has no Enroll, keeps the Library tab highlighted and links "More at" to `/library?centre=`; the toggle switches to Library; at 320px the header is one row with no sideways scroll; the API filters by `type=library` and lists libraries.
 
+**Spec: a day row (Today · Tomorrow · Weekend · Any day)**
+
+From a design critique (2026-11-29): picking a day took three steps on phones (the icon-only Filters button, a 15-option Day menu, then applying behind the sheet), yet "what can I go to today or tomorrow" is the main question.
+
+- On `/`, `/library` and the pages built on them (activity and centre pages), a **segmented row** under the activity chips: Today, Tomorrow, Weekend (the coming Sat–Sun, or just Sunday on a Sunday: `weekendOf` in `src/lib/format.ts`), Any day. Each is a plain link setting `from`/`to` (`quickDays` in `SearchControls`), so it works without JavaScript and keeps the other filters. The one matching the URL is on (`aria-current`, the light accent tint); with another day or range from the Day menu or a link, none is. A tapped day takes the highlight at once while its list loads, like the header toggle, instead of a spinner (one would squeeze "Tomorrow" and "Weekend", which fill their segments). The full Day menu stays in the filters.
+- It looks different from the chips on purpose (one bordered row, pick one): "when" beside "what". Segments share the width on phones (12px labels below 360px) and are as wide as their labels on desktop. `/registered` has no row, and its grid has no empty row for one.
+- The date is no longer a pill above the results when it is Today, Tomorrow or Weekend (the row shows it); other dates and ranges still are.
+- **Day headings:** one pill each. Today or Tomorrow wins over Weekend; the amber band still marks a weekend day.
+- **Acceptance:** unit: `weekendOf` (weekday, Saturday, Sunday, across a year end). e2e (phone and desktop): the row lists the four days with Any day on; Tomorrow sets `from`=`to`, keeps `time`, is on, shows one day group headed "Tomorrow ·" and no date pill; Any day clears `from`/`to`; a 2030 range turns none on and shows one pill. Checked by eye at 320, 375 (light and dark) and 1280px.
+
 **Later:** favourites, a PWA, "notify me when spots open", activity detail pages as SEO pages (left out for now: thin, and they change every season), and, from Search Console data, landing pages for program categories (`/registered/swimming-lessons`).
 
 ## Verification

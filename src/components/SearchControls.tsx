@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ALL_CENTRES, CENTRES_BY_TYPE } from "@/lib/centres";
-import { addDays, formatDate, formatDayHeading } from "@/lib/format";
+import { addDays, formatDate, formatDayHeading, weekendOf } from "@/lib/format";
 import { activeFilterCount, hrefWith, type SearchState } from "@/lib/params";
 import { ACTIVITIES, LIBRARY_CHIPS } from "@/models/activities";
 import type { TimeOfDay } from "@/models/filters";
@@ -25,6 +25,21 @@ export const TIMES: Array<[TimeOfDay, string, string]> = [
 
 /** Days offered in the Day picker, starting today. */
 const DAYS_AHEAD = 14;
+
+/**
+ * The one-tap days above the results ("what's on today?"); null from/to is any day.
+ * The full picker, with every day, stays in the filters.
+ */
+export function quickDays(today: string) {
+  const tomorrow = addDays(today, 1);
+  const [saturday, sunday] = weekendOf(today);
+  return [
+    { label: "Today", from: today, to: today },
+    { label: "Tomorrow", from: tomorrow, to: tomorrow },
+    { label: "Weekend", from: saturday, to: sunday },
+    { label: "Any day", from: null, to: null },
+  ];
+}
 
 /** A hidden form field, left out when empty. */
 export function Hidden({ name, value }: { name: string; value: string | null | undefined }) {
@@ -104,6 +119,21 @@ export function SearchControls({ path, state, today, area = "dropin" }: SearchCo
             </Link>
           );
         })}
+      </nav>
+
+      {/* When, beside what: one of these is on unless the filters picked another day or range. */}
+      <nav aria-label="Day" className={styles.quickDays}>
+        {quickDays(today).map(({ label, from, to }) => (
+          <Link
+            key={label}
+            href={link({ from, to })}
+            className={styles.quickDay}
+            aria-current={state.from === from && state.to === to ? "page" : undefined}
+          >
+            {label}
+            <LinkPending />
+          </Link>
+        ))}
       </nav>
 
       <FilterSheet activeCount={activeFilterCount(state)}>

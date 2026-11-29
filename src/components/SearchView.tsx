@@ -21,7 +21,7 @@ import { FilterPills, type FilterPill } from "./FilterPills";
 import { LinkPending } from "./LinkPending";
 import { ScrollTopButton } from "./ScrollTopButton";
 import styles from "./Search.module.css";
-import { SearchControls, TIMES } from "./SearchControls";
+import { quickDays, SearchControls, TIMES } from "./SearchControls";
 import { TYPE_LABEL } from "./TypeBadge";
 
 /**
@@ -151,7 +151,11 @@ function dropInPills(
     ...(state.type && state.type !== defaults.type
       ? [{ label: TYPE_LABEL[state.type], href: link({ type: null }) }]
       : []),
-    ...(state.from || state.to ? [{ label: date, href: link({ from: null, to: null }) }] : []),
+    // Today, Tomorrow and Weekend show as on in the day row instead.
+    ...((state.from || state.to) &&
+    !quickDays(today).some((d) => d.from === state.from && d.to === state.to)
+      ? [{ label: date, href: link({ from: null, to: null }) }]
+      : []),
     ...state.times.map((time) => ({
       label: TIMES.find(([t]) => t === time)?.[1] ?? time,
       href: link({ times: state.times.filter((t) => t !== time) }),
