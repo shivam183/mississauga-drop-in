@@ -39,11 +39,12 @@ export function SessionCard({
         {ages}
       </span>
     );
-  // A time across noon ("10:15 AM – 12:15 PM") needs more room beside the age pill.
-  const acrossNoon = session.start.slice(11, 13) < "12" && session.end.slice(11, 13) >= "12";
+  // A long time ("11:30 AM – 1:30 PM", 17+ characters) needs more room beside the
+  // age pill; measured on every card, shorter ones ("10 AM – 12 PM") always fit.
+  const longTime = time.length >= 17;
   return (
     <article
-      className={`${styles.card} ${acrossNoon ? styles.longTime : ""}`}
+      className={`${styles.card} ${longTime ? styles.longTime : ""}`}
       aria-label={`${title}, ${time}`}
     >
       <div className={styles.top}>
