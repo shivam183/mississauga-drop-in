@@ -10,18 +10,22 @@ import { centrePhone } from "./phones";
 /** Openings at or below this count are shown as "few". */
 export const FEW_SPACES = 5;
 
-/** "1 spot left", "12 spots left". */
-export const spotsLeftText = (count: number) => `${count} ${count === 1 ? "spot" : "spots"} left`;
+/** "1 spot left", "12 spots left"; "No limit" when the City sets no cap (`null`). */
+export const spotsLeftText = (count: number | null) =>
+  count === null ? "No limit" : `${count} ${count === 1 ? "spot" : "spots"} left`;
 
 export type Spaces =
   | { level: "full"; count: 0 }
-  | { level: "few" | "open"; count: number }
+  | { level: "few"; count: number }
+  /** `count` is null when there's no cap (the City's "Unlimited openings"). */
+  | { level: "open"; count: number | null }
   | { level: "unknown"; text: string | null };
 
-/** Parses the City's `space_status`: "Full" or "N openings remaining". */
+/** Parses the City's `space_status`: "Full", "N openings remaining" or "Unlimited openings". */
 export function parseSpaces(spaceStatus: string | null | undefined): Spaces {
   const text = spaceStatus?.trim() ?? null;
   if (text && /^full$/i.test(text)) return { level: "full", count: 0 };
+  if (text && /^unlimited openings$/i.test(text)) return { level: "open", count: null };
   const match = text?.match(/^(\d+) openings? remaining$/i);
   if (match) {
     const count = Number(match[1]);
@@ -117,7 +121,8 @@ export function toEnrollState(status: SessionStatus | null, now: LocalDateTime):
   // Once a session starts the City says "We're sorry, but this activity is
   // over…". With spots still open that reads as "don't bother", but the desk
   // may still take a walk-in, so say that instead.
-  const spotsLeft = "count" in status.spaces && status.spaces.count >= 1;
+  const spotsLeft =
+    "count" in status.spaces && (status.spaces.count === null || status.spaces.count >= 1);
   if (/activity is over/i.test(status.notice) && spotsLeft) {
     return { state: "walk-in", phone: status.phone };
   }

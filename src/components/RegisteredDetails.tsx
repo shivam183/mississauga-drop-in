@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { formatMonthDay } from "@/lib/format";
 import { getProgram, type ProgramDetails as Details } from "@/lib/registered";
 import { iconFor, iconTint } from "@/models/activities";
 import { spotsLeftText } from "@/models/availability";
 import { formatDateSpan, type Fee } from "@/models/registered";
-import { facts, Notes, WhereRow } from "./ActivityDetails";
+import { facts, Notes, Warning, WhereRow } from "./ActivityDetails";
 import styles from "./ActivityDetails.module.css";
 import { DETAILS_TITLE_ID } from "./detailsIds";
 import { PreviewShown } from "./DetailsPreview";
@@ -126,6 +127,13 @@ export function RegisteredDetails({
   const when = meetings.length > 0 ? meetings : dates ? [{ time: "", dates }] : [];
   const icon = iconFor(info.name);
   const tint = iconTint(icon);
+  // The City's exception dates, as their own warning: its notes can miss some.
+  // "Mar 26", "Mar 26 and May 7", "Mar 26, Apr 9 and May 7": every one is skipped.
+  const days = program.skipped.map(formatMonthDay);
+  const skipped =
+    days.length > 0
+      ? `Doesn't run on ${days.length > 1 ? `${days.slice(0, -1).join(", ")} and ${days.at(-1)}` : days[0]}.`
+      : "";
   const firstWhen = when[0] ? [when[0].time, when[0].dates].filter(Boolean).join(" · ") : "";
 
   return (
@@ -209,6 +217,15 @@ export function RegisteredDetails({
               About
             </h3>
             <p className={styles.text}>{info.description}</p>
+          </section>
+        )}
+
+        {skipped && (
+          <section aria-labelledby="details-days-off">
+            <h3 id="details-days-off" className={styles.heading}>
+              Days off
+            </h3>
+            <Warning text={skipped} />
           </section>
         )}
 

@@ -148,7 +148,8 @@ The API behind the City's "Activity search" page. Body:
 - Each row (`body.activity_items[]`): `id`, `name`, `desc` (HTML),
   `location.label` (centre), `days_of_week` ("Mon,Wed"), `time_range`
   ("6:30 PM - 7:30 PM", or "… - Noon"), `date_range_start`/`date_range_end`,
-  `ages` ("At least 9 but less than 13"), `total_open`,
+  `ages` ("At least 9 but less than 13"), `total_open` (`-1` for no cap: the detail's
+  `space_status` then says "Unlimited openings"; `0` is full),
   `activity_online_start_time` (registration opens; `""` once open),
   `enroll_now.href` (the enroll page, always present), `urgent_message.status_description`
   (**"Full" even when `total_open` is above 0**, "In progress", or `""`),

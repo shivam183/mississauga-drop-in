@@ -36,6 +36,7 @@ import {
   EMPTY_PROGRAM_SEARCH,
   isDropInType,
   meetingLines,
+  skippedDates,
   paymentPlan,
   programTypeIds,
   toFees,
@@ -227,8 +228,16 @@ async function programDetail(id: number) {
   // on their own; the popup then leaves that part out.
   const meetingsAsked = client
     .getMeetingDates(id)
-    .then((body) => ({ lines: meetingLines(body), calendar: calendarPatterns(body) }))
-    .catch(() => ({ lines: [] as Meeting[], calendar: [] as CalendarPattern[] }));
+    .then((body) => ({
+      lines: meetingLines(body),
+      calendar: calendarPatterns(body),
+      skipped: skippedDates(body),
+    }))
+    .catch(() => ({
+      lines: [] as Meeting[],
+      calendar: [] as CalendarPattern[],
+      skipped: [] as string[],
+    }));
   const feesAsked = client
     .getEstimatePrice(id)
     .then(toFees)
@@ -239,7 +248,7 @@ async function programDetail(id: number) {
     throw new Error(`detail for ${id} returned activity ${detail.activity_id}`);
   }
   const firstDate = /^\d{4}-\d{2}-\d{2}$/.test(detail.first_date ?? "") ? detail.first_date! : "";
-  const [button, { lines: meetings, calendar }, fees] = await Promise.all([
+  const [button, { lines: meetings, calendar, skipped }, fees] = await Promise.all([
     // The button status doesn't depend on the date for a program; it only has to look like one.
     firstDate
       ? client.getButtonStatus(id, `${firstDate} 00:00:00`).catch(() => null)
@@ -253,6 +262,7 @@ async function programDetail(id: number) {
     status: toSessionStatus(id, body, button, new Date()),
     meetings,
     calendar,
+    skipped,
     fees,
     plan: paymentPlan(detail.term_name),
   };
@@ -265,6 +275,8 @@ export interface ProgramDetails {
   meetings: Meeting[];
   /** The same meetings for "Add to calendar"; empty if the City gave none we can read. */
   calendar: CalendarPattern[];
+  /** Days it doesn't meet, from the City's exception dates: ["2027-03-26"]. */
+  skipped: string[];
   fees: Fee[];
   /** "50% now, 50% on Oct 5"; "" when none. */
   plan: string;
@@ -293,7 +305,7 @@ export const getProgram = cache(async (id: number): Promise<ProgramDetails | nul
   }
   await connection(); // "now" comes from the request, never a prerender
   const now = toTorontoLocal(new Date());
-  const { info, status, type, meetings, calendar, fees, plan } = detail;
+  const { info, status, type, meetings, calendar, skipped, fees, plan } = detail;
   if (isDropInType(type)) return null;
   if (info.lastDate && info.lastDate < now.slice(0, 10)) return null;
   // Registration that hasn't opened yet comes without a link; Enroll is the usual page then.
@@ -306,6 +318,7 @@ export const getProgram = cache(async (id: number): Promise<ProgramDetails | nul
     info,
     meetings,
     calendar,
+    skipped,
     fees,
     plan,
     spaces: status.spaces,

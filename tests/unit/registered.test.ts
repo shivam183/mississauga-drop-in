@@ -29,6 +29,7 @@ import {
   toFees,
   toProgram,
   seasonStatus,
+  skippedDates,
   toSearchPattern,
   upcomingSeasonIds,
   type SeasonInfo,
@@ -119,6 +120,12 @@ describe("toProgram", () => {
       toProgram(at({ ...open, activity_online_start_time: "2026-11-24 07:00:00" }), NOW).status,
     ).toEqual({ state: "opens", at: "2026-11-24 07:00:00", spots: 3, few: true });
     expect(toProgram(at({ ...open, total_open: 0 }), NOW).status).toEqual({ state: "full" });
+    // -1 is no cap ("Unlimited openings" on the City's page), not full.
+    expect(toProgram(at({ ...open, total_open: -1 }), NOW).status).toEqual({
+      state: "open",
+      spots: null,
+      few: false,
+    });
     const started = toProgram(at({ urgent_message: { status_description: "In progress" } }), NOW);
     expect(started.started).toBe(true);
     expect(started.status.state).toBe("open");
@@ -201,6 +208,20 @@ describe("formatting", () => {
     expect(meetingLines(meetings.body)).toEqual([
       { time: "Sat · 8:30 – 9 AM", dates: "Sep 26 – Dec 12" },
     ]);
+  });
+
+  it("the days a program skips, from the City's exception dates, across its patterns", () => {
+    const pattern = meetings.body.meeting_and_registration_dates.activity_patterns![0];
+    const body = {
+      meeting_and_registration_dates: {
+        activity_patterns: [
+          { ...pattern, exception_dates: ["7 May 2027", "26 Mar 2027"] },
+          { ...pattern, exception_dates: ["26 Mar 2027", "not a date"] },
+        ],
+      },
+    };
+    expect(skippedDates(body)).toEqual(["2027-03-26", "2027-05-07"]);
+    expect(skippedDates(meetings.body)).toEqual([]);
   });
 });
 

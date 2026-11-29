@@ -128,9 +128,9 @@ export interface ApiProgram {
   ages: string;
   /** Online registration: open now, full, or opening at `opensAt` (ISO 8601). */
   status:
-    | { state: "open"; spots: number }
+    | { state: "open"; spots: number | null }
     | { state: "full" }
-    | { state: "opens"; opensAt: string | null; spots: number };
+    | { state: "opens"; opensAt: string | null; spots: number | null };
   /** Already under way; you can often still join. */
   started: boolean;
   /** The City's enroll page and program page, or null. */

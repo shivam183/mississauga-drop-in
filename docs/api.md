@@ -199,6 +199,7 @@ most 10 pages (200 programs) are served; narrow the search for more.
 - `status`: `{ "state": "open", "spots" }`, `{ "state": "full" }`, or
   `{ "state": "opens", "opensAt", "spots" }` when online registration opens
   later (`opensAt` in ISO 8601, or `null` if the City's time can't be read).
+  `spots` is `null` when the program has no cap (the City's "Unlimited openings").
 - `days`, `time` and `dates` are worded as the site shows them; `""` if the
   City doesn't say.
 - `started`: already under way; you can often still join.

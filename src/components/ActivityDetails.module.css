@@ -584,6 +584,17 @@ button.iconLink {
   color: var(--accent);
 }
 
+/* "Days off": shaped like the note, in the amber that means "few spots" and weekends. */
+.warning {
+  composes: notes;
+  border-color: color-mix(in srgb, var(--few) 35%, transparent);
+  background: var(--weekend-bg);
+}
+
+.warning svg {
+  color: var(--few);
+}
+
 .more {
   display: flex;
   flex-wrap: wrap;
