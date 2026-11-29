@@ -439,6 +439,12 @@ Two places we disagreed with the City's own page.
 - **Days off:** a program's meeting dates list the days it doesn't run (`exception_dates`, already used for the calendar file). The popup shows them in their own section above Good to know, an amber note with a warning sign: "Doesn't run on Mar 26 and May 7." (`skippedDates`, across all of its patterns). Good to know stays the City's own words, which can miss some ("No Games on March 26" when May 7 is skipped too).
 - **Acceptance:** unit: `parseSpaces("Unlimited openings")`, `toProgram` with `total_open: -1`, and `skippedDates` across patterns. Checked against the City's pages for 150689 (Unlimited openings) and 150683 (Exception dates 26 Mar 2027 / 7 May 2027).
 
+**Fix: a team program's ways to register**
+
+The City lists a team program's ways to register under its fees ("Individual Registration", "Create and Join Team", each with a price); we showed only the "Standard charge" (150691, 150688). `toFees` now adds them as rows after the City's fees, from estimateprice's `registration_type_prices`, with no links of their own (Enroll already goes to the City). Rows without a name or a price are left out.
+
+- **Acceptance:** unit: `toFees` with registration types. Checked against 150688 (two ways) and a swim program (unchanged).
+
 **Later:** favourites, a PWA, "notify me when spots open", activity detail pages as SEO pages (left out for now: thin, and they change every season), and, from Search Console data, landing pages for program categories (`/registered/swimming-lessons`).
 
 **Spec: swipe between tabs** (phones)
