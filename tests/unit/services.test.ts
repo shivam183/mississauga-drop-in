@@ -12,7 +12,7 @@ import type { Envelope, EventsBody, EventsQuery } from "@/lib/activenet/types";
 import { getActivity } from "@/lib/activity";
 import { getAvailability, MAX_AVAILABILITY_IDS } from "@/lib/availability";
 import { CENTRES_BY_TYPE } from "@/lib/centres";
-import { CENTRES_PER_REQUEST, getAreaSchedule, getFullSchedule, getSchedule } from "@/lib/schedule";
+import { CENTRES_PER_REQUEST, getAreaSchedule, getSchedule } from "@/lib/schedule";
 import { toEnrollState } from "@/models/availability";
 import { fixture } from "./fixtures";
 
@@ -162,10 +162,13 @@ describe("getSchedule", () => {
     expect(requests.filter((u) => u.includes("/onlinecalendar/filters"))).toHaveLength(1);
     expect(library.sessions.every((s) => s.audience !== null)).toBe(true);
 
-    const full = await getFullSchedule();
-    expect(new Set(full.sessions.map((s) => s.type))).toEqual(
-      new Set(["dropin", "library", "enroll"]),
-    );
+    // A library activity's details find its sessions in the library list.
+    const libraryId = library.sessions[0].activityId;
+    const activity = await getActivity(libraryId);
+    expect(activity?.sessions.length).toBeGreaterThan(0);
+    expect(
+      activity?.sessions.every((s) => s.activityId === libraryId && s.type === "library"),
+    ).toBe(true);
   });
 
   it("reports the centres of a batch that failed and keeps the rest", async () => {

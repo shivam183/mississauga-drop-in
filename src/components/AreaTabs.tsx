@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { areaOfSessionId } from "@/models/session";
 
 type Area = "dropin" | "programs" | "library";
 
@@ -10,7 +11,7 @@ function areaFromUrl(pathname: string, session: string | null): Area {
   if (pathname.startsWith("/registered")) return "programs";
   if (pathname === "/library" || pathname.startsWith("/library/")) return "library";
   // A library program's details (popup or page) are /activity/{id}?session=l…: stay on Library.
-  if (pathname.startsWith("/activity/") && session?.startsWith("l")) return "library";
+  if (pathname.startsWith("/activity/") && areaOfSessionId(session) === "library") return "library";
   return "dropin";
 }
 
@@ -38,7 +39,11 @@ export function Tabs({ current, onPick }: { current: Area | null; onPick?: (area
     if (!el) return;
     const measure = () => {
       const tab = el.querySelector<HTMLElement>('[aria-current="page"]');
-      setPill(tab ? { left: tab.offsetLeft, width: tab.offsetWidth } : null);
+      const next = tab ? { left: tab.offsetLeft, width: tab.offsetWidth } : null;
+      // The observer's first call repeats the measure above: skip a render that changes nothing.
+      setPill((now) =>
+        now && next && now.left === next.left && now.width === next.width ? now : next,
+      );
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -63,7 +68,6 @@ export function Tabs({ current, onPick }: { current: Area | null; onPick?: (area
       ref={nav}
       className="area-tabs"
       aria-label="Area"
-      data-current={current ?? undefined}
       data-measured={pill ? "" : undefined}
       style={
         pill

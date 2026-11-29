@@ -66,8 +66,9 @@ export function filterSessions(
     if (filters.from && day < filters.from) return false;
     if (filters.to && day > filters.to) return false;
     if (times && !times.has(timeOfDay(s.start))) return false;
-    if (filters.age !== undefined && !fitsAge(s, filters.age)) return false;
     if (words.length > 0 && !words.every((w) => s.searchText.includes(w))) return false;
+    // Last: it runs the title's regexes, the costliest test here.
+    if (filters.age !== undefined && !fitsAge(s, filters.age)) return false;
     return true;
   });
 }

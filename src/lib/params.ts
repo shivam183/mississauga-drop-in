@@ -21,7 +21,7 @@ export interface SearchState {
   from: string | null;
   to: string | null;
   times: TimeOfDay[];
-  /** Someone's age, 0–99 (?age=6), as on /registered: sessions they can go to. */
+  /** Someone's age, 1–99 (?age=6), as on /registered: sessions they can go to. */
   age: number | null;
   /** How many results to show. */
   limit: number;

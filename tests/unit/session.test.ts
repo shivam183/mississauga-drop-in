@@ -94,7 +94,8 @@ describe("titleAges and audienceLabel", () => {
 
   it("shows ages where known: the title's, else the group's range, else its name", () => {
     expect(audienceLabel({ title: "Drop In Basketball 16+", audience: "youth" })).toBe("Ages 16+");
-    expect(audienceLabel({ title: "Drop In Adult Basketball", audience: "youth" })).toBe(
+    // `audience` already holds the title's group (normalizeEvents): "Adult" over the City's Youth.
+    expect(audienceLabel({ title: "Drop In Adult Basketball", audience: "adult" })).toBe(
       "Ages 18+",
     );
     expect(audienceLabel({ title: "Lane Swim", audience: "older" })).toBe("Ages 55+");

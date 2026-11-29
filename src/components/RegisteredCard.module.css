@@ -28,23 +28,3 @@
 .name {
   margin-top: 4px;
 }
-
-/* The spots pill and Enroll on one row where the card has room, as EnrollPanel. */
-.bottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 12px;
-  margin-top: 12px;
-}
-
-.bottom > * {
-  flex: 1 1 340px;
-  min-width: 0;
-}
-
-.bottom > .spots {
-  display: flex;
-  flex: 0 1 auto;
-  margin: 0;
-}

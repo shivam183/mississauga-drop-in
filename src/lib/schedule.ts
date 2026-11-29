@@ -9,10 +9,8 @@ import type { CalendarId } from "@/lib/activenet/types";
 import { CENTRES_BY_TYPE, type Centre } from "@/lib/centres";
 import { secondsUntilTorontoHour } from "@/lib/dates";
 import {
-  AREA_TYPES,
   audiencesByActivity,
   CALENDAR_FOR_TYPE,
-  mergeSessions,
   normalizeEvents,
   packSessions,
   unpackSessions,
@@ -109,19 +107,7 @@ export async function getSchedule(
  * would cache it twice.
  */
 export function getAreaSchedule(area: Area): Promise<Schedule> {
-  return area === "library" ? getSchedule(AREA_TYPES.library) : getSchedule();
-}
-
-/**
- * Every calendar: the drop-in list (drop-ins and enroll online) and the library
- * list, each cached on its own as the pages read them, merged.
- */
-export async function getFullSchedule(): Promise<Schedule> {
-  const [main, library] = await Promise.all([getSchedule(), getAreaSchedule("library")]);
-  return {
-    sessions: mergeSessions(main.sessions, library.sessions),
-    failedCentres: [...main.failedCentres, ...library.failedCentres],
-  };
+  return area === "library" ? getSchedule(["library"]) : getSchedule();
 }
 
 async function remoteSchedule(

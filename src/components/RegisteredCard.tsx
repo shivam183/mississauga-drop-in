@@ -4,6 +4,7 @@ import { agesLabel, type Program } from "@/models/registered";
 import { audienceForLabel } from "@/models/session";
 import { DetailsLink } from "./DetailsPreview";
 import { EnrollButton } from "./EnrollButton";
+import panelStyles from "./EnrollPanel.module.css";
 import { ProgramWaitlist } from "./ProgramWaitlist";
 import styles from "./RegisteredCard.module.css";
 import cardStyles from "./SessionCard.module.css";
@@ -90,12 +91,13 @@ export function RegisteredCard({ program }: { program: Program }) {
         </DetailsLink>
       </h3>
       <p className={cardStyles.where}>
-        <span aria-hidden="true">📍 </span>
+        <span aria-hidden="true">📍</span>
         {program.centre}
       </p>
-      {/* Spots and Enroll on one bottom row where there's room, as on an enroll-online session card. */}
-      <div className={styles.bottom}>
-        <p className={styles.spots} data-level={level}>
+      {/* Spots and Enroll on one bottom row where there's room: an enroll-online session card's layout. */}
+      <div className={panelStyles.panel}>
+        {/* data-level gives the card its stripe or faded look (SessionCard.module.css). */}
+        <p className={panelStyles.spots} data-level={level}>
           <SpotsPill level={level}>{spots}</SpotsPill>
         </p>
         {state.state === "full" ? (

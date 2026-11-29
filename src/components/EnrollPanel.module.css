@@ -54,31 +54,47 @@
   white-space: nowrap;
 }
 
-/* The dot pulses (a ring growing out of it): the count is live. Still under reduced motion. */
+/*
+ * The dot pulses (a ring growing out of it): the count is live. The ring is its
+ * own layer animating only transform and opacity, so it costs no repaints.
+ * Still under reduced motion.
+ */
 .dot {
+  position: relative;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: currentColor;
+}
+
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
   animation: pulse 2s ease-out infinite;
 }
 
-.unknown .dot {
+.unknown .dot::after {
   animation: none;
 }
 
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent);
+    opacity: 0.55;
+    transform: scale(1);
   }
   70%,
   100% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 0%, transparent);
+    opacity: 0;
+    transform: scale(2.5);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dot {
+  .dot::after {
     animation: none;
   }
 }

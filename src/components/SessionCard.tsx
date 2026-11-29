@@ -3,7 +3,7 @@ import type { LocalDateTime } from "@/lib/activenet/types";
 import { displayTitle, formatDate, formatTimeRange, sessionWhen, startsLabel } from "@/lib/format";
 import { EMPTY_SEARCH, hrefWith } from "@/lib/params";
 import { iconFor, iconTint } from "@/models/activities";
-import { AREA_PATH, areaOf, audienceLabel, titleAges, type Session } from "@/models/session";
+import { AREA_PATH, areaOf, audienceLabel, type Session } from "@/models/session";
 import { DetailsLink } from "./DetailsPreview";
 import { EnrollPanel } from "./EnrollPanel";
 import { LinkPending } from "./LinkPending";
@@ -35,17 +35,15 @@ export function SessionCard({
   // Beside Share where the row has room, else at the end of the 📍 line (CSS shows one).
   const agePill = (place: string) =>
     ages && (
-      <span
-        className={`${styles.ages} ${place}`}
-        data-tone={titleAges(session.title)?.audience ?? session.audience ?? undefined}
-      >
+      <span className={`${styles.ages} ${place}`} data-tone={session.audience ?? undefined}>
         {ages}
       </span>
     );
+  // A time across noon ("10:15 AM – 12:15 PM") needs more room beside the age pill.
+  const acrossNoon = session.start.slice(11, 13) < "12" && session.end.slice(11, 13) >= "12";
   return (
     <article
-      // A time across noon ("10:15 AM – 12:15 PM") needs more room beside the age pill.
-      className={`${styles.card} ${/AM.*PM/.test(time) ? styles.longTime : ""}`}
+      className={`${styles.card} ${acrossNoon ? styles.longTime : ""}`}
       aria-label={`${title}, ${time}`}
     >
       <div className={styles.top}>
@@ -90,7 +88,7 @@ export function SessionCard({
       </h3>
       {/* No Add to calendar here: it's in the details popup, so the card stays uncluttered. */}
       <p className={styles.where}>
-        <span aria-hidden="true">📍 </span>
+        <span aria-hidden="true">📍</span>
         {/* One column beside the pin, so every line (a wrapped name, the room) lines up. */}
         <span className={styles.whereText}>
           <Link

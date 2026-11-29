@@ -11,7 +11,7 @@ import { cache } from "react";
 import { getActiveNetClient } from "@/lib/activenet";
 import { getCachedDetail } from "@/lib/availability";
 import { toTorontoLocal } from "@/lib/dates";
-import { getFullSchedule } from "@/lib/schedule";
+import { getAreaSchedule } from "@/lib/schedule";
 import { toActivityInfo, type ActivityInfo } from "@/models/activity";
 import type { Session } from "@/models/session";
 
@@ -42,8 +42,9 @@ async function getActivityInfo(activityId: number): Promise<ActivityInfo> {
 async function activitySessions(activityId: number): Promise<Session[]> {
   "use cache";
   cacheTag("schedule");
-  const { sessions } = await getFullSchedule();
-  return sessions.filter((s) => s.activityId === activityId);
+  // Both lists, filtered before joining: an activity is in one calendar, already sorted.
+  const lists = await Promise.all([getAreaSchedule("dropin"), getAreaSchedule("library")]);
+  return lists.flatMap(({ sessions }) => sessions.filter((s) => s.activityId === activityId));
 }
 
 /**

@@ -18,10 +18,6 @@ export const TYPE_FOR_CALENDAR: Record<CalendarId, SessionType> = {
 
 /** The site's session lists: drop-ins and enroll online on "/", library programs on "/library". */
 export type Area = "dropin" | "library";
-export const AREA_TYPES: Record<Area, readonly SessionType[]> = {
-  dropin: ["dropin", "enroll"],
-  library: ["library"],
-};
 export const AREA_PATH: Record<Area, string> = { dropin: "/", library: "/library" };
 export const areaOf = (type: SessionType): Area => (type === "library" ? "library" : "dropin");
 
@@ -128,13 +124,6 @@ export function titleAges(
   return group ? { label: AUDIENCES[group[1]], audience: group[1] } : null;
 }
 
-/** The City's usual ages for a group, where it has one, as cards show it. */
-export const AUDIENCE_AGES: Partial<Record<Audience, string>> = {
-  teen: "13–17",
-  adult: "18+",
-  older: "55+",
-};
-
 /** The ages each group suits, for the Age filter. Families and All ages suit anyone. */
 const AUDIENCE_RANGE: Record<Audience, [min: number, max: number]> = {
   preschool: [0, 5],
@@ -146,16 +135,22 @@ const AUDIENCE_RANGE: Record<Audience, [min: number, max: number]> = {
   all: [0, 99],
 };
 
+/** Groups whose range cards show as ages ("Ages 18+"); the rest by name ("Preschool"). */
+const SHOWN_AS_AGES = new Set<Audience>(["teen", "adult", "older"]);
+
 /**
- * Whether someone of `age` can go: within the ages the title states, else
- * within its group's. A session with neither is left out.
+ * Whether someone of `age` can go: within the title's stated ages, else its
+ * group's (`audience` already prefers the title's group, see normalizeEvents).
+ * A session with neither is left out.
  */
 export function fitsAge(session: Pick<Session, "title" | "audience">, age: number): boolean {
   const fromTitle = titleAges(session.title);
-  if (fromTitle?.min !== undefined) return age >= fromTitle.min && age <= fromTitle.max!;
-  const audience = fromTitle?.audience ?? session.audience;
-  if (!audience) return false;
-  const [min, max] = AUDIENCE_RANGE[audience];
+  const [min, max] =
+    fromTitle?.min !== undefined
+      ? [fromTitle.min, fromTitle.max!]
+      : session.audience
+        ? AUDIENCE_RANGE[session.audience]
+        : [Infinity, -Infinity];
   return age >= min && age <= max;
 }
 
@@ -166,11 +161,12 @@ export function fitsAge(session: Pick<Session, "title" | "audience">, age: numbe
  */
 export function audienceLabel(session: Pick<Session, "title" | "audience">): string | null {
   const fromTitle = titleAges(session.title);
-  if (fromTitle && fromTitle.label !== AUDIENCES[fromTitle.audience]) return fromTitle.label;
-  const audience = fromTitle?.audience ?? session.audience;
+  if (fromTitle?.min !== undefined) return fromTitle.label;
+  const { audience } = session;
   if (!audience) return null;
-  const ages = AUDIENCE_AGES[audience];
-  return ages ? `Ages ${ages}` : AUDIENCES[audience];
+  if (!SHOWN_AS_AGES.has(audience)) return AUDIENCES[audience];
+  const [min, max] = AUDIENCE_RANGE[audience];
+  return `Ages ${min}${max >= 99 ? "+" : `–${max}`}`;
 }
 
 /** One scheduled occurrence of a program. Plain data, so it can be cached and serialized. */
@@ -245,6 +241,12 @@ function facilityLabel(facilities: RawFacility[], centreName: string): string {
 
 export function sessionId(type: SessionType, activityId: number, start: LocalDateTime): string {
   return `${type[0]}${activityId}-${start.replace(/\D/g, "").slice(0, 12)}`;
+}
+
+/** Which list a sessionId belongs to (its first letter is its type's), or null if it's not one. */
+export function areaOfSessionId(id: string | null): Area | null {
+  const type = (Object.keys(CALENDAR_FOR_TYPE) as SessionType[]).find((t) => id?.[0] === t[0]);
+  return type ? areaOf(type) : null;
 }
 
 /** Turns one events response into sessions, de-duplicated and sorted. */
