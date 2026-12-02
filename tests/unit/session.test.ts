@@ -5,6 +5,7 @@ import {
   audienceForLabel,
   audienceLabel,
   audiencesByActivity,
+  bookOf,
   mergeSessions,
   titleAges,
   normalizeEvents,
@@ -104,6 +105,61 @@ describe("titleAges and audienceLabel", () => {
     expect(audienceLabel({ title: "Baby Storytime", audience: "preschool" })).toBe("Preschool");
     expect(audienceLabel({ title: "Chess Club", audience: "all" })).toBe("All ages");
     expect(audienceLabel({ title: "Lane Swim", audience: null })).toBeNull();
+  });
+});
+
+describe("bookOf", () => {
+  // As the City sends it (activity 163507).
+  const description =
+    '<font size="4">  Love it or hate it, come and discuss it! See the reading lists at <span><a href="http://mississaugalibrary.ca/bookclubs" target="_self">mississaugalibrary.ca/bookclubs</a></span>. New participants are always welcome!    </font>    <div><font size="4"><br></font></div><div><font size="4">December 2 | How to Age Disgracefully by Clare Pooley </font></div>';
+
+  it("reads the book on the session's date", () => {
+    expect(bookOf(description, "2026-12-02 19:00:00")).toBe(
+      "How to Age Disgracefully by Clare Pooley",
+    );
+    expect(
+      bookOf(
+        "<div>January 11 |  Poet&#8217;s Square by Courtney Gustafson</div>",
+        "2027-01-11 14:00:00",
+      ),
+    ).toBe("Poet’s Square by Courtney Gustafson");
+  });
+
+  it("says nothing for another date, another shape, or no description", () => {
+    expect(bookOf(description, "2026-12-09 19:00:00")).toBeUndefined();
+    expect(
+      bookOf("<div>Book: Harry Potter and the Chamber of Secrets</div>", "2026-12-16 18:00:00"),
+    ).toBeUndefined();
+    expect(bookOf("<div>December 2 | Holiday party</div>", "2026-12-02 18:00:00")).toBeUndefined();
+    expect(bookOf(undefined, "2026-12-02 18:00:00")).toBeUndefined();
+  });
+
+  it("is kept on library sessions, searchable and through the cache", () => {
+    const body: EventsBody = {
+      center_events: [
+        {
+          center_id: 291,
+          center_name: "Burnhamthorpe Library",
+          total: 1,
+          events: [
+            {
+              title: "Book Club",
+              start_time: "2026-12-02 19:00:00",
+              end_time: "2026-12-02 20:00:00",
+              event_item_id: 163507,
+              activity_detail_url: null,
+              facilities: [],
+              description,
+            },
+          ],
+        },
+      ],
+    };
+    const [session] = normalizeEvents(body, 2);
+    expect(session.book).toBe("How to Age Disgracefully by Clare Pooley");
+    expect(session.searchText).toContain("disgracefully");
+    expect(unpackSessions(packSessions([session]))).toEqual([session]);
+    expect(normalizeEvents(body, 1)[0].book).toBeUndefined();
   });
 });
 

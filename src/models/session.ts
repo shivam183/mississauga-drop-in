@@ -1,6 +1,6 @@
 import type { CalendarId, EventsBody, LocalDateTime, RawFacility } from "@/lib/activenet/types";
 import { foldText } from "./filters";
-import { safeCityUrl } from "./links";
+import { noticeToText, safeCityUrl } from "./links";
 
 /** "dropin" comes from calendar 1, "library" from calendar 2, "enroll" from calendar 3. */
 export type SessionType = "dropin" | "library" | "enroll";
@@ -190,6 +190,8 @@ export interface Session {
   searchText: string;
   /** Who it's for (see AUDIENCES): the title's ages, else the City's group; null if neither. */
   audience: Audience | null;
+  /** A book club's book, "Kindred by Octavia E. Butler" (see bookOf). */
+  book?: string;
 }
 
 /**
@@ -240,6 +242,45 @@ function facilityLabel(facilities: RawFacility[], centreName: string): string {
   return [...new Set(rooms)].join(", ");
 }
 
+const MONTHS = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+];
+
+/**
+ * A book club's book, from its description's line "December 2 | Kindred by Octavia
+ * E. Butler", only when that date is the session's (an outdated line says nothing).
+ * Library staff write these by hand; a line shaped any other way is skipped.
+ */
+export function bookOf(description: unknown, start: LocalDateTime): string | undefined {
+  if (typeof description !== "string") return undefined;
+  for (const line of description.split(/<br\s*\/?>|<\/?(?:p|div|li)\b[^>]*>/i)) {
+    const match = noticeToText(line).match(/^([a-z]+)\s+(\d{1,2})\s*\|\s*(.+ by .+)$/i);
+    if (
+      match &&
+      MONTHS.indexOf(match[1].toLowerCase()) + 1 === Number(start.slice(5, 7)) &&
+      Number(match[2]) === Number(start.slice(8, 10))
+    ) {
+      return match[3];
+    }
+  }
+  return undefined;
+}
+
+/** Title, centre, room and book, folded for search. */
+const searchTextOf = (s: Pick<Session, "title" | "centreName" | "facility" | "book">) =>
+  foldText([s.title, s.centreName, s.facility, s.book].filter(Boolean).join(" "));
+
 export function sessionId(type: SessionType, activityId: number, start: LocalDateTime): string {
   return `${type[0]}${activityId}-${start.replace(/\D/g, "").slice(0, 12)}`;
 }
@@ -266,6 +307,7 @@ export function normalizeEvents(
       const title = event.title.trim();
       const centreName = centre.center_name.trim();
       const facility = facilityLabel(event.facilities, centreName);
+      const book = type === "library" ? bookOf(event.description, event.start_time) : undefined;
       byId.set(id, {
         id,
         type,
@@ -277,8 +319,9 @@ export function normalizeEvents(
         end: event.end_time,
         activityId: event.event_item_id,
         url: safeCityUrl(event.activity_detail_url),
-        searchText: foldText(`${title} ${centreName} ${facility}`),
+        searchText: searchTextOf({ title, centreName, facility, book }),
         audience: titleAges(title)?.audience ?? audiences?.get(event.event_item_id) ?? null,
+        ...(book && { book }),
       });
     }
   }
@@ -319,6 +362,7 @@ export function packSessions(sessions: readonly Session[]): PackedActivity[] {
       activityId: s.activityId,
       url: s.url,
       audience: s.audience,
+      book: s.book,
     };
     const key = JSON.stringify(rest);
     let packed = byKey.get(key);
@@ -339,7 +383,7 @@ export function unpackSessions(packed: readonly PackedActivity[]): Session[] {
         id: sessionId(rest.type, rest.activityId, start),
         start,
         end,
-        searchText: foldText(`${rest.title} ${rest.centreName} ${rest.facility}`),
+        searchText: searchTextOf(rest),
       })),
     ),
   );

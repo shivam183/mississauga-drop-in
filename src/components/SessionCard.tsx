@@ -16,6 +16,17 @@ export function AgesPill({ label, tone }: { label: string; tone: Audience | null
   );
 }
 
+/** "Kindred by Octavia E. Butler" with the title as a <cite>; on cards and in the popup. */
+export function BookTitle({ book }: { book: string }) {
+  const by = book.lastIndexOf(" by ");
+  return (
+    <>
+      <cite>{book.slice(0, by)}</cite>
+      {book.slice(by)}
+    </>
+  );
+}
+
 /** One result. Time first and largest, centre second, then spots and Enroll for "enroll" sessions. */
 export function SessionCard({
   session,
@@ -32,6 +43,7 @@ export function SessionCard({
   const icon = iconFor(session.title);
   // Who it's for, like a registered program's ages (the popup has the City's exact ages).
   const ages = audienceLabel(session);
+  const { book } = session;
   return (
     <article className={styles.card} aria-label={`${title}, ${time}`}>
       {/* Two columns. Left: the time and "On now", then the name. Right: how you get in (a
@@ -80,6 +92,14 @@ export function SessionCard({
         </h3>
       </div>
       {/* No Add to calendar here: it's in the details popup, so the card stays uncluttered. */}
+      {book && (
+        <p className={`${styles.where} ${styles.book}`}>
+          <span aria-hidden="true">📖</span>
+          <span className={styles.whereText}>
+            <BookTitle book={book} />
+          </span>
+        </p>
+      )}
       <p className={styles.where}>
         <span aria-hidden="true">📍</span>
         {/* One column beside the pin, so every line (a wrapped name, the room) lines up. */}

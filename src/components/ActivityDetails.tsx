@@ -26,6 +26,7 @@ import { ButtonIcon, WEB_ICON } from "./ButtonIcon";
 import { ExternalLink } from "./ExternalLink";
 import { CalendarLink } from "./CalendarLink";
 import { MapsMenu, type MapApp } from "./MapsMenu";
+import { BookTitle } from "./SessionCard";
 import { ShareButton } from "./ShareButton";
 import { TypeBadge } from "./TypeBadge";
 
@@ -222,13 +223,28 @@ export function ActivityDetails({
           />
         </section>
 
-        {/* The City's notes are mostly how you get in ("No registration…"): before the rest. */}
-        {info?.notes && (
-          <section aria-labelledby="details-notes">
+        {/* The City's notes are mostly how you get in ("No registration…"): before the rest.
+            A book club's book for this session comes first. */}
+        {(shown.book || info?.notes) && (
+          <section aria-labelledby="details-notes" className={styles.goodToKnow}>
             <h3 id="details-notes" className={styles.heading}>
               Good to know
             </h3>
-            <Notes text={info.notes} />
+            {shown.book && (
+              <p className={styles.book}>
+                <span aria-hidden="true">📖</span>
+                <span>
+                  <span className={styles.bookLabel}>Book for this session</span>
+                  {/* Title and author find the book. Not on cards, where it'd catch taps meant for the card. */}
+                  <ExternalLink
+                    href={`https://www.google.com/search?q=${encodeURIComponent(shown.book)}`}
+                  >
+                    <BookTitle book={shown.book} /> <span aria-hidden="true">↗</span>
+                  </ExternalLink>
+                </span>
+              </p>
+            )}
+            {info?.notes && <Notes text={info.notes} />}
           </section>
         )}
 

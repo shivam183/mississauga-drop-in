@@ -575,6 +575,49 @@ button.iconLink {
   color: var(--accent);
 }
 
+/* The book and the notes, stacked, when a book club has both. */
+.goodToKnow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.goodToKnow > .heading {
+  margin-bottom: 0;
+}
+
+/* A book club's book: the note's shape, the emoji in the icon's place, the title in bold italics. */
+.book {
+  composes: notes;
+}
+
+.book > [aria-hidden="true"] {
+  flex: none;
+  width: 20px;
+  text-align: center;
+}
+
+.book cite {
+  font-weight: 600;
+}
+
+/* The book searches Google: the note's accent, underlined like the card's name. */
+.book a {
+  color: var(--accent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+.book a:hover {
+  text-decoration-color: currentColor;
+}
+
+.bookLabel {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
 /* "Days off": shaped like the note, in the amber that means "few spots" and weekends. */
 .warning {
   composes: notes;

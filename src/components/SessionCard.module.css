@@ -224,6 +224,14 @@
   min-width: 0;
 }
 
+/* A book club's book, above the place: "📖 Kindred by Octavia E. Butler", the title in italics. */
+.book {
+  margin-bottom: 4px;
+}
+
+.book cite {
+  font-weight: 600;
+}
 /*
  * "Ages 18+": who it's for, a pill coloured by group with the emoji circles'
  * tints (kept away from green, amber and red, which mean spots), and a border
