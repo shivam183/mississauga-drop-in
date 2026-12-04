@@ -1,5 +1,6 @@
 import type { RawActivityDetail } from "@/lib/activenet/types";
 import { displayTitle } from "@/lib/format";
+import { parseSpaces } from "./availability";
 import { noticeToText } from "./links";
 import { centrePhone } from "./phones";
 
@@ -23,6 +24,12 @@ export interface ActivityInfo {
   centre: ActivityCentre | null;
   /** Sessions in the whole run, if the City says. */
   sessionCount: number | null;
+  /**
+   * How many people a drop-in or library activity takes: the City's "N openings
+   * remaining", which walk-ins never lower, so it's the room's size, not spots
+   * left. "unlimited" when uncapped; null when unknown or "Full".
+   */
+  capacity: number | "unlimited" | null;
 }
 
 export interface ActivityCentre {
@@ -151,5 +158,12 @@ export function toActivityInfo(detail: RawActivityDetail): ActivityInfo {
         }
       : null,
     sessionCount: typeof count === "number" && count > 0 ? count : null,
+    capacity: capacityOf(detail.space_status),
   };
+}
+
+function capacityOf(spaceStatus: string | null): ActivityInfo["capacity"] {
+  const spaces = parseSpaces(spaceStatus);
+  if (spaces.level !== "open" && spaces.level !== "few") return null;
+  return spaces.count ?? "unlimited";
 }

@@ -28,6 +28,7 @@ import { CalendarLink } from "./CalendarLink";
 import { MapsMenu, type MapApp } from "./MapsMenu";
 import { BookTitle } from "./SessionCard";
 import { ShareButton } from "./ShareButton";
+import { SpotsPill } from "./SpotsLeft";
 import { TypeBadge } from "./TypeBadge";
 
 /** "167139" -> 167139; anything else -> NaN (getActivity then returns null, the not-found page). */
@@ -203,7 +204,16 @@ export function ActivityDetails({
             <p className={styles.day}>
               {formatDayHeading(shown.start.slice(0, 10), now.slice(0, 10))}
             </p>
-            {enroll && <DetailsSpots activityId={shown.activityId} className={styles.spots} />}
+            {enroll ? (
+              <DetailsSpots activityId={shown.activityId} className={styles.spots} />
+            ) : (
+              info?.capacity != null && (
+                // Where an enroll session's spots go, but 👥 for the dot and no ↻: a size, not a live count.
+                <SpotsPill level="unknown" icon="👥">
+                  {info.capacity === "unlimited" ? "No limit" : `Up to ${info.capacity} people`}
+                </SpotsPill>
+              )
+            )}
           </div>
           <p className={styles.when}>
             <time dateTime={shown.start.replace(" ", "T")}>

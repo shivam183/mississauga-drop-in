@@ -26,6 +26,7 @@ describe("toActivityInfo with recorded responses", () => {
         lng: expect.any(Number),
       },
       sessionCount: 39,
+      capacity: 29,
     });
   });
 
@@ -56,7 +57,15 @@ describe("toActivityInfo reads defensively", () => {
       notes: "",
       centre: null,
       sessionCount: null,
+      capacity: null,
     });
+  });
+
+  it("reads a drop-in's capacity", () => {
+    const at = (space_status: string) => toActivityInfo({ ...minimal, space_status }).capacity;
+    expect(at("48 openings remaining")).toBe(48);
+    expect(at("Unlimited openings")).toBe("unlimited");
+    expect(at("Full")).toBeNull();
   });
 
   it("shows a single-gender program and strips HTML from other notes", () => {
