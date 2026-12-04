@@ -5,6 +5,19 @@ This file is updated automatically by
 Conventional Commit messages on `main`. Don't edit it by hand. The project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.0](https://github.com/shivam183/mississauga-drop-in/compare/v1.3.0...v1.4.0) (2026-12-04)
+
+
+### Features
+
+* show a book club's book on its card and in the popup ([#136](https://github.com/shivam183/mississauga-drop-in/issues/136)) ([8964a0b](https://github.com/shivam183/mississauga-drop-in/commit/8964a0b77511d9e1e9fd2e3c19e6decf1cabae5a))
+* show a drop-in's capacity in its details popup ([#140](https://github.com/shivam183/mississauga-drop-in/issues/140)) ([cc92711](https://github.com/shivam183/mississauga-drop-in/commit/cc927118348f32ef1075fc46589b8ec8b31e0f7e))
+
+
+### Bug Fixes
+
+* let link previews fetch the favicon and preview image ([#139](https://github.com/shivam183/mississauga-drop-in/issues/139)) ([0bfe45f](https://github.com/shivam183/mississauga-drop-in/commit/0bfe45ff097f9a66acc7103a15a6bacf0cd87f63))
+
 ## [1.3.0](https://github.com/shivam183/mississauga-drop-in/compare/v1.2.1...v1.3.0) (2026-11-29)
 
 
