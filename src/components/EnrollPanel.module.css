@@ -48,6 +48,18 @@
   background: currentColor;
 }
 
+/* An emoji in the dot's place (a drop-in's capacity): laid out as plain text, like
+   "👤 Ages 16+" in the ages chip, so the emoji sits beside the words in every browser.
+   Full-strength text so the words outweigh the emoji, and a see-through fill that takes
+   the session box's tint instead of cutting a page-coloured hole in it. */
+.level.withIcon {
+  display: inline-block;
+  line-height: 1.5;
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: var(--text);
+}
+
 .open {
   color: var(--open);
 }

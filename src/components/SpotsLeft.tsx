@@ -6,17 +6,26 @@ import type { ReactNode, Ref } from "react";
 import type { AvailabilityEntry } from "./AvailabilityProvider";
 import styles from "./EnrollPanel.module.css";
 
-/** "● 12 spots left" in green, amber or red (grey when unknown); also a registered program's. */
+/**
+ * "● 12 spots left" in green, amber or red (grey when unknown); also a registered program's.
+ * `icon` (an emoji) takes the dot's place where the count isn't live.
+ */
 export function SpotsPill({
   level,
+  icon,
   children,
 }: {
   level: "open" | "few" | "full" | "unknown";
+  icon?: string;
   children: ReactNode;
 }) {
   return (
-    <span className={`${styles.level} ${styles[level]}`}>
-      <span aria-hidden="true" className={styles.dot} />
+    <span className={`${styles.level} ${styles[level]}${icon ? ` ${styles.withIcon}` : ""}`}>
+      {icon ? (
+        <span aria-hidden="true">{icon} </span>
+      ) : (
+        <span aria-hidden="true" className={styles.dot} />
+      )}
       {children}
     </span>
   );
