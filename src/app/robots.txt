@@ -11,5 +11,11 @@ Disallow: /api/
 Disallow: /*?
 Disallow: /activity/
 Disallow: /registered/
+# Icons and the link preview image are linked with a cache-busting ?query; without these,
+# link previews (Reddit, Slack, …) can't fetch them. The longer Allow beats Disallow: /*?.
+Allow: /favicon.ico
+Allow: /icon.svg
+Allow: /apple-icon.png
+Allow: /opengraph-image
 
 Sitemap: https://mississaugadropin.com/sitemap.xml
