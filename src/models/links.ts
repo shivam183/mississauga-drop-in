@@ -6,19 +6,22 @@
 
 /** Returns the URL if it is https on *.activecommunities.com, otherwise null. */
 export function safeCityUrl(value: unknown): string | null {
-  if (typeof value !== "string" || value.length > 2000) return null;
-  let url: URL;
+  const url = typeof value === "string" ? safeWebUrl(value) : null;
+  if (!url) return null;
+  const host = new URL(url).hostname; // already lower case
+  return host === "activecommunities.com" || host.endsWith(".activecommunities.com") ? url : null;
+}
+
+/** Returns the URL if it is a plain https link (no login, no port), otherwise null. */
+export function safeWebUrl(value: string): string | null {
+  if (value.length > 2000) return null;
   try {
-    url = new URL(value);
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
+    return url.toString();
   } catch {
     return null;
   }
-  const host = url.hostname.toLowerCase();
-  const allowed = host === "activecommunities.com" || host.endsWith(".activecommunities.com");
-  if (url.protocol !== "https:" || !allowed || url.username || url.password || url.port) {
-    return null;
-  }
-  return url.toString();
 }
 
 const ENTITIES: Record<string, string> = {
@@ -68,17 +71,8 @@ const LINK_HREF = "\ue001";
 const LINK_END = "\ue002";
 const LINK = /\ue000([^\ue001]*)\ue001([^\ue002]*)\ue002/g;
 
-/** Returns the URL if it is a plain https link (no login, no port), otherwise null. */
-export function safeWebUrl(value: string): string | null {
-  if (value.length > 2000) return null;
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
-    return url.toString();
-  } catch {
-    return null;
-  }
-}
+const decodeEntities = (text: string) =>
+  text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, decodeEntity);
 
 /**
  * A City notice as its lines of plain text, one per block ("<div>", "<br>", "<p>"…),
@@ -92,7 +86,7 @@ export function noticeToLines(value: unknown, keepLinks = false): string[] {
     text = text.replace(
       /<a\b[^>]*?\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a\s*>/gi,
       (link, _quote, href: string, inner: string) => {
-        const url = safeWebUrl(href.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, decodeEntity));
+        const url = safeWebUrl(decodeEntities(href));
         return url ? `${LINK_START}${inner}${LINK_HREF}${url}${LINK_END}` : inner;
       },
     );
@@ -111,8 +105,7 @@ export function noticeToLines(value: unknown, keepLinks = false): string[] {
   // A tag start with no ">" after it ("Hi <script") survives the loop; a plain "a < b" stays.
   text = text.replace(/<(?=[a-z/!?])/gi, "");
   // Entities last, so an escaped "&lt;b&gt;" stays the text "<b>".
-  return text
-    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, decodeEntity)
+  return decodeEntities(text)
     .split(BREAK)
     .map((line) => line.replace(/\s+/g, " ").trim())
     .filter(Boolean);

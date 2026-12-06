@@ -18,7 +18,10 @@ export interface ActivityInfo {
   /** "YYYY-MM-DD", or empty. */
   firstDate: string;
   lastDate: string;
-  /** Plain text, one paragraph or "• " bullet per line ("\n"). */
+  /**
+   * Plain text, one paragraph or "• " bullet per line ("\n"), with kept links marked:
+   * show it with `Paragraphs`, or `plainText` it. A string, not parts, so cached entries keep their shape.
+   */
   description: string;
   /** Plain text, never markup; the description's "Note:" lines on their own lines after. */
   notes: string;
@@ -139,12 +142,13 @@ export function toActivityInfo(detail: RawActivityDetail): ActivityInfo {
     .filter(Boolean)
     .join(", ");
   const count = detail.other_info?.sessions;
-  const lines = noticeToLines(detail.catalog_description, true);
-  const about = lines.filter((line) => !ASIDE.test(line));
-  // Under "Good to know" a "Note:" says nothing; "Optional:" still does.
-  const asides = lines
-    .filter((line) => ASIDE.test(line))
-    .map((line) => line.replace(/^(please )?notes?\s*:\s*/i, ""));
+  const about: string[] = [];
+  const asides: string[] = [];
+  for (const line of noticeToLines(detail.catalog_description, true)) {
+    // Under "Good to know" a "Note:" says nothing; "Optional:" still does.
+    if (ASIDE.test(line)) asides.push(line.replace(/^(please )?notes?\s*:\s*/i, ""));
+    else about.push(line);
+  }
   return {
     name: displayTitle(text(detail.activity_name)),
     category: text(detail.category),
