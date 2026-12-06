@@ -18,6 +18,7 @@ import { EMPTY_SEARCH, hrefWith } from "@/lib/params";
 import { activityFor, iconFor, iconTint } from "@/models/activities";
 import type { ActivityInfo } from "@/models/activity";
 import { openingsText } from "@/models/availability";
+import { lineParts } from "@/models/links";
 import { telHref } from "@/models/phones";
 import { AREA_PATH, areaOf, type Session } from "@/models/session";
 import styles from "./ActivityDetails.module.css";
@@ -286,7 +287,7 @@ export function ActivityDetails({
             <h3 id="details-about" className={styles.heading}>
               About
             </h3>
-            <p className={styles.text}>{info.description}</p>
+            <Paragraphs text={info.description} />
           </section>
         )}
 
@@ -411,10 +412,54 @@ const INFO_ICON = "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 17v-6M12 7.5h.01"
 /** "Good to know": the City's notes as a light blue note with an info icon. */
 export function Notes({ text }: { text: string }) {
   return (
-    <p className={styles.notes}>
+    <div className={styles.notes}>
       <Icon d={INFO_ICON} />
-      <span>{text}</span>
-    </p>
+      <Paragraphs text={text} />
+    </div>
+  );
+}
+
+/** A line of the City's text, its kept links as links (to other sites, in a new tab). */
+function LineText({ line }: { line: string }) {
+  return lineParts(line).map((part, i) =>
+    part.href ? (
+      <ExternalLink key={i} href={part.href}>
+        {part.text} <span aria-hidden="true">↗</span>
+      </ExternalLink>
+    ) : (
+      part.text
+    ),
+  );
+}
+
+/** The City's text as written: a paragraph per line, and a run of "• " lines as a list. */
+export function Paragraphs({ text }: { text: string }) {
+  const blocks: (string | string[])[] = [];
+  for (const line of text.split("\n")) {
+    const item = line.match(/^(?:•\s*|[-*]\s+)(.+)/)?.[1];
+    const last = blocks.at(-1);
+    if (item === undefined) blocks.push(line);
+    else if (Array.isArray(last)) last.push(item);
+    else blocks.push([item]);
+  }
+  return (
+    <div className={styles.text}>
+      {blocks.map((block, i) =>
+        typeof block === "string" ? (
+          <p key={i}>
+            <LineText line={block} />
+          </p>
+        ) : (
+          <ul key={i}>
+            {block.map((item, j) => (
+              <li key={j}>
+                <LineText line={item} />
+              </li>
+            ))}
+          </ul>
+        ),
+      )}
+    </div>
   );
 }
 

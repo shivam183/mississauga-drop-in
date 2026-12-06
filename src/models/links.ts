@@ -57,17 +57,55 @@ function decodeEntity(entity: string, name: string): string {
  * into plain text. The result is rendered as text, never as markup.
  */
 export function noticeToText(value: unknown): string {
-  if (typeof value !== "string") return "";
+  return noticeToLines(value).join(" ");
+}
+
+// Characters the City's text won't hold (stripped from it first), so they can mark
+// where a block tag was (its own newlines stay spaces) and where a kept link is.
+const BREAK = "\u2029";
+const LINK_START = "\ue000";
+const LINK_HREF = "\ue001";
+const LINK_END = "\ue002";
+const LINK = /\ue000([^\ue001]*)\ue001([^\ue002]*)\ue002/g;
+
+/** Returns the URL if it is a plain https link (no login, no port), otherwise null. */
+export function safeWebUrl(value: string): string | null {
+  if (value.length > 2000) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A City notice as its lines of plain text, one per block ("<div>", "<br>", "<p>"…),
+ * blank lines dropped: a description keeps its paragraphs and "• " bullets. With
+ * `keepLinks`, an https link stays, marked in the text: read a line with `lineParts`.
+ */
+export function noticeToLines(value: unknown, keepLinks = false): string[] {
+  if (typeof value !== "string") return [];
+  let text = value.replace(/[\u2029\ue000-\ue002]/g, " ");
+  if (keepLinks) {
+    text = text.replace(
+      /<a\b[^>]*?\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a\s*>/gi,
+      (link, _quote, href: string, inner: string) => {
+        const url = safeWebUrl(href.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, decodeEntity));
+        return url ? `${LINK_START}${inner}${LINK_HREF}${url}${LINK_END}` : inner;
+      },
+    );
+  }
   // Until nothing changes, so no pass can leave a new tag behind. Each pass
   // only shortens the text, so this ends.
-  let text = value;
   let before;
   do {
     before = text;
     text = text
       .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
       // A block tag, opening or closing, is a break: "CC<div>Program runs" mustn't become "CCProgram".
-      .replace(/<br\s*\/?>|<\/?(p|div|li|h\d)\b[^>]*>/gi, " ")
+      .replace(/<br\s*\/?>|<\/?(p|div|li|h\d)\b[^>]*>/gi, BREAK)
       .replace(/<[^>]*>/g, "");
   } while (text !== before);
   // A tag start with no ">" after it ("Hi <script") survives the loop; a plain "a < b" stays.
@@ -75,6 +113,26 @@ export function noticeToText(value: unknown): string {
   // Entities last, so an escaped "&lt;b&gt;" stays the text "<b>".
   return text
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, decodeEntity)
-    .replace(/\s+/g, " ")
-    .trim();
+    .split(BREAK)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
 }
+
+/** A line from `noticeToLines(…, true)` as text and links, in order. */
+export function lineParts(line: string): { text: string; href?: string }[] {
+  const parts: { text: string; href?: string }[] = [];
+  let at = 0;
+  for (const match of line.matchAll(LINK)) {
+    if (match.index > at) parts.push({ text: line.slice(at, match.index) });
+    parts.push({ text: match[1].trim() || match[2], href: match[2] });
+    at = match.index + match[0].length;
+  }
+  if (at < line.length) parts.push({ text: line.slice(at) });
+  return parts;
+}
+
+/** Text that may hold kept links, as plain text on one line (a page's meta description). */
+export const plainText = (text: string): string =>
+  lineParts(text.replaceAll("\n", " "))
+    .map((part) => part.text)
+    .join("");

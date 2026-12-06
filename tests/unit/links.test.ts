@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { noticeToText, safeCityUrl } from "@/models/links";
+import { lineParts, noticeToLines, noticeToText, plainText, safeCityUrl } from "@/models/links";
 
 describe("safeCityUrl", () => {
   it.each([
@@ -79,5 +79,28 @@ describe("noticeToText", () => {
       "Admittance is first come-first served. &bogus;",
     );
     expect(noticeToText(undefined)).toBe("");
+  });
+});
+
+describe("noticeToLines with links", () => {
+  const html =
+    '<div>Pickling.</div><div><b><a href="https://www.eventbrite.ca/e/x?a=1&amp;b=2" target="_self">Register via <i>Eventbrite</i>!</a></b></div>';
+
+  it("keeps an https link as a part of its line", () => {
+    const lines = noticeToLines(html, true);
+    expect(lines[0]).toBe("Pickling.");
+    expect(lineParts(lines[1])).toEqual([
+      { text: "Register via Eventbrite!", href: "https://www.eventbrite.ca/e/x?a=1&b=2" },
+    ]);
+    expect(plainText(lines.join("\n"))).toBe("Pickling. Register via Eventbrite!");
+  });
+
+  it("keeps only the words of an unsafe link, and of any link without keepLinks", () => {
+    for (const href of ["javascript:alert(1)", "http://example.com", "https://u:p@example.com"]) {
+      const lines = noticeToLines(`See <a href="${href}">this</a> now`, true);
+      expect(lineParts(lines[0])).toEqual([{ text: "See this now" }]);
+    }
+    expect(noticeToLines(html)).toEqual(["Pickling.", "Register via Eventbrite!"]);
+    expect(noticeToText(html)).toBe("Pickling. Register via Eventbrite!");
   });
 });

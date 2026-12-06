@@ -465,8 +465,20 @@ button.iconLink {
   font-size: 1rem;
 }
 
+/* The City's paragraphs and bullet lists, spaced apart. */
 .text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.text p,
+.text ul {
   margin: 0;
+}
+
+.text ul {
+  padding-left: 1.25em;
 }
 
 .upcoming {

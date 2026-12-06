@@ -1,7 +1,7 @@
 import type { RawActivityDetail } from "@/lib/activenet/types";
 import { displayTitle } from "@/lib/format";
 import { parseSpaces } from "./availability";
-import { noticeToText } from "./links";
+import { noticeToLines, noticeToText } from "./links";
 import { centrePhone } from "./phones";
 
 /** What the details popup shows about an activity. Plain data, so it can be cached. */
@@ -18,8 +18,9 @@ export interface ActivityInfo {
   /** "YYYY-MM-DD", or empty. */
   firstDate: string;
   lastDate: string;
+  /** Plain text, one paragraph or "• " bullet per line ("\n"). */
   description: string;
-  /** Plain text, never markup. */
+  /** Plain text, never markup; the description's "Note:" lines on their own lines after. */
   notes: string;
   centre: ActivityCentre | null;
   /** Sessions in the whole run, if the City says. */
@@ -103,6 +104,9 @@ function formatSeason(name: unknown): string {
 const DROP_IN_BOILERPLATE =
   /This is a Drop-?in Program for informational purposes only\.?|NO REGISTRATIONS? (?:are|is) to be processed for this program\.?|Entry is on a first come[- ]first served? basis(?: on program capacity)?\.?/gi;
 
+/** A description line that's an aside, not about the program: "Note: …", "Optional: bring…". */
+const ASIDE = /^(please )?(notes?|optional|important|reminder)\s*:/i;
+
 export const NO_REGISTRATION =
   "No registration. Entry is first come, first served while there’s room.";
 
@@ -135,6 +139,12 @@ export function toActivityInfo(detail: RawActivityDetail): ActivityInfo {
     .filter(Boolean)
     .join(", ");
   const count = detail.other_info?.sessions;
+  const lines = noticeToLines(detail.catalog_description, true);
+  const about = lines.filter((line) => !ASIDE.test(line));
+  // Under "Good to know" a "Note:" says nothing; "Optional:" still does.
+  const asides = lines
+    .filter((line) => ASIDE.test(line))
+    .map((line) => line.replace(/^(please )?notes?\s*:\s*/i, ""));
   return {
     name: displayTitle(text(detail.activity_name)),
     category: text(detail.category),
@@ -144,8 +154,10 @@ export function toActivityInfo(detail: RawActivityDetail): ActivityInfo {
     firstDate: isoDate(detail.first_date),
     lastDate: isoDate(detail.last_date),
     // Often wrapped in pasted HTML (<span style=…>, &nbsp;).
-    description: noticeToText(detail.catalog_description),
-    notes: formatNotes(detail.online_notes, detail.user_notes),
+    description: about.join("\n"),
+    notes: [formatNotes(detail.online_notes, detail.user_notes), ...asides]
+      .filter(Boolean)
+      .join("\n"),
     centre: centreName
       ? {
           name: centreName,
