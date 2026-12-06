@@ -45,6 +45,8 @@ function decodeEntity(entity: string, name: string): string {
       name[1] === "x" || name[1] === "X"
         ? parseInt(name.slice(2), 16)
         : parseInt(name.slice(1), 10);
+    // Never one of noticeToLines' markers ("&#57344;"), or text could fake a kept link.
+    if (code === 0x2029 || (code >= 0xe000 && code <= 0xe002)) return " ";
     return Number.isInteger(code) &&
       code > 0 &&
       code <= 0x10ffff &&
@@ -71,6 +73,8 @@ const LINK_HREF = "\ue001";
 const LINK_END = "\ue002";
 const LINK = /\ue000([^\ue001]*)\ue001([^\ue002]*)\ue002/g;
 
+const BLOCK_TAG = /<br\s*\/?>|<\/?(p|div|li|h\d)\b[^>]*>/gi;
+
 const decodeEntities = (text: string) =>
   text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, decodeEntity);
 
@@ -87,7 +91,9 @@ export function noticeToLines(value: unknown, keepLinks = false): string[] {
       /<a\b[^>]*?\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a\s*>/gi,
       (link, _quote, href: string, inner: string) => {
         const url = safeWebUrl(decodeEntities(href));
-        return url ? `${LINK_START}${inner}${LINK_HREF}${url}${LINK_END}` : inner;
+        // A link's words stay on one line, so a "<br>" inside can't split its markers.
+        const words = inner.replace(BLOCK_TAG, " ");
+        return url ? `${LINK_START}${words}${LINK_HREF}${url}${LINK_END}` : inner;
       },
     );
   }
@@ -99,7 +105,7 @@ export function noticeToLines(value: unknown, keepLinks = false): string[] {
     text = text
       .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
       // A block tag, opening or closing, is a break: "CC<div>Program runs" mustn't become "CCProgram".
-      .replace(/<br\s*\/?>|<\/?(p|div|li|h\d)\b[^>]*>/gi, BREAK)
+      .replace(BLOCK_TAG, BREAK)
       .replace(/<[^>]*>/g, "");
   } while (text !== before);
   // A tag start with no ">" after it ("Hi <script") survives the loop; a plain "a < b" stays.
@@ -117,7 +123,8 @@ export function lineParts(line: string): { text: string; href?: string }[] {
   let at = 0;
   for (const match of line.matchAll(LINK)) {
     if (match.index > at) parts.push({ text: line.slice(at, match.index) });
-    parts.push({ text: match[1].trim() || match[2], href: match[2] });
+    // The words as written, spaces and all ("Read<a> the guide </a>now"); the URL if there are none.
+    parts.push({ text: match[1].trim() ? match[1] : match[2], href: match[2] });
     at = match.index + match[0].length;
   }
   if (at < line.length) parts.push({ text: line.slice(at) });

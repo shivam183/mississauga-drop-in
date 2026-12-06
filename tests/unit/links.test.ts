@@ -95,6 +95,18 @@ describe("noticeToLines with links", () => {
     expect(plainText(lines.join("\n"))).toBe("Pickling. Register via Eventbrite!");
   });
 
+  it("keeps a link's spaces, keeps a link with a <br> on one line, and can't be faked", () => {
+    const spaced = noticeToLines('Read<a href="https://example.com/"> the guide </a>now.', true);
+    expect(plainText(spaced.join("\n"))).toBe("Read the guide now.");
+    const broken = noticeToLines('<a href="https://example.com/">Register<br>here</a>', true);
+    expect(broken.flatMap(lineParts)).toEqual([
+      { text: "Register here", href: "https://example.com/" },
+    ]);
+    // Entities that decode to the markers can't make an unchecked http link.
+    const fake = noticeToLines("&#57344;Register&#57345;http://example.com/&#57346;", true);
+    expect(fake.flatMap(lineParts).some((part) => part.href)).toBe(false);
+  });
+
   it("keeps only the words of an unsafe link, and of any link without keepLinks", () => {
     for (const href of ["javascript:alert(1)", "http://example.com", "https://u:p@example.com"]) {
       const lines = noticeToLines(`See <a href="${href}">this</a> now`, true);
