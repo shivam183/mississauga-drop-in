@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 // Small outlined icons before a button's label. Not a client module, so server components can use them too.
 
 // An alarm clock: "Remind me".
@@ -14,9 +16,24 @@ export const JOIN_ICON =
 export const WEB_ICON =
   "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18";
 
-export function ButtonIcon({ d }: { d: string }) {
+export function ButtonIcon({
+  d,
+  size = 18,
+  style,
+}: {
+  d: string;
+  size?: number | string;
+  style?: CSSProperties;
+}) {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      aria-hidden="true"
+      focusable="false"
+      style={style}
+    >
       <path
         d={d}
         fill="none"
@@ -27,4 +44,23 @@ export function ButtonIcon({ d }: { d: string }) {
       />
     </svg>
   );
+}
+
+// Markers before a line of text, in place of emoji so they match the buttons on every platform.
+// A map pin: the centre.
+export const PIN_ICON =
+  "M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0zM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0z";
+// A person: ages.
+export const PERSON_ICON =
+  "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z";
+// Two people: every spots pill, in its level's colour, and a drop-in's capacity.
+export const PEOPLE_ICON =
+  "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8";
+// An open book: a book club's book.
+export const BOOK_ICON =
+  "M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z";
+
+/** A marker sized to the text around it, sitting on its line like a letter. */
+export function TextIcon({ d }: { d: string }) {
+  return <ButtonIcon d={d} size="1.1em" style={{ verticalAlign: "-0.2em" }} />;
 }

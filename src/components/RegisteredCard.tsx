@@ -1,7 +1,8 @@
 import { iconFor, iconTint } from "@/models/activities";
-import { spotsLeftText, type EnrollState } from "@/models/availability";
+import { openingsText, type EnrollState } from "@/models/availability";
 import { cardAgesLabel, type Program } from "@/models/registered";
 import { audienceForLabel } from "@/models/session";
+import { PIN_ICON, TextIcon } from "./ButtonIcon";
 import { DetailsLink } from "./DetailsPreview";
 import { EnrollButton } from "./EnrollButton";
 import panelStyles from "./EnrollPanel.module.css";
@@ -22,9 +23,8 @@ export function RegisteredCard({ program }: { program: Program }) {
   const when = [program.days, program.time].filter(Boolean).join(" ") || program.dates;
   const dates = when === program.dates ? "" : program.dates;
   const level = status.state === "full" ? "full" : status.few ? "few" : "open";
-  // "12 spots", as on session cards.
-  const spots =
-    status.state === "full" ? "Full" : spotsLeftText(status.spots).replace(/ left$/, "");
+  // "12 openings", as on session cards.
+  const spots = status.state === "full" ? "Full" : openingsText(status.spots);
   const whenLine = [when, dates].filter(Boolean).join(" · ");
   const icon = iconFor(program.name);
   const ages = cardAgesLabel(program.ages);
@@ -90,7 +90,9 @@ export function RegisteredCard({ program }: { program: Program }) {
         </DetailsLink>
       </h3>
       <p className={cardStyles.where}>
-        <span aria-hidden="true">📍</span>
+        <span aria-hidden="true">
+          <TextIcon d={PIN_ICON} />
+        </span>
         {program.centre}
       </p>
       {/* Enroll at the bottom, as on an enroll-online session card. */}

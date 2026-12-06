@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addDays,
+  breakAtDots,
   displayTitle,
   formatCheckedAt,
   listOr,
@@ -58,6 +59,9 @@ describe("format", () => {
     expect(formatDayHeading("2026-11-14", "2026-11-14")).toBe("Today · Sat Nov 14");
     expect(formatDayHeading("2026-11-15", "2026-11-14")).toBe("Tomorrow · Sun Nov 15");
     expect(formatDayHeading("2026-11-16", "2026-11-14")).toBe("Mon Nov 16");
+    expect(breakAtDots("Dec 6 – Feb 4 · 39 classes")).toBe(
+      "Dec\u00a06\u00a0–\u00a0Feb\u00a04\u00a0· 39\u00a0classes",
+    );
     expect(formatDateTime("2026-12-30 07:00:00")).toBe("Wed Dec 30, 7 AM");
     expect(formatShortDateTime("2026-12-30 07:00:00")).toBe("Dec 30, 7 AM");
     expect(formatShortDateTime("2026-12-30 19:30:00")).toBe("Dec 30, 7:30 PM");

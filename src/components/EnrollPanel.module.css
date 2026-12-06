@@ -15,7 +15,7 @@
   min-width: 0;
 }
 
-/* "(● 49 spots ↻)": the pill, on its own line where it sits. */
+/* "(👥 49 openings ↻)": the pill, on its own line where it sits. */
 .spots {
   display: flex;
   flex-wrap: wrap;
@@ -40,21 +40,10 @@
   white-space: nowrap;
 }
 
-/* A still dot: a pulse on every card at once was noise; the ↻ says the count is live. */
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-/* An emoji in the dot's place (a drop-in's capacity): laid out as plain text, like
-   "👤 Ages 16+" in the ages chip, so the emoji sits beside the words in every browser.
-   Full-strength text so the words outweigh the emoji, and a see-through fill that takes
-   the session box's tint instead of cutting a page-coloured hole in it. */
-.level.withIcon {
-  display: inline-block;
-  line-height: 1.5;
+/* A drop-in's capacity, a size rather than a live count: text and icon in the text's colour,
+   and a see-through fill that takes the session box's tint instead of cutting a
+   page-coloured hole in it. */
+.level.quiet {
   border-color: color-mix(in srgb, currentColor 30%, transparent);
   background: color-mix(in srgb, currentColor 8%, transparent);
   color: var(--text);
@@ -105,7 +94,7 @@
 }
 
 /*
- * A card's top row: "(● 49 spots left ↻)", the refresh inside the pill in its colour.
+ * A card's top row: "(👥 49 openings ↻)", the refresh inside the pill in its colour.
  * Drawn 22px; its tap area reaches past the pill to 40px, which the card's top row has room for.
  */
 .compact {

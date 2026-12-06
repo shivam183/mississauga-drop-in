@@ -146,3 +146,10 @@ export function startsLabel(
   if (minutes > 60) return null;
   return { text: `Starts in ${minutes} min`, tone: minutes <= 15 ? "soon" : "later" };
 }
+
+/** "Dec 6 – Feb 4 · 39 classes": a line that wraps only after its " · ", never inside a date. */
+export const breakAtDots = (text: string): string =>
+  text
+    .split(" · ")
+    .map((part) => part.replaceAll(" ", "\u00a0"))
+    .join("\u00a0· ");
