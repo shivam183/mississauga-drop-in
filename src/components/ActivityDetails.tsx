@@ -166,7 +166,7 @@ export function ActivityDetails({
   const summary = enroll ? "" : runSummary(sessions, info);
   // The chips' pages (/swim) list community centres only.
   const chip = library ? null : activityFor(shown.title);
-  const icon = iconFor(shown.title);
+  const icon = iconFor(shown.title, shown.type);
   const tint = iconTint(icon);
   const Heading = page ? "h1" : "h2";
 

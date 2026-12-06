@@ -307,10 +307,14 @@ export function iconTint(icon: string | undefined): IconTint | undefined {
   return icon ? TINT[icon] : undefined;
 }
 
-/** An emoji for a session or program title: its chip's, else a keyword's, else none. */
-export function iconFor(title: string): string | undefined {
+/**
+ * An emoji for a session or program title: its chip's, else a keyword's, else none;
+ * a library program with neither gets 📚, so no library card is left without one.
+ */
+export function iconFor(title: string, type?: string): string | undefined {
   const chip = activityFor(title);
   if (chip) return chip.icon;
   const words = ` ${foldText(title)}`;
-  return MORE_ICONS.find(([keys]) => keys.some((k) => words.includes(` ${k}`)))?.[1];
+  const icon = MORE_ICONS.find(([keys]) => keys.some((k) => words.includes(` ${k}`)))?.[1];
+  return icon ?? (type === "library" ? "📚" : undefined);
 }
