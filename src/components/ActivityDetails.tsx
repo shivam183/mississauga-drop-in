@@ -17,6 +17,7 @@ import {
 import { EMPTY_SEARCH, hrefWith } from "@/lib/params";
 import { activityFor, iconFor, iconTint } from "@/models/activities";
 import type { ActivityInfo } from "@/models/activity";
+import { openingsText } from "@/models/availability";
 import { telHref } from "@/models/phones";
 import { AREA_PATH, areaOf, type Session } from "@/models/session";
 import styles from "./ActivityDetails.module.css";
@@ -213,7 +214,7 @@ export function ActivityDetails({
               info?.capacity != null && (
                 // Where an enroll session's spots go, but quiet and no ↻: a size, not a live count.
                 <SpotsPill level="unknown" quiet>
-                  {info.capacity === "unlimited" ? "No limit" : `${info.capacity} openings`}
+                  {openingsText(info.capacity === "unlimited" ? null : info.capacity)}
                 </SpotsPill>
               )
             )}

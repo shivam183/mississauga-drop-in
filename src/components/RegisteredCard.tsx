@@ -1,5 +1,5 @@
 import { iconFor, iconTint } from "@/models/activities";
-import { spotsLeftText, type EnrollState } from "@/models/availability";
+import { openingsText, type EnrollState } from "@/models/availability";
 import { cardAgesLabel, type Program } from "@/models/registered";
 import { audienceForLabel } from "@/models/session";
 import { PIN_ICON, TextIcon } from "./ButtonIcon";
@@ -24,7 +24,7 @@ export function RegisteredCard({ program }: { program: Program }) {
   const dates = when === program.dates ? "" : program.dates;
   const level = status.state === "full" ? "full" : status.few ? "few" : "open";
   // "12 openings", as on session cards.
-  const spots = status.state === "full" ? "Full" : spotsLeftText(status.spots);
+  const spots = status.state === "full" ? "Full" : openingsText(status.spots);
   const whenLine = [when, dates].filter(Boolean).join(" · ");
   const icon = iconFor(program.name);
   const ages = cardAgesLabel(program.ages);

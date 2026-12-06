@@ -15,7 +15,7 @@
   min-width: 0;
 }
 
-/* "(people 49 openings ↻)": the pill, on its own line where it sits. */
+/* "(👥 49 openings ↻)": the pill, on its own line where it sits. */
 .spots {
   display: flex;
   flex-wrap: wrap;
@@ -94,7 +94,7 @@
 }
 
 /*
- * A card's top row: "(people 49 openings ↻)", the refresh inside the pill in its colour.
+ * A card's top row: "(👥 49 openings ↻)", the refresh inside the pill in its colour.
  * Drawn 22px; its tap area reaches past the pill to 40px, which the card's top row has room for.
  */
 .compact {

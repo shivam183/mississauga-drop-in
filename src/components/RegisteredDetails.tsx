@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { breakAtDots, formatMonthDay } from "@/lib/format";
 import { getProgram, type ProgramDetails as Details } from "@/lib/registered";
 import { iconFor, iconTint } from "@/models/activities";
-import { spotsLeftText } from "@/models/availability";
+import { openingsText } from "@/models/availability";
 import { formatDateSpan, splitMeeting, type Fee } from "@/models/registered";
 import { Facts, Notes, Warning, WhereRow } from "./ActivityDetails";
 import styles from "./ActivityDetails.module.css";
@@ -38,7 +38,7 @@ export async function RegisteredDetailsRoute({
 function spotsText({ spaces }: Details): string {
   if (spaces.level === "full") return "Full";
   if (spaces.level === "unknown") return "";
-  return spotsLeftText(spaces.count);
+  return openingsText(spaces.count);
 }
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 // Small outlined icons before a button's label. Not a client module, so server components can use them too.
 
 // An alarm clock: "Remind me".
@@ -14,9 +16,24 @@ export const JOIN_ICON =
 export const WEB_ICON =
   "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18";
 
-export function ButtonIcon({ d }: { d: string }) {
+export function ButtonIcon({
+  d,
+  size = 18,
+  style,
+}: {
+  d: string;
+  size?: number | string;
+  style?: CSSProperties;
+}) {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      aria-hidden="true"
+      focusable="false"
+      style={style}
+    >
       <path
         d={d}
         fill="none"
@@ -45,23 +62,5 @@ export const BOOK_ICON =
 
 /** A marker sized to the text around it, sitting on its line like a letter. */
 export function TextIcon({ d }: { d: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="1.1em"
-      height="1.1em"
-      aria-hidden="true"
-      focusable="false"
-      style={{ verticalAlign: "-0.2em" }}
-    >
-      <path
-        d={d}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  return <ButtonIcon d={d} size="1.1em" style={{ verticalAlign: "-0.2em" }} />;
 }

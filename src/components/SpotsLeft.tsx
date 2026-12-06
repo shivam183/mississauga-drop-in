@@ -1,14 +1,14 @@
 "use client";
 
 import { formatCheckedAt } from "@/lib/format";
-import { spotsLeftText } from "@/models/availability";
+import { openingsText } from "@/models/availability";
 import type { ReactNode, Ref } from "react";
 import type { AvailabilityEntry } from "./AvailabilityProvider";
 import { PEOPLE_ICON, TextIcon } from "./ButtonIcon";
 import styles from "./EnrollPanel.module.css";
 
 /**
- * "(people) 12 openings" in green, amber or red (grey when unknown); also a registered program's.
+ * "👥 12 openings" in green, amber or red (grey when unknown); also a registered program's.
  * `quiet`: a drop-in's capacity, a size rather than a live count, so plain text in a see-through fill.
  */
 export function SpotsPill({
@@ -29,7 +29,7 @@ export function SpotsPill({
 }
 
 /**
- * "(people 49 openings ↻)": a pill coloured by level (but always spelled out) with a quiet
+ * "(👥 49 openings ↻)": a pill coloured by level (but always spelled out) with a quiet
  * refresh inside, beside a card's time and in the details popup. When it was checked
  * is in the refresh button's name and tooltip, not on screen.
  */
@@ -69,7 +69,7 @@ export function SpotsLeft({
       : spaces.level === "unknown"
         ? (spaces.text ?? "Spots unknown")
         : // "49 openings": a card's top row is tight, and the colour and ↻ say it's live.
-          spotsLeftText(spaces.count);
+          openingsText(spaces.count);
   const refreshing = refreshState === "";
   const checked = formatCheckedAt(checkedAt);
   const refreshButton = (
@@ -104,11 +104,10 @@ export function SpotsLeft({
 
   return (
     <p ref={ref} className={spotsClass} role="status" aria-live="polite">
-      <span className={`${styles.level} ${styles[spaces.level]}`}>
-        <TextIcon d={PEOPLE_ICON} />
+      <SpotsPill level={spaces.level}>
         {label}
         {refreshButton}
-      </span>
+      </SpotsPill>
       {/* A failed refresh: said, and in the button's tooltip, but no room to show it. */}
       {refreshState && <span className="visually-hidden">{refreshState}</span>}
     </p>
