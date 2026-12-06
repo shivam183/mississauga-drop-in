@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { getActivity, type Activity } from "@/lib/activity";
 import { centrePath } from "@/lib/centres";
 import {
+  breakAtDots,
   displayTitle,
   formatDate,
   formatDayHeading,
@@ -22,7 +23,7 @@ import styles from "./ActivityDetails.module.css";
 import { DETAILS_TITLE_ID } from "./detailsIds";
 import { DetailsEnrollButton, DetailsSpots } from "./DetailsEnroll";
 import { PreviewShown } from "./DetailsPreview";
-import { ButtonIcon, WEB_ICON } from "./ButtonIcon";
+import { BOOK_ICON, ButtonIcon, PERSON_ICON, PIN_ICON, TextIcon, WEB_ICON } from "./ButtonIcon";
 import { ExternalLink } from "./ExternalLink";
 import { CalendarLink } from "./CalendarLink";
 import { MapsMenu, type MapApp } from "./MapsMenu";
@@ -73,7 +74,9 @@ export function Facts({ info, season = false }: { info: ActivityInfo | null; sea
     <p className={styles.facts}>
       {ages && (
         <span className={styles.age}>
-          <span aria-hidden="true">👤 </span>
+          <span aria-hidden="true">
+            <TextIcon d={PERSON_ICON} />{" "}
+          </span>
           {ages}
         </span>
       )}
@@ -202,15 +205,15 @@ export function ActivityDetails({
               then "On now" or "Starts in…". */}
           <div className={styles.top}>
             <p className={styles.day}>
-              {formatDayHeading(shown.start.slice(0, 10), now.slice(0, 10))}
+              {breakAtDots(formatDayHeading(shown.start.slice(0, 10), now.slice(0, 10)))}
             </p>
             {enroll ? (
               <DetailsSpots activityId={shown.activityId} className={styles.spots} />
             ) : (
               info?.capacity != null && (
-                // Where an enroll session's spots go, but 👥 for the dot and no ↻: a size, not a live count.
-                <SpotsPill level="unknown" icon="👥">
-                  {info.capacity === "unlimited" ? "No limit" : `Up to ${info.capacity} people`}
+                // Where an enroll session's spots go, but quiet and no ↻: a size, not a live count.
+                <SpotsPill level="unknown" quiet>
+                  {info.capacity === "unlimited" ? "No limit" : `${info.capacity} openings`}
                 </SpotsPill>
               )
             )}
@@ -242,7 +245,9 @@ export function ActivityDetails({
             </h3>
             {shown.book && (
               <p className={styles.book}>
-                <span aria-hidden="true">📖</span>
+                <span aria-hidden="true">
+                  <TextIcon d={BOOK_ICON} />
+                </span>
                 <span>
                   <span className={styles.bookLabel}>Book for this session</span>
                   {/* Title and author find the book. Not on cards, where it'd catch taps meant for the card. */}
@@ -339,7 +344,7 @@ const PHONE_ICON =
   "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z";
 
 /**
- * "📍 Centre · Room", then Directions (a maps-app menu), Call and Add to calendar as
+ * A pin, "Centre · Room", then Directions (a maps-app menu), Call and Add to calendar as
  * labelled buttons in a row; the details card of a drop-in and of a registered program.
  */
 export function WhereRow({
@@ -359,7 +364,9 @@ export function WhereRow({
     <div className={styles.whereRow}>
       {/* As on the card: the pin, then the centre and its room on their own lines, lined up. */}
       <p className={styles.where}>
-        <span aria-hidden="true">📍</span>
+        <span aria-hidden="true">
+          <TextIcon d={PIN_ICON} />
+        </span>
         <span>
           <strong className={styles.centre}>{centreName}</strong>
           {facility && (

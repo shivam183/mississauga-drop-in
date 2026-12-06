@@ -10,9 +10,9 @@ import { centrePhone } from "./phones";
 /** Openings at or below this count are shown as "few". */
 export const FEW_SPACES = 5;
 
-/** "1 spot left", "12 spots left"; "No limit" when the City sets no cap (`null`). */
+/** Spots left: "1 opening", "12 openings", the same on cards and in details; "No limit" when the City sets no cap (`null`). */
 export const spotsLeftText = (count: number | null) =>
-  count === null ? "No limit" : `${count} ${count === 1 ? "spot" : "spots"} left`;
+  count === null ? "No limit" : `${count} ${count === 1 ? "opening" : "openings"}`;
 
 export type Spaces =
   | { level: "full"; count: 0 }

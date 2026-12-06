@@ -22,7 +22,7 @@ export function enrollButtonProps(entry: AvailabilityEntry): {
 }
 
 /**
- * A card's spots pill, beside the time: "(● 49 spots ↻)". It reads the same entry as the
+ * A card's spots pill, beside the time: "(people 49 openings ↻)". It reads the same entry as the
  * card's EnrollPanel below (the provider requests each session once).
  */
 export function CardSpots({ activityId }: { activityId: number }) {

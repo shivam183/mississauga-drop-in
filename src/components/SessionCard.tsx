@@ -2,6 +2,7 @@ import type { LocalDateTime } from "@/lib/activenet/types";
 import { displayTitle, formatTimeRange, sessionWhen, startsLabel } from "@/lib/format";
 import { iconFor, iconTint } from "@/models/activities";
 import { type Audience, audienceLabel, type Session } from "@/models/session";
+import { BOOK_ICON, PIN_ICON, TextIcon } from "./ButtonIcon";
 import { DetailsLink } from "./DetailsPreview";
 import { CardSpots, EnrollPanel } from "./EnrollPanel";
 import styles from "./SessionCard.module.css";
@@ -94,14 +95,18 @@ export function SessionCard({
       {/* No Add to calendar here: it's in the details popup, so the card stays uncluttered. */}
       {book && (
         <p className={`${styles.where} ${styles.book}`}>
-          <span aria-hidden="true">📖</span>
+          <span aria-hidden="true">
+            <TextIcon d={BOOK_ICON} />
+          </span>
           <span className={styles.whereText}>
             <BookTitle book={book} />
           </span>
         </p>
       )}
       <p className={styles.where}>
-        <span aria-hidden="true">📍</span>
+        <span aria-hidden="true">
+          <TextIcon d={PIN_ICON} />
+        </span>
         {/* One column beside the pin, so every line (a wrapped name, the room) lines up. */}
         <span className={styles.whereText}>
           {/* Plain text: a tap opens the details like the rest of the card. It used to add

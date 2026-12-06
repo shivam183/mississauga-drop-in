@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { formatMonthDay } from "@/lib/format";
+import { breakAtDots, formatMonthDay } from "@/lib/format";
 import { getProgram, type ProgramDetails as Details } from "@/lib/registered";
 import { iconFor, iconTint } from "@/models/activities";
 import { spotsLeftText } from "@/models/availability";
@@ -34,7 +34,7 @@ export async function RegisteredDetailsRoute({
   return <RegisteredDetails program={program} close={close} page={page} />;
 }
 
-/** "6 spots left", "Full", or nothing when the City doesn't say. */
+/** "6 openings", "Full", or nothing when the City doesn't say. */
 function spotsText({ spaces }: Details): string {
   if (spaces.level === "full") return "Full";
   if (spaces.level === "unknown") return "";
@@ -171,7 +171,7 @@ export function RegisteredDetails({
               each meeting's days and time, with its dates only where they differ. */}
           {(spanLabel || spots) && (
             <div className={styles.top}>
-              <p className={styles.day}>{spanLabel}</p>
+              <p className={styles.day}>{breakAtDots(spanLabel)}</p>
               {spots && <SpotsPill level={program.spaces.level}>{spots}</SpotsPill>}
             </div>
           )}

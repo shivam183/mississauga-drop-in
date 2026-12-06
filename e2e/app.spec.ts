@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { PIN_ICON } from "../src/components/ButtonIcon";
 
 const isPhone = (projectName: string) => projectName === "phone";
 
@@ -230,13 +231,16 @@ test("a centre page lists only its sessions, with its address; Browse links to i
   await expect(page.getByRole("link", { name: /1500 Gulleden Drive/ })).toBeVisible(); // the mock's detail
   const cards = page.getByRole("article");
   await expect(cards.first()).toBeVisible();
-  // Each card's centre: the first line beside its 📍.
-  const centres = await cards.evaluateAll((els) =>
-    els.map(
-      (e) =>
-        [...e.querySelectorAll("p")].find((p) => p.textContent?.startsWith("📍"))?.children[1]
-          ?.children[0]?.textContent,
-    ),
+  // Each card's centre: the first line beside its pin.
+  const centres = await cards.evaluateAll(
+    (els, pin) =>
+      els.map(
+        (e) =>
+          [...e.querySelectorAll("p")].find((p) =>
+            p.querySelector(`:scope > [aria-hidden] path[d="${pin}"]`),
+          )?.children[1]?.children[0]?.textContent,
+      ),
+    PIN_ICON,
   );
   expect(new Set(centres)).toEqual(new Set(["Burnhamthorpe Community Centre"]));
 });
@@ -315,8 +319,8 @@ test(
   async ({ page }) => {
     const cards = await enrollCards(page);
     const first = cards.first();
-    // "49 spots" beside the time; when it was checked is in the refresh button's name.
-    await expect(first.getByText(/^\d+ spots?$/)).toBeVisible();
+    // "49 openings" beside the time; when it was checked is in the refresh button's name.
+    await expect(first.getByText(/^\d+ openings?$/)).toBeVisible();
     await expect(
       first.getByRole("button", { name: /^Refresh spots left, checked \d{1,2}:\d{2} [AP]M$/ }),
     ).toBeVisible();
@@ -341,7 +345,7 @@ test("a full session says Full and has no Enroll button", ANY_SIZE, async ({ pag
 
 test("the refresh button fetches a new count", ANY_SIZE, async ({ page }) => {
   const first = (await enrollCards(page)).first();
-  const spots = first.getByText(/^\d+ spots?$/);
+  const spots = first.getByText(/^\d+ openings?$/);
   await expect(spots).toBeVisible();
   const before = parseInt((await spots.textContent())!, 10);
 
@@ -350,7 +354,7 @@ test("the refresh button fetches a new count", ANY_SIZE, async ({ page }) => {
   );
   await first.getByRole("button", { name: /^Refresh spots left/ }).click();
   expect((await refreshed).status()).toBe(200);
-  await expect(spots).not.toHaveText(`${before} ${before === 1 ? "spot" : "spots"}`);
+  await expect(spots).not.toHaveText(`${before} ${before === 1 ? "opening" : "openings"}`);
   expect(parseInt((await spots.textContent())!, 10)).toBeLessThan(before);
 });
 
@@ -722,7 +726,7 @@ test("full enroll cards are faded; open ones are plain (the spots pill says it)"
 }) => {
   const cards = await enrollCards(page);
   const [open, full] = [cards.nth(0), cards.nth(1)];
-  await expect(open.getByText(/^\d+ spots?$/)).toBeVisible();
+  await expect(open.getByText(/^\d+ openings?$/)).toBeVisible();
   // Spots load as a card nears the screen; on a phone (with Linux's wider fonts in CI) the
   // second card can start too far down for that.
   await full.scrollIntoViewIfNeeded();
@@ -789,7 +793,7 @@ test("security headers are set, and the CSP doesn't break the page", ANY_SIZE, a
     page
       .getByRole("article")
       .first()
-      .getByText(/^\d+ spots?$|^Full$/),
+      .getByText(/^\d+ openings?$|^Full$/),
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -1087,8 +1091,8 @@ test.describe("details popup", () => {
 
   test("an enroll session shows spots and Enroll without scrolling", async ({ page }) => {
     const { dialog } = await openFirst(page, "/?type=enroll");
-    // The same pill as the card's: "49 spots ↻", when it was checked in the button's name.
-    await expect(dialog.getByText(/^\d+ spots?$/)).toBeVisible();
+    // The same pill as the card's: "49 openings ↻", when it was checked in the button's name.
+    await expect(dialog.getByText(/^\d+ openings?$/)).toBeVisible();
     await expect(
       dialog.getByRole("button", { name: /^Refresh spots left, checked / }),
     ).toBeVisible();
@@ -1473,7 +1477,7 @@ test.describe("registered programs", () => {
     await expect(open.getByText(/\$\d/)).toHaveCount(0); // the price varies, so it is only in the popup
     // No Share (the popup has it); spots beside the days, ages right under the spots.
     await expect(open.getByRole("button", { name: /^Share / })).toHaveCount(0);
-    const pill = open.getByText("12 spots", { exact: true });
+    const pill = open.getByText("12 openings", { exact: true });
     await expect(pill).toBeVisible();
     const top = (await open.getByText("Sat", { exact: true }).boundingBox())!;
     const spotsBox = (await pill.boundingBox())!;
@@ -1491,7 +1495,7 @@ test.describe("registered programs", () => {
     await expect(cards.nth(1).getByText("Full", { exact: true })).toBeVisible();
     await expect(cards.nth(1).getByRole("link", { name: /Enroll/ })).toHaveCount(0);
     await expect(cards.nth(2).getByText(/^Opens /)).toBeVisible();
-    await expect(cards.nth(2).getByText(/^\d+ spots?$/)).toBeVisible();
+    await expect(cards.nth(2).getByText(/^\d+ openings?$/)).toBeVisible();
     // Beside it, Remind me: a calendar event when registration opens, with an alert.
     const remind = cards.nth(2).getByRole("link", { name: /^Remind me when enrollment opens/ });
     const href = (await remind.getAttribute("href"))!;
@@ -1641,7 +1645,7 @@ test.describe("registered programs", () => {
     await expect(dialog.getByRole("heading", { name: "H3O Swim For Life 1" })).toBeVisible();
     // The program's dates and classes top left, then the meeting's days (with its own
     // dates, which differ in the mock) small and its time large.
-    await expect(dialog.getByText(/ · \d+ classes$/)).toBeVisible();
+    await expect(dialog.getByText(/\s·\s\d+\sclasses$/)).toBeVisible(); // non-breaking spaces
     await expect(dialog.getByText("Sat · Sep 26 – Dec 12", { exact: true })).toBeVisible();
     await expect(dialog.getByText("8:30 – 9 AM", { exact: true })).toBeVisible();
     await expect(dialog.getByText("Non-resident")).toBeVisible();

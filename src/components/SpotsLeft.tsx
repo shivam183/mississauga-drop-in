@@ -4,35 +4,32 @@ import { formatCheckedAt } from "@/lib/format";
 import { spotsLeftText } from "@/models/availability";
 import type { ReactNode, Ref } from "react";
 import type { AvailabilityEntry } from "./AvailabilityProvider";
+import { PEOPLE_ICON, TextIcon } from "./ButtonIcon";
 import styles from "./EnrollPanel.module.css";
 
 /**
- * "● 12 spots left" in green, amber or red (grey when unknown); also a registered program's.
- * `icon` (an emoji) takes the dot's place where the count isn't live.
+ * "(people) 12 openings" in green, amber or red (grey when unknown); also a registered program's.
+ * `quiet`: a drop-in's capacity, a size rather than a live count, so plain text in a see-through fill.
  */
 export function SpotsPill({
   level,
-  icon,
+  quiet = false,
   children,
 }: {
   level: "open" | "few" | "full" | "unknown";
-  icon?: string;
+  quiet?: boolean;
   children: ReactNode;
 }) {
   return (
-    <span className={`${styles.level} ${styles[level]}${icon ? ` ${styles.withIcon}` : ""}`}>
-      {icon ? (
-        <span aria-hidden="true">{icon} </span>
-      ) : (
-        <span aria-hidden="true" className={styles.dot} />
-      )}
+    <span className={`${styles.level} ${styles[level]}${quiet ? ` ${styles.quiet}` : ""}`}>
+      <TextIcon d={PEOPLE_ICON} />
       {children}
     </span>
   );
 }
 
 /**
- * "(● 49 spots ↻)": a pill coloured by level (but always spelled out) with a quiet
+ * "(people 49 openings ↻)": a pill coloured by level (but always spelled out) with a quiet
  * refresh inside, beside a card's time and in the details popup. When it was checked
  * is in the refresh button's name and tooltip, not on screen.
  */
@@ -71,8 +68,8 @@ export function SpotsLeft({
       ? "Full"
       : spaces.level === "unknown"
         ? (spaces.text ?? "Spots unknown")
-        : // "49 spots": a card's top row is tight, and the colour and ↻ say it's live.
-          spotsLeftText(spaces.count).replace(/ left$/, "");
+        : // "49 openings": a card's top row is tight, and the colour and ↻ say it's live.
+          spotsLeftText(spaces.count);
   const refreshing = refreshState === "";
   const checked = formatCheckedAt(checkedAt);
   const refreshButton = (
@@ -108,7 +105,7 @@ export function SpotsLeft({
   return (
     <p ref={ref} className={spotsClass} role="status" aria-live="polite">
       <span className={`${styles.level} ${styles[spaces.level]}`}>
-        <span aria-hidden="true" className={styles.dot} />
+        <TextIcon d={PEOPLE_ICON} />
         {label}
         {refreshButton}
       </span>

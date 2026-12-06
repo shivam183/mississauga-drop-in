@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import styles from "./ActivityDetails.module.css";
+import { PIN_ICON, TextIcon } from "./ButtonIcon";
 import { CloseIcon } from "./CloseIcon";
 import { iconFor, iconTint } from "@/models/activities";
 import { DETAILS_TITLE_ID } from "./detailsIds";
@@ -264,7 +265,9 @@ export function DetailsLoading({ close }: { close: ReactNode }) {
                 <p className={styles.when}>{preview.when}</p>
               )}
               <p className={styles.where}>
-                <span aria-hidden="true">📍</span>
+                <span aria-hidden="true">
+                  <TextIcon d={PIN_ICON} />
+                </span>
                 {preview.where}
               </p>
             </section>

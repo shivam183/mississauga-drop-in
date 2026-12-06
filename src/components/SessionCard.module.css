@@ -198,7 +198,7 @@
   text-decoration-color: currentColor;
 }
 
-/* "📍" then a column for the centre (and, on session cards, its room), so wrapped lines line up. */
+/* The pin, then a column for the centre (and, on session cards, its room), so wrapped lines line up. */
 .where {
   display: flex;
   column-gap: 0.3em;
@@ -224,7 +224,7 @@
   min-width: 0;
 }
 
-/* A book club's book, above the place: "📖 Kindred by Octavia E. Butler", the title in italics. */
+/* A book club's book, above the place: a book icon, then "Kindred by Octavia E. Butler", the title in italics. */
 .book {
   margin-bottom: 4px;
 }

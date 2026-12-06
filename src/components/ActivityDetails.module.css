@@ -229,11 +229,11 @@
 /*
  * The box's top row, as on the cards: the day (a session's "Tomorrow · Mon Nov 30",
  * a program's "Sep 26 – Dec 12 · 12 classes") on the left, the spots pill on the
- * right. On a narrow screen the pill drops to its own line, still on the right.
+ * right. On a narrow screen the day wraps (evenly) beside the pill, so the pill keeps
+ * its place top right instead of dropping to a line of its own.
  */
 .top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 2px 12px;
@@ -241,12 +241,15 @@
 }
 
 .top > :not(.day) {
+  flex: none;
   margin-left: auto;
 }
 
 .day {
+  min-width: 0;
   margin: 0;
   font-weight: 600;
+  text-wrap: balance;
 }
 
 .when {
