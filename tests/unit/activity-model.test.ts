@@ -89,6 +89,20 @@ describe("toActivityInfo reads defensively", () => {
     });
   });
 
+  it("keeps the description's lines and moves its Note: and Optional: lines to the notes", () => {
+    const info = toActivityInfo({
+      ...minimal,
+      online_notes: "Bring a lock.",
+      catalog_description:
+        "<div>Hands-on pickling.</div><div><br></div><div><b>You will learn:</b></div>" +
+        "<div>• Brine</div><div>• Storage</div><div><b>Optional:</b> bring a jar.</div>" +
+        "<div>Note: Limited space.</div>",
+    });
+    expect(info.description).toBe("Hands-on pickling.\nYou will learn:\n• Brine\n• Storage");
+    // "Note:" goes (it's under "Good to know"); "Optional:" stays.
+    expect(info.notes).toBe("Bring a lock.\nOptional: bring a jar.\nLimited space.");
+  });
+
   it("says the drop-in boilerplate plainly but keeps anything the City adds", () => {
     const boilerplate =
       "This is a Drop-in Program for informational purposes only. <div>NO REGISTRATIONS are to be processed for this program.  Entry is on a first come-first serve basis on program capacity.    <div><font>.</font></div></div>";

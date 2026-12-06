@@ -11,6 +11,7 @@ import {
   type RegisteredRouteProps,
 } from "@/components/RegisteredDetails";
 import { getProgram } from "@/lib/registered";
+import { plainText } from "@/models/links";
 
 export async function generateMetadata({ params }: RegisteredRouteProps): Promise<Metadata> {
   const { id } = await params;
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: RegisteredRouteProps): Promis
   const where = info.centre?.name ? ` at ${info.centre.name}` : "";
   return {
     title: `${info.name}${where}`,
-    description: info.description.slice(0, 200) || `${info.name}${where}, Mississauga.`,
+    description: plainText(info.description).slice(0, 200) || `${info.name}${where}, Mississauga.`,
     // Programs change every season, so they aren't search pages.
     robots: { index: false, follow: true },
     alternates: { canonical: `/registered/${id}` },

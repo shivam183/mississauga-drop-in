@@ -5,7 +5,7 @@ import { getProgram, type ProgramDetails as Details } from "@/lib/registered";
 import { iconFor, iconTint } from "@/models/activities";
 import { openingsText } from "@/models/availability";
 import { formatDateSpan, splitMeeting, type Fee } from "@/models/registered";
-import { Facts, Notes, Warning, WhereRow } from "./ActivityDetails";
+import { Facts, Notes, Paragraphs, Warning, WhereRow } from "./ActivityDetails";
 import styles from "./ActivityDetails.module.css";
 import { DETAILS_TITLE_ID } from "./detailsIds";
 import { PreviewShown } from "./DetailsPreview";
@@ -234,7 +234,7 @@ export function RegisteredDetails({
             <h3 id="details-about" className={styles.heading}>
               About
             </h3>
-            <p className={styles.text}>{info.description}</p>
+            <Paragraphs text={info.description} />
           </section>
         )}
       </div>

@@ -12,6 +12,7 @@ import { DetailsLoading, RestoreList } from "@/components/DetailsPreview";
 import { CloseIcon } from "@/components/CloseIcon";
 import { getActivity } from "@/lib/activity";
 import { displayTitle } from "@/lib/format";
+import { plainText } from "@/models/links";
 
 export async function generateMetadata({ params }: ActivityRouteProps): Promise<Metadata> {
   const { id } = await params;
@@ -26,7 +27,8 @@ export async function generateMetadata({ params }: ActivityRouteProps): Promise<
   return {
     title: `${name} at ${centre}`,
     description:
-      info?.description.slice(0, 200) || `Upcoming times for ${name} at ${centre}, Mississauga.`,
+      (info && plainText(info.description).slice(0, 200)) ||
+      `Upcoming times for ${name} at ${centre}, Mississauga.`,
     // Details change every season, so they aren't search pages (see PLAN, Phase 7).
     robots: { index: false, follow: true },
     alternates: { canonical: `/activity/${id}` },
