@@ -41,6 +41,10 @@ describe("iconTint", () => {
     expect(iconTint(iconFor("Family Storytime"))).toBe("camp");
     expect(iconTint(iconFor("Family LEGO"))).toBe("ball");
     expect(iconTint(iconFor("Euchre"))).toBeUndefined();
+    expect(iconFor("Your Cup of Tea: Unpacking the Global Products We Consume", "library")).toBe(
+      "📚",
+    );
+    expect(iconFor("Your Cup of Tea: Unpacking the Global Products We Consume")).toBeUndefined();
     expect(iconTint(undefined)).toBeUndefined();
   });
 });

@@ -231,7 +231,7 @@ export function DetailsLoading({ close }: { close: ReactNode }) {
   // Not from the URL: this part is prebuilt. PreviewShown forgets the tap once
   // the details are up, so a later Back/Forward doesn't show a stale card.
   const preview = lastPreview;
-  const icon = preview ? iconFor(preview.title) : undefined;
+  const icon = preview ? iconFor(preview.title, preview.type) : undefined;
   return (
     <div aria-busy="true" className={styles.loadingRoot}>
       <div className={styles.head}>

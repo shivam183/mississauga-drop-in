@@ -41,7 +41,7 @@ export function SessionCard({
   const time = formatTimeRange(session.start, session.end);
   // shortcut: computed at render time, so it can be a few minutes stale if the page sits open; move to a client tick if users notice.
   const soon = startsLabel(session.start, session.end, now);
-  const icon = iconFor(session.title);
+  const icon = iconFor(session.title, session.type);
   // Who it's for, like a registered program's ages (the popup has the City's exact ages).
   const ages = audienceLabel(session);
   const { book } = session;
