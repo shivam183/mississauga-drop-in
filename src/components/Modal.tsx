@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./ActivityDetails.module.css";
 import { CloseIcon } from "./CloseIcon";
-import { takeOver } from "./DetailsPreview";
+import { returnFocus, takeOver } from "./DetailsPreview";
 import { useSwipeToClose } from "./useSwipeToClose";
 
 /**
@@ -44,7 +44,8 @@ export function Modal({ children, labelledBy }: { children: ReactNode; labelledB
     }
     return () => {
       dialog?.close();
-      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      // Not opened from a card: the browser decides on the ring, as for a keyboard.
+      if (opener?.isConnected) returnFocus(opener, taken.opener ? taken.keyboard : true);
     };
   }, [router]);
 

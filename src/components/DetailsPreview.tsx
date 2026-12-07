@@ -27,7 +27,9 @@ export interface DetailsPreview {
 // are cleared separately: React runs PreviewShown's effect before the popup's
 // own, which still needs the tap.
 let lastPreview: DetailsPreview | null = null;
-let tap: { opener: HTMLElement; cancelled: boolean } | null = null;
+// `keyboard`: opened with Enter, so focus comes back with its ring; after a tap
+// it shouldn't (see returnFocus).
+let tap: { opener: HTMLElement; keyboard: boolean; cancelled: boolean } | null = null;
 let standIn = false;
 const listeners = new Set<() => void>();
 const setStandIn = (shown: boolean) => {
@@ -39,10 +41,22 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
+/**
+ * Focus back on the card when its popup closes. Focus from script shows the
+ * ring on phones (iOS Safari), so after a tap it's hidden until focus moves on.
+ */
+export function returnFocus(opener: HTMLElement, keyboard: boolean) {
+  if (!keyboard) {
+    opener.dataset.quietFocus = "";
+    opener.addEventListener("blur", () => delete opener.dataset.quietFocus, { once: true });
+  }
+  opener.focus({ preventScroll: true });
+}
+
 /** Shows the stand-in popup for a card at once; `opener` gets focus back on close. */
-function openStandIn(preview: DetailsPreview, opener: HTMLElement | null) {
+function openStandIn(preview: DetailsPreview, opener: HTMLElement | null, keyboard = false) {
   lastPreview = preview;
-  tap = opener ? { opener, cancelled: false } : null;
+  tap = opener ? { opener, keyboard, cancelled: false } : null;
   setStandIn(true);
 }
 
@@ -142,7 +156,7 @@ export function DetailsLink({
         // A new tab or window gets the full page; nothing to show here.
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
           return;
-        openStandIn(preview, event.currentTarget);
+        openStandIn(preview, event.currentTarget, event.detail === 0); // 0: Enter, not a tap
         rememberOpened({
           preview,
           from: window.location.pathname + window.location.search,
@@ -160,9 +174,13 @@ export function DetailsLink({
  * goes back to on close, and whether the stand-in was already closed (so the
  * real popup should close too).
  */
-export function takeOver(): { opener: HTMLElement | null; cancelled: boolean } {
+export function takeOver(): { opener: HTMLElement | null; keyboard: boolean; cancelled: boolean } {
   setStandIn(false);
-  const taken = { opener: tap?.opener ?? null, cancelled: tap?.cancelled ?? false };
+  const taken = {
+    opener: tap?.opener ?? null,
+    keyboard: tap?.keyboard ?? false,
+    cancelled: tap?.cancelled ?? false,
+  };
   tap = null;
   return taken;
 }
@@ -189,7 +207,7 @@ export function StandInDetails() {
   const close = () => {
     if (tap) tap.cancelled = true;
     setStandIn(false);
-    tap?.opener.focus({ preventScroll: true });
+    if (tap) returnFocus(tap.opener, tap.keyboard);
   };
   return (
     <dialog
