@@ -1136,7 +1136,7 @@ test.describe("details popup", () => {
     expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(200);
   });
 
-  test("a shared link (a new tab) is a full page that isn't indexed, with ✕ back to the list", async ({
+  test("a shared link (a new tab) is a full page that isn't indexed, with a link back to the list", async ({
     page,
     context,
   }) => {
@@ -1157,7 +1157,8 @@ test.describe("details popup", () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
-    await page.getByRole("link", { name: "Close, show all sessions" }).click();
+    await expect(page.getByRole("link", { name: /^Close/ })).toHaveCount(0);
+    await page.getByRole("link", { name: "All drop-ins" }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("article").first()).toBeVisible();
   });
@@ -1664,6 +1665,12 @@ test.describe("registered programs", () => {
       "H3O Swim For Life 1",
     );
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
+    // The name is h1 here, so its sections are h2 (h3 in the popup, under its h2 name).
+    await expect(page.getByRole("heading", { level: 2, name: "Good to know" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "All registered programs" })).toHaveAttribute(
+      "href",
+      "/registered",
+    );
     await page.goto("/registered/999999");
     await expect(page.getByText(/could not be found/i)).toBeVisible();
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
