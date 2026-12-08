@@ -115,8 +115,10 @@ export async function getAvailability(
   const startById = programs
     ? null
     : new Map(
-        (await getSchedule(["enroll"])).sessions
-          .filter((s) => s.end > now)
+        // The list the pages show (getSchedule() with no arguments, as everywhere), so a
+        // card the page lists is never "No longer listed" here.
+        (await getSchedule()).sessions
+          .filter((s) => s.type === "enroll" && s.end > now)
           .map((s) => [s.activityId, s.start]),
       );
 

@@ -4,7 +4,7 @@
  * documented in docs/api.md, and kept stable when internals change.
  */
 import { LOCAL_DATE_TIME, type LocalDateTime } from "@/lib/activenet/types";
-import { TORONTO_TIME_ZONE } from "@/lib/dates";
+import { toTorontoLocal } from "@/lib/dates";
 import type { Program } from "@/models/registered";
 import type { Session, SessionType } from "@/models/session";
 
@@ -43,21 +43,9 @@ export function parsePage(params: URLSearchParams): Page {
 
 // --- Times -----------------------------------------------------------------
 
-const torontoParts = new Intl.DateTimeFormat("en-CA", {
-  timeZone: TORONTO_TIME_ZONE,
-  hourCycle: "h23",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-});
-
 /** Toronto's offset from UTC, in minutes, at an instant. */
 function torontoOffsetMinutes(utcMs: number): number {
-  const p = Object.fromEntries(torontoParts.formatToParts(utcMs).map((x) => [x.type, x.value]));
-  const wall = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+  const wall = Date.parse(`${toTorontoLocal(new Date(utcMs)).replace(" ", "T")}Z`);
   return Math.round((wall - utcMs) / 60_000);
 }
 
