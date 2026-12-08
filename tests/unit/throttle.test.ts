@@ -67,6 +67,22 @@ describe("createThrottle", () => {
     await expect(next).resolves.toBe("next");
   });
 
+  it("fails tasks that wait longer than maxWaitMs, and keeps going", async () => {
+    const throttle = createThrottle({ minIntervalMs: 0, maxConcurrent: 1, maxWaitMs: 1000 });
+    const starts: number[] = [];
+    const first = deferredTask(starts);
+    const running = throttle.run(first.task);
+    const late = throttle.run(async () => "late");
+    late.catch(() => {});
+
+    await vi.advanceTimersByTimeAsync(1500);
+    const next = throttle.run(async () => "next");
+    first.release();
+    await expect(running).resolves.toBe("ok");
+    await expect(late).rejects.toThrow("Waited over 1000 ms");
+    await expect(next).resolves.toBe("next");
+  });
+
   it("rejects invalid options", () => {
     expect(() => createThrottle({ maxConcurrent: 0 })).toThrow(RangeError);
     expect(() => createThrottle({ minIntervalMs: -1 })).toThrow(RangeError);

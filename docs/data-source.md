@@ -184,7 +184,8 @@ label is the opening time); the enroll page is then
 
 - Every request to the City is made by our server, never the browser.
 - Request starts are throttled to at most 2 per second, with at most 4 in
-  flight (`src/lib/activenet/throttle.ts`). The throttle is per server process.
+  flight (`src/lib/activenet/throttle.ts`). The throttle is per server process;
+  a request that waits over 30 s for its turn fails without being sent.
 - Results are cached: the schedule until 7 am daily and spot counts for 60 seconds;
   program searches and details for 10 minutes in server memory; the program
   filter lists for a day, in memory and then the shared cache.
