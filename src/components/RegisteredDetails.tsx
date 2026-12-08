@@ -5,7 +5,7 @@ import { getProgram, type ProgramDetails as Details } from "@/lib/registered";
 import { iconFor, iconTint } from "@/models/activities";
 import { openingsText } from "@/models/availability";
 import { formatDateSpan, splitMeeting, type Fee } from "@/models/registered";
-import { Facts, Notes, Paragraphs, Warning, WhereRow } from "./ActivityDetails";
+import { BackLink, Facts, Notes, Paragraphs, Warning, WhereRow } from "./ActivityDetails";
 import styles from "./ActivityDetails.module.css";
 import { DETAILS_TITLE_ID } from "./detailsIds";
 import { PreviewShown } from "./DetailsPreview";
@@ -121,6 +121,8 @@ export function RegisteredDetails({
     enroll.state === "enroll" || enroll.state === "opens" || enroll.state === "waitlist";
   const centreName = info.centre?.name ?? "";
   const Heading = page ? "h1" : "h2";
+  // Sections sit one level under the name: h2 on the full page, h3 in the popup.
+  const Section = page ? "h2" : "h3";
   const spots = spotsText(program);
   // The program's dates; without them, its one meeting's (they're the same thing then).
   const dates =
@@ -143,6 +145,7 @@ export function RegisteredDetails({
   return (
     <>
       <PreviewShown />
+      {page && <BackLink href="/registered">All registered programs</BackLink>}
       <div className={styles.head}>
         <TypeBadge type="program" />
         <div className={styles.headActions}>
@@ -213,27 +216,27 @@ export function RegisteredDetails({
         {/* After the fees: the days it doesn't run, then the City's notes ("in the Mattamy Dome…"). */}
         {skipped && (
           <section aria-labelledby="details-days-off">
-            <h3 id="details-days-off" className={styles.heading}>
+            <Section id="details-days-off" className={styles.heading}>
               Days off
-            </h3>
+            </Section>
             <Warning text={skipped} />
           </section>
         )}
 
         {info.notes && (
           <section aria-labelledby="details-notes">
-            <h3 id="details-notes" className={styles.heading}>
+            <Section id="details-notes" className={styles.heading}>
               Good to know
-            </h3>
+            </Section>
             <Notes text={info.notes} />
           </section>
         )}
 
         {info.description && (
           <section aria-labelledby="details-about">
-            <h3 id="details-about" className={styles.heading}>
+            <Section id="details-about" className={styles.heading}>
               About
-            </h3>
+            </Section>
             <Paragraphs text={info.description} />
           </section>
         )}

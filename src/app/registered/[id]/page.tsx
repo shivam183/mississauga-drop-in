@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import styles from "@/components/ActivityDetails.module.css";
-import { CloseIcon } from "@/components/CloseIcon";
 import { DetailsLoading, RestoreList } from "@/components/DetailsPreview";
 import {
   parseRegisteredId,
@@ -32,22 +30,12 @@ export async function generateMetadata({ params }: RegisteredRouteProps): Promis
 
 /** A program's details as a full page: a shared link, a refresh, or no JavaScript. */
 export default function RegisteredPage(props: RegisteredRouteProps) {
-  // No history to go back to here, so ✕ is a plain link to the list.
-  const close = (
-    <Link
-      href="/registered"
-      className={styles.close}
-      aria-label="Close, show all programs"
-      title="All programs"
-    >
-      <CloseIcon />
-    </Link>
-  );
+  // No ✕: nothing was opened here. The details put "← All registered programs" on top.
   return (
     <div className={styles.page}>
       <RestoreList />
-      <Suspense fallback={<DetailsLoading close={close} />}>
-        <RegisteredDetailsRoute {...props} close={close} page />
+      <Suspense fallback={<DetailsLoading close={null} />}>
+        <RegisteredDetailsRoute {...props} close={null} page />
       </Suspense>
     </div>
   );

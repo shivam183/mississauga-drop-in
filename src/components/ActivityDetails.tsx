@@ -59,6 +59,18 @@ export async function ActivityDetailsRoute({
   return <ActivityDetails activity={activity} selectedId={session} close={close} page={page} />;
 }
 
+/**
+ * The full page's way out, above the head: a labelled link to the list, not ✕.
+ * Whoever opens a shared link never opened anything, so there's nothing to close.
+ */
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className={styles.back}>
+      <span aria-hidden="true">←</span> {children}
+    </Link>
+  );
+}
+
 const UPCOMING = 4;
 
 /**
@@ -153,7 +165,7 @@ export function ActivityDetails({
   /** The full page: the name is the page's h1. */
   page?: boolean;
   selectedId?: string;
-  /** The ✕: back in the popup, a link to the list on the full page. */
+  /** The popup's ✕ (closes it); null on the full page, which has a BackLink instead. */
   close: ReactNode;
 }) {
   const { sessions, info, now } = activity;
@@ -170,10 +182,18 @@ export function ActivityDetails({
   const icon = iconFor(shown.title, shown.type);
   const tint = iconTint(icon);
   const Heading = page ? "h1" : "h2";
+  // Sections sit one level under the name: h2 on the full page, h3 in the popup.
+  const Section = page ? "h2" : "h3";
 
   return (
     <>
       <PreviewShown />
+      {page &&
+        (library ? (
+          <BackLink href="/library">All library programs</BackLink>
+        ) : (
+          <BackLink href="/">All drop-ins</BackLink>
+        ))}
       <div className={styles.head}>
         <TypeBadge type={shown.type} />
         <div className={styles.headActions}>
@@ -242,9 +262,9 @@ export function ActivityDetails({
             A book club's book for this session comes first. */}
         {(shown.book || info?.notes) && (
           <section aria-labelledby="details-notes" className={styles.goodToKnow}>
-            <h3 id="details-notes" className={styles.heading}>
+            <Section id="details-notes" className={styles.heading}>
               Good to know
-            </h3>
+            </Section>
             {shown.book && (
               <p className={styles.book}>
                 <span aria-hidden="true">
@@ -267,9 +287,9 @@ export function ActivityDetails({
 
         {others.length > 0 && (
           <section aria-labelledby="details-upcoming">
-            <h3 id="details-upcoming" className={styles.heading}>
+            <Section id="details-upcoming" className={styles.heading}>
               Upcoming
-            </h3>
+            </Section>
             <ul className={styles.upcoming}>
               {others.map((s) => (
                 <li key={s.id}>
@@ -284,17 +304,17 @@ export function ActivityDetails({
 
         {info?.description && (
           <section aria-labelledby="details-about">
-            <h3 id="details-about" className={styles.heading}>
+            <Section id="details-about" className={styles.heading}>
               About
-            </h3>
+            </Section>
             <Paragraphs text={info.description} />
           </section>
         )}
 
         <section aria-labelledby="details-more">
-          <h3 id="details-more" className={styles.heading}>
+          <Section id="details-more" className={styles.heading}>
             See more
-          </h3>
+          </Section>
           <div className={styles.more}>
             {chip && (
               <Link className={styles.pill} href={`/${chip.slug}`}>

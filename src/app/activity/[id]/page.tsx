@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import {
@@ -9,7 +8,6 @@ import {
 } from "@/components/ActivityDetails";
 import styles from "@/components/ActivityDetails.module.css";
 import { DetailsLoading, RestoreList } from "@/components/DetailsPreview";
-import { CloseIcon } from "@/components/CloseIcon";
 import { getActivity } from "@/lib/activity";
 import { displayTitle } from "@/lib/format";
 import { plainText } from "@/models/links";
@@ -37,24 +35,12 @@ export async function generateMetadata({ params }: ActivityRouteProps): Promise<
 
 /** The details as a full page: a shared link, a refresh, or no JavaScript. */
 export default function ActivityPage(props: ActivityRouteProps) {
-  // No history to go back to here, so ✕ is a plain link to the list.
-  // shortcut: always the drop-in list, even for a library program (built before the
-  // activity loads); pass the area through ActivityDetailsRoute if people notice.
-  const close = (
-    <Link
-      href="/"
-      className={styles.close}
-      aria-label="Close, show all sessions"
-      title="All sessions"
-    >
-      <CloseIcon />
-    </Link>
-  );
+  // No ✕: nothing was opened here. The details put "← All drop-ins" (or library) on top.
   return (
     <div className={styles.page}>
       <RestoreList />
-      <Suspense fallback={<DetailsLoading close={close} />}>
-        <ActivityDetailsRoute {...props} close={close} page />
+      <Suspense fallback={<DetailsLoading close={null} />}>
+        <ActivityDetailsRoute {...props} close={null} page />
       </Suspense>
     </div>
   );

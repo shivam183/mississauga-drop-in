@@ -128,6 +128,27 @@
   padding: 16px 0 0;
 }
 
+/* The full page's "← All drop-ins": a text link at the top left, 44px tall to a thumb. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 4px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.page .back + .head {
+  padding-top: 0;
+}
+
 .close {
   display: grid;
   place-items: center;
