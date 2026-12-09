@@ -90,6 +90,14 @@ export function sessionWhen(start: LocalDateTime, end: LocalDateTime, today: str
   return `${day} · ${formatTimeRange(start, end)}`;
 }
 
+/**
+ * "Mon Nov 16, 7:45 – 9:45 AM": always the date, never "Today", for text that's
+ * read later (a shared message opened the next day would point at the wrong day).
+ */
+export function shareWhen(start: LocalDateTime, end: LocalDateTime): string {
+  return `${formatDate(start.slice(0, 10))}, ${formatTimeRange(start, end)}`;
+}
+
 /** "Tue Dec 30, 7 AM" */
 export function formatDateTime(time: LocalDateTime): string {
   return `${formatDate(time.slice(0, 10))}, ${formatTime(time)}`;

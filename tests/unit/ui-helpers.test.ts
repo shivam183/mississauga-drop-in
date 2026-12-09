@@ -9,6 +9,7 @@ import {
   formatShortDateTime,
   formatDayHeading,
   formatTimeRange,
+  shareWhen,
   startsLabel,
   weekendOf,
 } from "@/lib/format";
@@ -55,6 +56,13 @@ describe("format", () => {
     expect(formatTimeRange("2026-11-14 11:30:00", "2026-11-14 13:00:00")).toBe("11:30 AM – 1 PM");
     expect(formatTimeRange("2026-11-14 10:00:00", "2026-11-14 12:00:00")).toBe("10 AM – 12 PM");
     expect(formatTimeRange("2026-11-14 00:15:00", "2026-11-14 12:00:00")).toBe("12:15 AM – 12 PM");
+  });
+
+  it("gives shared text the date, never Today", () => {
+    // Read the next day, "Today" would point at the wrong day.
+    expect(shareWhen("2026-11-16 07:45:00", "2026-11-16 09:45:00")).toBe(
+      "Mon Nov 16, 7:45 – 9:45 AM",
+    );
   });
 
   it("formats dates and day headings", () => {
