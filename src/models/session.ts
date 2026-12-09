@@ -285,6 +285,16 @@ export function sessionId(type: SessionType, activityId: number, start: LocalDat
   return `${type[0]}${activityId}-${start.replace(/\D/g, "").slice(0, 12)}`;
 }
 
+/** sessionId back to its activity and start time, or null if it's not one. */
+export function parseSessionId(
+  id: string | undefined,
+): { type: SessionType; activityId: number; start: LocalDateTime } | null {
+  const m = id?.match(/^([dle])(\d{1,12})-(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/);
+  const type = (Object.keys(CALENDAR_FOR_TYPE) as SessionType[]).find((t) => m?.[1] === t[0]);
+  if (!m || !type) return null;
+  return { type, activityId: Number(m[2]), start: `${m[3]}-${m[4]}-${m[5]} ${m[6]}:${m[7]}:00` };
+}
+
 /** Which list a sessionId belongs to (its first letter is its type's), or null if it's not one. */
 export function areaOfSessionId(id: string | null): Area | null {
   const type = (Object.keys(CALENDAR_FOR_TYPE) as SessionType[]).find((t) => id?.[0] === t[0]);

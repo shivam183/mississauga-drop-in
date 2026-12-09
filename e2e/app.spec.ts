@@ -1163,8 +1163,43 @@ test.describe("details popup", () => {
     await expect(page.getByRole("article").first()).toBeVisible();
   });
 
+  test("a shared link to a session that's over says it has finished", async ({ page }) => {
+    // Gone from the schedule, but the activity still runs: its name, not its next
+    // session in place of the shared one, and a search for more of it.
+    await page.goto("/");
+    const href = await page
+      .getByRole("article")
+      .first()
+      .getByRole("heading")
+      .getByRole("link")
+      .getAttribute("href");
+    const id = href!.match(/^\/activity\/(\d+)/)![1];
+    await page.goto(`/activity/${id}?session=d${id}-202001011000`);
+    await expect(page.getByRole("status")).toContainText("has finished");
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Session finished");
+    await expect(page.getByText("About", { exact: true })).toHaveCount(0);
+    // "Find more … sessions": the list, searching for it.
+    await page.getByRole("link", { name: /^Find more .+ sessions$/ }).click();
+    await expect(page).toHaveURL(/\/\?q=/);
+    await expect(page.getByRole("article").first()).toBeVisible();
+
+    // Nothing left of it: a finished page, not "could not be found".
+    await page.goto("/activity/999999999?session=d999999999-202001011000");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Session finished");
+    await expect(page.getByRole("status")).toContainText("has finished");
+    await expect(page).toHaveTitle(/Session finished/);
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
+    await page.getByRole("link", { name: /Find upcoming sessions/ }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
   test("an unknown or ended activity shows the not-found page, not indexed", async ({ page }) => {
-    for (const url of ["/activity/999999999", "/activity/abc"]) {
+    // A shared session id for another activity doesn't make it "finished".
+    for (const url of [
+      "/activity/999999999",
+      "/activity/abc",
+      "/activity/999999999?session=d1-202001011000",
+    ]) {
       await page.goto(url);
       await expect(page.getByRole("heading", { name: /^404/ })).toBeVisible();
       await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
@@ -1172,6 +1207,16 @@ test.describe("details popup", () => {
         /noindex/,
       );
     }
+    // Nor does one for another activity, when this one runs: not its first session instead.
+    await page.goto("/");
+    const href = await page
+      .getByRole("article")
+      .first()
+      .getByRole("heading")
+      .getByRole("link")
+      .getAttribute("href");
+    await page.goto(`${href!.split("?")[0]}?session=d1-202001011000`);
+    await expect(page.getByText(/could not be found/i)).toBeVisible();
   });
 });
 

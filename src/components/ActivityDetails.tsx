@@ -2,10 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { getActivity, type Activity } from "@/lib/activity";
+import type { LocalDateTime } from "@/lib/activenet/types";
+import { toTorontoLocal } from "@/lib/dates";
 import { centrePath } from "@/lib/centres";
 import {
   displayTitle,
   formatDate,
+  formatDateTime,
   formatDayHeading,
   formatMonthDay,
   formatTimeRange,
@@ -19,7 +22,13 @@ import type { ActivityInfo } from "@/models/activity";
 import { openingsText } from "@/models/availability";
 import { lineParts } from "@/models/links";
 import { telHref } from "@/models/phones";
-import { AREA_PATH, areaOf, type Session } from "@/models/session";
+import {
+  AREA_PATH,
+  areaOf,
+  parseSessionId,
+  type Session,
+  type SessionType,
+} from "@/models/session";
 import styles from "./ActivityDetails.module.css";
 import { DETAILS_TITLE_ID } from "./detailsIds";
 import { DetailsEnrollButton, DetailsSpots } from "./DetailsEnroll";
@@ -52,10 +61,120 @@ export async function ActivityDetailsRoute({
   page = false,
 }: ActivityRouteProps & { close: ReactNode; page?: boolean }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const activity = await getActivity(parseActivityId(id));
-  if (!activity) notFound();
+  const activityId = parseActivityId(id);
   const session = typeof query.session === "string" ? query.session : undefined;
+  const activity = await getActivity(activityId, session);
+  const gone = await goneSession(activityId, activity, session);
+  if (gone) return <GoneDetails gone={gone} close={close} page={page} />;
+  if (!activity) notFound();
   return <ActivityDetails activity={activity} selectedId={session} close={close} page={page} />;
+}
+
+/**
+ * A shared link's session the schedule no longer holds: what its id says, and the
+ * activity's name if it still runs. Null if the link has no session, or the activity
+ * has it; not found if the session is another activity's or there's nothing to show.
+ */
+export async function goneSession(activityId: number, activity: Activity | null, id?: string) {
+  const shared = parseSessionId(id);
+  if (shared && shared.activityId !== activityId) notFound();
+  if (!shared) {
+    if (!activity) notFound();
+    return null;
+  }
+  if (activity?.sessions.some((s) => s.id === id)) return null;
+  const title = activity?.sessions[0].title;
+  return {
+    ...shared,
+    // getActivity skips the City's details for a gone session: the name is the title's.
+    name: title && displayTitle(title),
+    title,
+    stillRuns: activity !== null,
+    // After getActivity, which waited for the request: "now" is never a prerender's.
+    now: toTorontoLocal(new Date()),
+  };
+}
+
+/** "The Sat Dec 5, 7 PM session has finished." for a shared session that isn't upcoming. */
+function missedText(start: LocalDateTime, now: string): string {
+  return `The ${formatDateTime(start)} session ${start < now ? "has finished" : "is no longer on the schedule"}.`;
+}
+
+/**
+ * The red note on a shared session that's over, with a link under the text searching
+ * for more of the activity on its list. The search is the session's title, so every word matches its sessions.
+ */
+function FinishedNotice({
+  text,
+  name,
+  title,
+  type,
+}: {
+  text: string;
+  name?: string;
+  title?: string;
+  type: SessionType;
+}) {
+  const q = title && displayTitle(title);
+  return (
+    <div className={styles.notice} role="status">
+      <Icon d={STOP_ICON} />
+      <div className={styles.noticeBody}>
+        <p>{text}</p>
+        {q && (
+          <Link href={hrefWith(AREA_PATH[areaOf(type)], EMPTY_SEARCH, { q })}>
+            Find more {name || q} sessions
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A shared link whose session is over and gone from the schedule: say so, and point
+ * to what's on (more of this activity if it still runs). Not its next session in its
+ * place: that reads as the shared one.
+ */
+function GoneDetails({
+  gone: { type, start, name, title, stillRuns, now },
+  close,
+  page,
+}: {
+  gone: NonNullable<Awaited<ReturnType<typeof goneSession>>>;
+  close: ReactNode;
+  page: boolean;
+}) {
+  const area = areaOf(type);
+  const list = AREA_PATH[area];
+  const Heading = page ? "h1" : "h2";
+  return (
+    <>
+      <PreviewShown />
+      {page && (
+        <BackLink href={list}>
+          {area === "library" ? "All library programs" : "All drop-ins"}
+        </BackLink>
+      )}
+      <div className={styles.head}>
+        <TypeBadge type={type} />
+        <div className={styles.headActions}>{close}</div>
+      </div>
+      <div className={styles.body}>
+        <Heading id={DETAILS_TITLE_ID} className={styles.name}>
+          {name || "Session finished"}
+        </Heading>
+        <FinishedNotice text={missedText(start, now)} name={name} title={title} type={type} />
+        {!stillRuns && (
+          <div className={styles.more}>
+            <Link className={styles.pill} href={list}>
+              Find upcoming sessions <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        )}
+      </div>
+    </>
+  );
 }
 
 /**
@@ -190,13 +309,16 @@ export function ActivityDetails({
 }) {
   const { sessions, info, now } = activity;
   const shown = sessions.find((s) => s.id === selectedId) ?? sessions[0];
+  // A shared link's session that's over: its details still, marked finished, without its actions.
+  const over = shown.end <= now;
+  const upcoming = sessions.filter((s) => s.end > now);
   const name = info?.name || displayTitle(shown.title);
   const soon = startsLabel(shown.start, shown.end, now);
   // Drop-in and library activities run many times; an enroll session is its own activity.
   const enroll = shown.type === "enroll";
   const library = shown.type === "library";
-  const others = enroll ? [] : sessions.filter((s) => s !== shown).slice(0, UPCOMING);
-  const summary = enroll ? "" : runSummary(sessions, info);
+  const others = enroll ? [] : upcoming.filter((s) => s !== shown).slice(0, UPCOMING);
+  const summary = enroll || upcoming.length === 0 ? "" : runSummary(upcoming, info);
   // The chips' pages (/swim) list community centres only.
   const chip = library ? null : activityFor(shown.title);
   const icon = iconFor(shown.title, shown.type);
@@ -217,17 +339,19 @@ export function ActivityDetails({
       <div className={styles.head}>
         <TypeBadge type={shown.type} />
         <div className={styles.headActions}>
-          <ShareButton
-            className={styles.iconLink}
-            title={name}
-            text={[
-              name,
-              sessionWhen(shown.start, shown.end, now.slice(0, 10)),
-              shown.centreName,
-            ].join("\n")}
-            // This page: whoever opens it gets these details (the full page).
-            href={`/activity/${shown.activityId}?session=${shown.id}`}
-          />
+          {!over && (
+            <ShareButton
+              className={styles.iconLink}
+              title={name}
+              text={[
+                name,
+                sessionWhen(shown.start, shown.end, now.slice(0, 10)),
+                shown.centreName,
+              ].join("\n")}
+              // This page: whoever opens it gets these details (the full page).
+              href={`/activity/${shown.activityId}?session=${shown.id}`}
+            />
+          )}
           {close}
         </div>
       </div>
@@ -242,12 +366,21 @@ export function ActivityDetails({
         </Heading>
         <Facts info={info} />
 
+        {over && (
+          <FinishedNotice
+            text="This session has finished."
+            name={name}
+            title={shown.title}
+            type={shown.type}
+          />
+        )}
+
         <section className={styles.session} data-tint={tint} aria-label="This session">
           {/* The day, with spots top right as on the cards; the time large under it,
               then "On now" or "Starts in…". */}
           <div className={styles.top}>
             <DayLine text={formatDayHeading(shown.start.slice(0, 10), now.slice(0, 10))} />
-            {enroll ? (
+            {over ? null : enroll ? (
               <DetailsSpots activityId={shown.activityId} className={styles.spots} />
             ) : (
               info?.capacity != null && (
@@ -272,7 +405,9 @@ export function ActivityDetails({
             centreName={shown.centreName}
             facility={shown.facility}
             info={info}
-            calendarHref={`/activity/${shown.activityId}/calendar?session=${shown.id}`}
+            calendarHref={
+              over ? undefined : `/activity/${shown.activityId}/calendar?session=${shown.id}`
+            }
           />
         </section>
 
@@ -366,7 +501,9 @@ export function ActivityDetails({
       </div>
 
       <div className={styles.bar}>
-        {enroll && <DetailsEnrollButton activityId={shown.activityId} cityUrl={shown.url} />}
+        {enroll && !over && (
+          <DetailsEnrollButton activityId={shown.activityId} cityUrl={shown.url} />
+        )}
         {shown.url && (
           <ExternalLink className={enroll ? styles.cityLink : styles.cityButton} href={shown.url}>
             {/* Only as a button: under Enroll it's a quiet link. */}
@@ -445,6 +582,8 @@ export function WhereRow({
 }
 
 // The "i": a stem and a dot (a zero-length line, so Icon needs round caps to draw it).
+/** A stop sign: the session is over. A bar, not ✕: diagonals blur at 20px on a 1x screen. */
+const STOP_ICON = "M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86zM8 12h8";
 const INFO_ICON = "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 17v-6M12 7.5h.01";
 
 /** "Good to know": the City's notes as a light blue note with an info icon. */

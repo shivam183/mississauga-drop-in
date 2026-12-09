@@ -284,6 +284,26 @@ describe("getActivity (details popup)", () => {
     expect(detailRequests()).toEqual([]);
   });
 
+  it("keeps a shared session that's over, while the schedule holds it", async () => {
+    const { sessions } = await getAreaSchedule("dropin");
+    const over = sessions.find((s) => s.activityId === 164222)!;
+    const activity = await getActivity(164222, over.id);
+    expect(activity?.sessions.map((s) => s.id)).toEqual([over.id]);
+    expect(await getActivity(164222, `${over.id.slice(0, -1)}9`)).toBeNull();
+  });
+
+  it("a shared session that's gone needs no City details", async () => {
+    const activity = await getActivity(166860, "e166860-202001011000");
+    expect(activity?.sessions.length).toBeGreaterThan(0);
+    expect(activity?.info).toBeNull();
+    expect(detailRequests()).toEqual([]);
+  });
+
+  it("can't tell a shared session is gone when the schedule didn't fully load", async () => {
+    failing = { calendar: 3 };
+    await expect(getActivity(166860, "e166860-202611141630")).rejects.toThrow(/incomplete/);
+  });
+
   it("still shows the sessions when the City's details fail", async () => {
     failing = { activityId: 164373 };
     const activity = await getActivity(164373);

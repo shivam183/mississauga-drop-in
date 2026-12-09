@@ -9,6 +9,7 @@ import {
   mergeSessions,
   titleAges,
   normalizeEvents,
+  parseSessionId,
   packSessions,
   roomName,
   sessionId,
@@ -262,5 +263,22 @@ describe("packSessions", () => {
     expect(packed.length).toBeLessThan(sessions.length);
     expect(unpackSessions(packed)).toEqual(sessions);
     expect(JSON.stringify(packed).length).toBeLessThan(JSON.stringify(sessions).length);
+  });
+});
+
+describe("parseSessionId", () => {
+  it("reads back what sessionId wrote", () => {
+    const start = "2026-12-05 19:30:00";
+    expect(parseSessionId(sessionId("library", 167139, start))).toEqual({
+      type: "library",
+      activityId: 167139,
+      start,
+    });
+  });
+
+  it("is null for anything else", () => {
+    for (const id of [undefined, "", "x1-202612051930", "d1-2026120519", "d-202612051930"]) {
+      expect(parseSessionId(id)).toBeNull();
+    }
   });
 });
