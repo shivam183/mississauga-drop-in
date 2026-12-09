@@ -1183,7 +1183,7 @@ test.describe("details popup", () => {
     await expect(page).toHaveURL(/\/\?q=/);
     await expect(page.getByRole("article").first()).toBeVisible();
 
-    // Nothing left of it: a finished page, not "could not be found".
+    // Nothing left of it: a finished page, not the 404.
     await page.goto("/activity/999999999?session=d999999999-202001011000");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Session finished");
     await expect(page.getByRole("status")).toContainText("has finished");
@@ -1216,7 +1216,7 @@ test.describe("details popup", () => {
       .getByRole("link")
       .getAttribute("href");
     await page.goto(`${href!.split("?")[0]}?session=d1-202001011000`);
-    await expect(page.getByText(/could not be found/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^404/ })).toBeVisible();
   });
 });
 
