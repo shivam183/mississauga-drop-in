@@ -38,7 +38,7 @@ export default function NotFound() {
   );
   const [catFailed, setCatFailed] = useState(false);
   return (
-    <div>
+    <div className="not-found">
       <h1 className="page-title">404: this page didn&rsquo;t drop in 💀</h1>
       {!picked ? (
         <span className="not-found-cat" />

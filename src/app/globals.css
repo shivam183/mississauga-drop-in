@@ -754,9 +754,14 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
   }
 }
 
+/* Centred: on a wide screen the 400px cat and button would sit at the left. */
+.not-found {
+  text-align: center;
+}
+
 .not-found-cat {
   display: block;
-  margin-top: 16px;
+  margin: 16px auto 0;
   width: 100%;
   max-width: 400px;
   height: auto;
@@ -770,7 +775,7 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
   align-items: center;
   justify-content: center;
   max-width: 400px;
-  margin-top: 16px;
+  margin: 16px auto 0;
   font-size: 1.125rem;
   text-decoration: none;
 }
