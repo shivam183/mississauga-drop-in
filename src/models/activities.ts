@@ -13,6 +13,8 @@ export interface Activity {
   description: string;
   /** One line under the H1. */
   intro: string;
+  /** A few words on the activity itself, under the list: the page's own text, not the template's. */
+  about: string;
   /** An emoji shown before the chip and card title (decoration: the name is always beside it). */
   icon: string;
 }
@@ -31,12 +33,20 @@ const ICON: Record<string, string> = {
   soccer: "⚽",
 };
 
-function activity(slug: string, q: string, label: string, h1: string, what: string): Activity {
+function activity(
+  slug: string,
+  q: string,
+  label: string,
+  h1: string,
+  what: string,
+  about: string,
+): Activity {
   return {
     slug,
     q,
     label,
     h1,
+    about,
     icon: ICON[slug],
     description: `Upcoming ${what} at Mississauga community centres, with times, centres and spots left. Unofficial; not affiliated with the City of Mississauga.`,
     intro: `All upcoming ${what} at City of Mississauga community centres.`,
@@ -54,6 +64,7 @@ export const ACTIVITIES: Activity[] = [
     "Pickleball",
     "Drop-in pickleball in Mississauga",
     "pickleball drop-ins",
+    "Drop-in pickleball is open play: bring a paddle, wait your turn for a court and rotate in for doubles with whoever is there. Each session's title says who it's for, such as adults or older adults.",
   ),
   activity(
     "swim",
@@ -61,15 +72,31 @@ export const ACTIVITIES: Activity[] = [
     "Swim",
     "Drop-in swimming in Mississauga",
     "public, lane and leisure swims",
+    "Lane swims are for swimming lengths; leisure and family swims are for play. Each session's title says which kind it is and who it's for.",
   ),
-  activity("yoga", "yoga", "Yoga", "Drop-in yoga in Mississauga", "yoga classes"),
-  activity("skate", "skate", "Skate", "Public skating in Mississauga", "public skating sessions"),
+  activity(
+    "yoga",
+    "yoga",
+    "Yoga",
+    "Drop-in yoga in Mississauga",
+    "yoga classes",
+    "Drop-in yoga classes need no sign-up for a whole season: come to the ones that suit you. Bring a mat if you have one, and check the title for the style and who it's for.",
+  ),
+  activity(
+    "skate",
+    "skate",
+    "Skate",
+    "Public skating in Mississauga",
+    "public skating sessions",
+    "Public skates are open ice for skating laps at your own pace. Some are set aside for adults, older adults or parents with young children; the title says who each one is for.",
+  ),
   activity(
     "hockey",
     "hockey",
     "Hockey",
     "Drop-in hockey in Mississauga",
     "shinny and drop-in hockey sessions",
+    "Drop-in hockey, or shinny, is a pickup game: no team to join, just show up and play. Sessions are split by age group, so check the title, and the City's page for the equipment it asks for.",
   ),
   activity(
     "basketball",
@@ -77,6 +104,7 @@ export const ACTIVITIES: Activity[] = [
     "Basketball",
     "Drop-in basketball in Mississauga",
     "basketball drop-ins",
+    "Drop-in basketball is pickup play in a community centre gym: show up, call next and play. Many sessions are for one age group, such as youth, teens or adults, so check the title.",
   ),
   activity(
     "badminton",
@@ -84,6 +112,7 @@ export const ACTIVITIES: Activity[] = [
     "Badminton",
     "Drop-in badminton in Mississauga",
     "badminton drop-ins",
+    "Drop-in badminton shares a gym's courts among everyone who comes. Bring a racquet and indoor shoes, and check the title for who the session is for.",
   ),
   activity(
     "volleyball",
@@ -91,6 +120,7 @@ export const ACTIVITIES: Activity[] = [
     "Volleyball",
     "Drop-in volleyball in Mississauga",
     "volleyball drop-ins",
+    "Drop-in volleyball is pickup games in a community centre gym, with teams made from whoever comes. Each session's title says who it's for.",
   ),
   activity(
     "table-tennis",
@@ -98,8 +128,16 @@ export const ACTIVITIES: Activity[] = [
     "Table tennis",
     "Drop-in table tennis in Mississauga",
     "table tennis drop-ins",
+    "Drop-in table tennis sets up tables for anyone who comes; bring a paddle if you have one. Each session's title says who it's for.",
   ),
-  activity("soccer", "soccer", "Soccer", "Drop-in soccer in Mississauga", "soccer drop-ins"),
+  activity(
+    "soccer",
+    "soccer",
+    "Soccer",
+    "Drop-in soccer in Mississauga",
+    "soccer drop-ins",
+    "Drop-in soccer is pickup play with teams made from whoever comes. Each session's title says who it's for.",
+  ),
 ];
 
 /**

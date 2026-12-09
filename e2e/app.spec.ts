@@ -179,6 +179,10 @@ test("an activity page lists only its sessions; a new search moves to the main l
   for (const label of await cards.evaluateAll((els) => els.map((e) => e.ariaLabel ?? ""))) {
     expect(label).toMatch(/swim/i);
   }
+  // Text of its own under the list, linking to the centres with the most swims.
+  const about = page.getByRole("region", { name: "About drop-in swimming in Mississauga" });
+  await expect(about).toContainText(/upcoming swim sessions are listed at \d+ centres?/);
+  await expect(about.getByRole("link").first()).toHaveAttribute("href", /^\/centres\//);
 
   // Typing searches the main list and the box keeps focus.
   const box = page.getByRole("searchbox");
@@ -205,6 +209,7 @@ test(
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(sitemap).toContain("<loc>https://mississaugadropin.com/</loc>");
     expect(sitemap).toContain("<loc>https://mississaugadropin.com/table-tennis</loc>");
+    expect(sitemap).toMatch(/<lastmod>\d{4}-\d\d-\d\dT[^<]+<\/lastmod>/);
   },
 );
 
