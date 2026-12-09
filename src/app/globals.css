@@ -779,3 +779,14 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
   font-size: 1.125rem;
   text-decoration: none;
 }
+
+/* The activity pages' own text, under the list. */
+.about {
+  margin-top: 48px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.about h2 {
+  margin-bottom: 4px;
+}

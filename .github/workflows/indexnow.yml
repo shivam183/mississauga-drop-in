@@ -1,0 +1,35 @@
+# Tells Bing and the other IndexNow search engines (Yandex, Naver, Seznam; Bing also
+# feeds ChatGPT search and DuckDuckGo) that the sitemap's pages changed, once a day
+# after the 7 am Toronto refresh. Google doesn't use IndexNow; it reads the sitemap's
+# lastmod. The key is public by design: IndexNow checks it at
+# https://mississaugadropin.com/{key}.txt to confirm we own the site.
+name: IndexNow
+
+on:
+  schedule:
+    - cron: "40 13 * * *" # 13:40 UTC: 8:40 am in Toronto in winter, 9:40 in summer
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HOST: mississaugadropin.com
+      KEY: 8bab597b90b13f88165d1f081b784dbe
+    steps:
+      - name: Submit the sitemap's URLs
+        run: |
+          set -euo pipefail
+          urls=$(curl -fsS "https://$HOST/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g')
+          test -n "$urls"
+          body=$(jq -n --arg host "$HOST" --arg key "$KEY" --arg list "$urls" \
+            '{host: $host, key: $key, keyLocation: "https://\($host)/\($key).txt", urlList: ($list | split("\n"))}')
+          status=$(curl -sS -o response.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' -d "$body")
+          echo "IndexNow answered $status for $(echo "$urls" | wc -l) URLs"
+          cat response.txt
+          # 200 OK, 202 accepted (key still being checked); anything else fails the run.
+          [ "$status" = 200 ] || [ "$status" = 202 ]
