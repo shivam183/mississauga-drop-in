@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { getActivity, type Activity } from "@/lib/activity";
 import { centrePath } from "@/lib/centres";
 import {
-  breakAtDots,
   displayTitle,
   formatDate,
   formatDayHeading,
@@ -57,6 +56,22 @@ export async function ActivityDetailsRoute({
   if (!activity) notFound();
   const session = typeof query.session === "string" ? query.session : undefined;
   return <ActivityDetails activity={activity} selectedId={session} close={close} page={page} />;
+}
+
+/**
+ * The box's day line ("Dec 6 – Feb 4 · 39 classes"): wraps only between parts, never
+ * inside a date, and a part that starts a new line drops its "·" (clipped by .day).
+ */
+export function DayLine({ text }: { text: string }) {
+  return (
+    <p className={styles.day}>
+      <span className={styles.dayParts}>
+        {text.split(" · ").map((part) => (
+          <span key={part}>{part}</span>
+        ))}
+      </span>
+    </p>
+  );
 }
 
 /**
@@ -226,9 +241,7 @@ export function ActivityDetails({
           {/* The day, with spots top right as on the cards; the time large under it,
               then "On now" or "Starts in…". */}
           <div className={styles.top}>
-            <p className={styles.day}>
-              {breakAtDots(formatDayHeading(shown.start.slice(0, 10), now.slice(0, 10)))}
-            </p>
+            <DayLine text={formatDayHeading(shown.start.slice(0, 10), now.slice(0, 10))} />
             {enroll ? (
               <DetailsSpots activityId={shown.activityId} className={styles.spots} />
             ) : (

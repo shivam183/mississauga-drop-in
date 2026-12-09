@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { breakAtDots, formatMonthDay } from "@/lib/format";
+import { formatMonthDay } from "@/lib/format";
 import { getProgram, type ProgramDetails as Details } from "@/lib/registered";
 import { iconFor, iconTint } from "@/models/activities";
 import { openingsText } from "@/models/availability";
 import { formatDateSpan, splitMeeting, type Fee } from "@/models/registered";
-import { BackLink, Facts, Notes, Paragraphs, Warning, WhereRow } from "./ActivityDetails";
+import { BackLink, DayLine, Facts, Notes, Paragraphs, Warning, WhereRow } from "./ActivityDetails";
 import styles from "./ActivityDetails.module.css";
 import { DETAILS_TITLE_ID } from "./detailsIds";
 import { PreviewShown } from "./DetailsPreview";
@@ -174,7 +174,7 @@ export function RegisteredDetails({
               each meeting's days and time, with its dates only where they differ. */}
           {(spanLabel || spots) && (
             <div className={styles.top}>
-              <p className={styles.day}>{breakAtDots(spanLabel)}</p>
+              <DayLine text={spanLabel} />
               {spots && <SpotsPill level={program.spaces.level}>{spots}</SpotsPill>}
             </div>
           )}
