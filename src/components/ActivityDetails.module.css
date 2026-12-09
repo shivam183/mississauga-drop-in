@@ -765,3 +765,27 @@ button.iconLink {
   border-radius: var(--radius);
   background: var(--surface);
 }
+
+/* A shared session that's over: Good to know's note, in red with a stop sign. */
+.notice {
+  composes: notes;
+  margin-block: 12px;
+  border-color: color-mix(in srgb, var(--full) 30%, transparent);
+  background: color-mix(in srgb, var(--full) 8%, var(--bg));
+}
+
+.notice svg {
+  color: var(--full);
+}
+
+/* The text, then the link on its own line, both lined up after the icon. */
+.noticeBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.noticeBody p {
+  margin: 0;
+}

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import {
   ActivityDetailsRoute,
   parseActivityId,
+  goneSession,
   type ActivityRouteProps,
 } from "@/components/ActivityDetails";
 import styles from "@/components/ActivityDetails.module.css";
@@ -12,12 +13,24 @@ import { getActivity } from "@/lib/activity";
 import { displayTitle } from "@/lib/format";
 import { plainText } from "@/models/links";
 
-export async function generateMetadata({ params }: ActivityRouteProps): Promise<Metadata> {
-  const { id } = await params;
+export async function generateMetadata({
+  params,
+  searchParams,
+}: ActivityRouteProps): Promise<Metadata> {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const activityId = parseActivityId(id);
   // Shared with the page body within this request (getActivity is cached per request).
-  const activity = await getActivity(parseActivityId(id));
-  // The not-found page (with noindex). The status stays 200: the page shell is
-  // prerendered and sent before this lookup runs.
+  const session = typeof query.session === "string" ? query.session : undefined;
+  const activity = await getActivity(activityId, session);
+  // A shared session that's over says so. Otherwise no activity is the not-found page (with
+  // noindex); the status stays 200: the page shell is prerendered and sent before this runs.
+  const gone = await goneSession(activityId, activity, session);
+  if (gone) {
+    return {
+      title: gone.name ? `${gone.name} has finished` : "Session finished",
+      robots: { index: false, follow: true },
+    };
+  }
   if (!activity) notFound();
   const { info, sessions } = activity;
   const name = info?.name || displayTitle(sessions[0].title);

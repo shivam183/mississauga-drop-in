@@ -84,7 +84,7 @@ async function infoFor(session: Session): Promise<ActivityInfo> {
 }
 
 export interface Activity {
-  /** Upcoming (or under way) sessions, by start time. Never empty. */
+  /** Upcoming (or under way) sessions, and the shared one if it's over, by start time. Never empty. */
   sessions: Session[];
   /** Null if the City's details couldn't be loaded; the sessions still show. */
   info: ActivityInfo | null;
@@ -94,22 +94,26 @@ export interface Activity {
 
 /**
  * An activity with an upcoming session, or null (unknown, ended, or not a valid
- * id). Per request, so the page's metadata and body share one lookup.
+ * id). A shared link's session (`sharedId`) counts while the schedule still holds
+ * it, ended or not (ended ones stay until the week's out). Per request, so the
+ * page's metadata and body share one lookup.
  */
-export const getActivity = cache(async (activityId: number): Promise<Activity | null> => {
-  if (!Number.isSafeInteger(activityId) || activityId <= 0) return null;
-  const sessions = await activitySessions(activityId);
-  // "Now" must come from the request, never a prerender.
-  await connection();
-  const now = toTorontoLocal(new Date());
-  const upcoming = sessions.filter((s) => s.end > now);
-  if (upcoming.length === 0) return null;
-  const info = await infoFor(upcoming[0]).catch((error: unknown) => {
-    console.error(
-      `[activity] details failed for ${activityId}:`,
-      error instanceof Error ? error.message : error,
-    );
-    return null;
-  });
-  return { sessions: upcoming, info, now };
-});
+export const getActivity = cache(
+  async (activityId: number, sharedId?: string): Promise<Activity | null> => {
+    if (!Number.isSafeInteger(activityId) || activityId <= 0) return null;
+    const sessions = await activitySessions(activityId);
+    // "Now" must come from the request, never a prerender.
+    await connection();
+    const now = toTorontoLocal(new Date());
+    const upcoming = sessions.filter((s) => s.end > now || s.id === sharedId);
+    if (upcoming.length === 0) return null;
+    const info = await infoFor(upcoming[0]).catch((error: unknown) => {
+      console.error(
+        `[activity] details failed for ${activityId}:`,
+        error instanceof Error ? error.message : error,
+      );
+      return null;
+    });
+    return { sessions: upcoming, info, now };
+  },
+);
