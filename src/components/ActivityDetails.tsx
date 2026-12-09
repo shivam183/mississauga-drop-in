@@ -12,7 +12,7 @@ import {
   formatDayHeading,
   formatMonthDay,
   formatTimeRange,
-  sessionWhen,
+  shareWhen,
   startsLabel,
   weekdayName,
 } from "@/lib/format";
@@ -345,7 +345,8 @@ export function ActivityDetails({
               title={name}
               text={[
                 name,
-                sessionWhen(shown.start, shown.end, now.slice(0, 10)),
+                // The date, not "Today": the message may be read another day.
+                shareWhen(shown.start, shown.end),
                 shown.centreName,
               ].join("\n")}
               // This page: whoever opens it gets these details (the full page).

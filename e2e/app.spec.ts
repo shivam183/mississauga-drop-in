@@ -1079,7 +1079,9 @@ test.describe("details popup", () => {
     await dialog.getByRole("button", { name: /^Share / }).click();
     await expect(dialog.getByRole("status")).toHaveText("Copied");
     const copied = (await page.evaluate(() => (window as { copied?: string }).copied))!;
-    const [first, , , url] = copied.split("\n");
+    const [first, when, , url] = copied.split("\n");
+    // The date, not "Today" or "Tomorrow": the message may be read another day.
+    expect(when).toMatch(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) [A-Z][a-z]{2} \d{1,2}, /);
     // The accessible name leaves out the activity icon (aria-hidden), as the shared text does.
     await expect(heading).toHaveAccessibleName(first);
     expect(url).toMatch(/\/activity\/\d+\?session=[de]\d+-\d{12}$/);
