@@ -66,8 +66,11 @@ async function ActivityTypeBody({ params, searchParams }: PageProps<"/[activity]
 
 /** How many sessions, where and when: from the same cached schedule the list uses. */
 async function ActivityFacts({ activity }: { activity: Activity }) {
-  const { sessions } = await getSchedule();
+  // Request time first: SearchView waits for searchParams before its read, but nothing
+  // here does, so without this the static shell would read the whole schedule from the
+  // Runtime Cache at build and on each revalidation.
   await connection();
+  const { sessions } = await getSchedule();
   const { count, centres, busiestDays, titles } = summarizeActivity(
     sessions,
     activity.q,
@@ -81,9 +84,9 @@ async function ActivityFacts({ activity }: { activity: Activity }) {
     <>
       <p>
         {count.toLocaleString("en-CA")} upcoming {what} sessions are listed at {centres.length}{" "}
-        {centres.length === 1 ? "centre" : "centres"} across Mississauga
-        {busiestDays.length > 0 && <>, most of them on {listOf(busiestDays)}</>}.
-        {titles.length > 1 && <> They include {listOf(titles)}.</>}
+        {centres.length === 1 ? "centre" : "centres"} across Mississauga.
+        {busiestDays.length > 0 && <> The busiest days are {listOf(busiestDays)}.</>}
+        {titles.length > 1 && <> Sessions include {listOf(titles)}.</>}
       </p>
       <p>
         {centres.length === 1 ? "It runs at " : "The most are at "}
