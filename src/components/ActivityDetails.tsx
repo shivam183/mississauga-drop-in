@@ -72,20 +72,23 @@ export async function ActivityDetailsRoute({
 
 /**
  * A shared link's session the schedule no longer holds: what its id says, and the
- * activity's name if it still runs. Null if the link has no session of this activity,
- * or the activity has it; not found if there's nothing at all to show.
+ * activity's name if it still runs. Null if the link has no session, or the activity
+ * has it; not found if the session is another activity's or there's nothing to show.
  */
 export async function goneSession(activityId: number, activity: Activity | null, id?: string) {
   const shared = parseSessionId(id);
-  if (shared?.activityId !== activityId) {
+  if (shared && shared.activityId !== activityId) notFound();
+  if (!shared) {
     if (!activity) notFound();
     return null;
   }
   if (activity?.sessions.some((s) => s.id === id)) return null;
+  const title = activity?.sessions[0].title;
   return {
     ...shared,
-    name: activity?.info?.name,
-    title: activity?.sessions[0].title,
+    // getActivity skips the City's details for a gone session: the name is the title's.
+    name: title && displayTitle(title),
+    title,
     stillRuns: activity !== null,
     // After getActivity, which waited for the request: "now" is never a prerender's.
     now: toTorontoLocal(new Date()),

@@ -1207,6 +1207,16 @@ test.describe("details popup", () => {
         /noindex/,
       );
     }
+    // Nor does one for another activity, when this one runs: not its first session instead.
+    await page.goto("/");
+    const href = await page
+      .getByRole("article")
+      .first()
+      .getByRole("heading")
+      .getByRole("link")
+      .getAttribute("href");
+    await page.goto(`${href!.split("?")[0]}?session=d1-202001011000`);
+    await expect(page.getByText(/could not be found/i)).toBeVisible();
   });
 });
 

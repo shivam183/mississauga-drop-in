@@ -13,7 +13,7 @@ import { getCachedDetail } from "@/lib/availability";
 import { toTorontoLocal } from "@/lib/dates";
 import { getAreaSchedule } from "@/lib/schedule";
 import { toActivityInfo, type ActivityInfo } from "@/models/activity";
-import type { Session } from "@/models/session";
+import { parseSessionId, type Session } from "@/models/session";
 
 async function remoteInfo(activityId: number): Promise<ActivityInfo> {
   "use cache: remote"; // shared across Vercel instances; about 1–2 KB
@@ -62,14 +62,20 @@ export async function getCentreContact(centreId: number): Promise<ActivityInfo["
 
 /**
  * One activity's sessions (ended ones included), so an open doesn't scan the
- * whole schedule. Memory only: it's derived from the cached schedule.
+ * whole schedule, and whether any centre's batch failed (so a missing session may
+ * just not have loaded). Memory only: it's derived from the cached schedule.
  */
-async function activitySessions(activityId: number): Promise<Session[]> {
+async function activitySessions(
+  activityId: number,
+): Promise<{ sessions: Session[]; incomplete: boolean }> {
   "use cache";
   cacheTag("schedule");
   // Both lists, filtered before joining: an activity is in one calendar, already sorted.
   const lists = await Promise.all([getAreaSchedule("dropin"), getAreaSchedule("library")]);
-  return lists.flatMap(({ sessions }) => sessions.filter((s) => s.activityId === activityId));
+  return {
+    sessions: lists.flatMap(({ sessions }) => sessions.filter((s) => s.activityId === activityId)),
+    incomplete: lists.some(({ failedCentres }) => failedCentres.length > 0),
+  };
 }
 
 /**
@@ -86,7 +92,7 @@ async function infoFor(session: Session): Promise<ActivityInfo> {
 export interface Activity {
   /** Upcoming (or under way) sessions, and the shared one if it's over, by start time. Never empty. */
   sessions: Session[];
-  /** Null if the City's details couldn't be loaded; the sessions still show. */
+  /** Null if the City's details couldn't be loaded (the sessions still show), or for a shared session that's gone. */
   info: ActivityInfo | null;
   /** Toronto time now, for "On now". */
   now: string;
@@ -95,18 +101,27 @@ export interface Activity {
 /**
  * An activity with an upcoming session, or null (unknown, ended, or not a valid
  * id). A shared link's session (`sharedId`) counts while the schedule still holds
- * it, ended or not (ended ones stay until the week's out). Per request, so the
+ * it, ended or not (ended ones stay until the week's out); if it doesn't, there's no
+ * City call, and if the schedule didn't fully load, it throws. Per request, so the
  * page's metadata and body share one lookup.
  */
 export const getActivity = cache(
   async (activityId: number, sharedId?: string): Promise<Activity | null> => {
     if (!Number.isSafeInteger(activityId) || activityId <= 0) return null;
-    const sessions = await activitySessions(activityId);
+    const { sessions, incomplete } = await activitySessions(activityId);
     // "Now" must come from the request, never a prerender.
     await connection();
     const now = toTorontoLocal(new Date());
     const upcoming = sessions.filter((s) => s.end > now || s.id === sharedId);
+    // A shared session of this activity that the schedule doesn't hold: over, unless the
+    // schedule didn't fully load, and then we can't tell, so it's the error page (retry).
+    const gone =
+      parseSessionId(sharedId)?.activityId === activityId &&
+      !sessions.some((s) => s.id === sharedId);
+    if (gone && incomplete) throw new Error(`[activity] schedule incomplete, ${sharedId} unknown`);
     if (upcoming.length === 0) return null;
+    // Its finished page needs no City details (its name comes from the session title).
+    if (gone) return { sessions: upcoming, info: null, now };
     const info = await infoFor(upcoming[0]).catch((error: unknown) => {
       console.error(
         `[activity] details failed for ${activityId}:`,
