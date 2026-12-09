@@ -61,13 +61,18 @@ export async function ActivityDetailsRoute({
 /**
  * The box's day line ("Dec 6 – Feb 4 · 39 classes"): wraps only between parts, never
  * inside a date, and a part that starts a new line drops its "·" (clipped by .day).
+ * The "·" is real text, not CSS, so screen readers and copying keep it.
  */
 export function DayLine({ text }: { text: string }) {
   return (
     <p className={styles.day}>
       <span className={styles.dayParts}>
-        {text.split(" · ").map((part) => (
-          <span key={part}>{part}</span>
+        {text.split(" · ").map((part, i) => (
+          <span key={part}>
+            {/* In the text, so it's read and copied; its spaces collapse in the box. */}
+            <span className={styles.dot}>{i > 0 && " · "}</span>
+            {part}
+          </span>
         ))}
       </span>
     </p>

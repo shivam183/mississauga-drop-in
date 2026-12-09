@@ -286,8 +286,7 @@
   white-space: nowrap;
 }
 
-.dayParts > span::before {
-  content: "·";
+.dot {
   display: inline-block;
   width: 0.75em;
   text-align: center;
