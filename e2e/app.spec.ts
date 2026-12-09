@@ -196,7 +196,7 @@ test(
     // Like /activity/{id}: the static shell is sent (200) before the slug is checked.
     for (const url of ["/frisbee", "/calendar", "/centres"]) {
       await page.goto(url);
-      await expect(page.getByText(/could not be found/i), url).toBeVisible();
+      await expect(page.getByRole("heading", { name: /^404/ }), url).toBeVisible();
       await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
         "content",
         /noindex/,
@@ -251,7 +251,7 @@ test(
   async ({ page, request }) => {
     for (const url of ["/centres/290", "/centres/nowhere"]) {
       await page.goto(url);
-      await expect(page.getByText(/could not be found/i), url).toBeVisible();
+      await expect(page.getByRole("heading", { name: /^404/ }), url).toBeVisible();
       await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
         "content",
         /noindex/,
@@ -1166,7 +1166,7 @@ test.describe("details popup", () => {
   test("an unknown or ended activity shows the not-found page, not indexed", async ({ page }) => {
     for (const url of ["/activity/999999999", "/activity/abc"]) {
       await page.goto(url);
-      await expect(page.getByText(/could not be found/i)).toBeVisible();
+      await expect(page.getByRole("heading", { name: /^404/ })).toBeVisible();
       await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
         "content",
         /noindex/,
@@ -1672,7 +1672,7 @@ test.describe("registered programs", () => {
       "/registered",
     );
     await page.goto("/registered/999999");
-    await expect(page.getByText(/could not be found/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^404/ })).toBeVisible();
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
   });
 
