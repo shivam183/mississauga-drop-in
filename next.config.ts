@@ -2,15 +2,15 @@ import type { NextConfig } from "next";
 
 /**
  * Content Security Policy. Everything the app loads comes from its own
- * origin; the City's site is only ever linked to. Inline scripts stay
- * allowed because Next.js bootstraps with them (nonces would force every
+ * origin, except the 404 page's random cat (cataas.com); the City's site
+ * is only ever linked to. Inline scripts stay allowed because Next.js bootstraps with them (nonces would force every
  * page to render per request). Production only: `next dev` needs eval.
  */
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  "img-src 'self' data: https://cataas.com",
   "font-src 'self'",
   "connect-src 'self' https://va.vercel-scripts.com",
   "form-action 'self'",
