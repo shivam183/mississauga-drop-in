@@ -271,6 +271,25 @@
   margin: 0;
   font-weight: 600;
   text-wrap: balance;
+  /* Clips the "·" of a part at the start of a line (see .dayParts). */
+  overflow: hidden;
+}
+
+/* Each part leads with its "·"; pulled 0.75em left, the first part's and any wrapped part's fall outside .day. */
+.dayParts {
+  display: block;
+  margin-left: -0.75em;
+}
+
+.dayParts > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.75em;
+  text-align: center;
 }
 
 .when {
