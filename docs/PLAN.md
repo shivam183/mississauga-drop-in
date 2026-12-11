@@ -477,6 +477,12 @@ The popup (and `/activity/{id}`, `/registered/{id}`) answers when, where, can I 
 - **Cards on touch screens:** touching a card (to scroll or swipe) no longer lights it: the accent border on hover is for a mouse only (`@media (hover: hover)`), and the title link that covers the card has no tap highlight. A tap still opens the popup.
 - **Acceptance:** e2e (phone): partway through a left swipe the pill sits between Drop-in and Registered; a left swipe on `/` goes to `/registered`, then `/library`; a right swipe goes back; a short swipe and a mostly-vertical one change nothing.
 
+**Spec: a livelier look** (ideas from portwatch-vi.xyz: live dots, coloured shadows, cards lifted off a grey page)
+
+- **A halo when a count is checked.** Each live spots pill ("👥 49 openings ↻", on enroll cards and in the popup) sends out two soft halos in its level's colour when its count arrives, and again after ↻. Only `transform` and `opacity` move, and each halo fades in: an animated `outline-offset` (and before it a `color-mix()` shadow, which jumped instead of fading) wasn't smooth in Firefox. When a refresh changes the count ("49" to "47", or open to Full), the pill's fill also flashes once. The ring is its own `aria-hidden`, click-through layer (no stacking context, which trapped the ↻ under the card's link), keyed by the check, so it plays again without remounting the ↻ (which keeps focus). It is off for anyone who prefers reduced motion. A **registered program's** pill (card and details) isn't a live count (it comes with the search) and has no ↻, so it gets **one** halo as it appears (`entrance`), on page load or when new results arrive, and no flash. A drop-in's capacity is a size, not a count, so it has none.
+- **A fill bar was tried on paper and dropped:** the City gives "8 openings remaining" but not a session's size, so how full a session is can't be drawn.
+- **Acceptance:** the existing spots and refresh e2e pass; by eye, a ring on first load and after ↻, a flash when the count changes, none with reduced motion, light and dark.
+
 ## Verification
 
 - `npm run format:check && npm run lint && npm run typecheck && npm test && npm run build` pass (CI's `check` job runs all of them, Prettier included).
