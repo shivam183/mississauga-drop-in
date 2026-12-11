@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 
 /** How far a bottom sheet must be pulled down before letting go closes it. */
 const SWIPE_TO_CLOSE_PX = 80;
@@ -8,6 +8,8 @@ const SWIPE_TO_CLOSE_PX = 80;
 /**
  * Pull-down-to-close for a bottom sheet's handle. Spread `grab` on the handle;
  * `drag` is how far it's pulled (null when not dragging), for a translateY.
+ * With `stayOnClose`, call `reset` once the sheet is gone: a sheet kept alive and shown
+ * again (Next keeps a closed route's state) would otherwise open still pulled down.
  * With `scrollArea`, a swipe down on scrolling content that's already at its
  * top pulls the sheet too, like a native sheet.
  */
@@ -122,5 +124,12 @@ export function useSwipeToClose(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [root, selector]);
 
-  return { drag, grab };
+  // Stable, for an effect's cleanup: only refs and setState.
+  const reset = useCallback(() => {
+    by.current = null;
+    dragNow.current = null;
+    setDrag(null);
+  }, []);
+
+  return { drag, grab, reset };
 }

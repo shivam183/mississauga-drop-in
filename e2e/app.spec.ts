@@ -1038,6 +1038,12 @@ test.describe("details popup", () => {
     await page.mouse.up();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page).toHaveURL(/\/$/);
+
+    // Opened again, it's back in place: it once kept the pull's offset, stuck low on the screen.
+    await page.getByRole("article").first().getByRole("heading").getByRole("link").click();
+    const again = page.getByRole("dialog");
+    await expect(again.getByText("About", { exact: true })).toBeVisible();
+    await expect(again).not.toHaveAttribute("style", /translateY/);
   });
 
   test("on phones, the whole head row pulls down too; a tap there doesn't close", async ({
