@@ -14,7 +14,7 @@
   margin: 0 calc(-1 * var(--space));
   /* The text sits inside the band (below), which lines up with the cards. */
   padding: 10px calc(var(--space) + 12px);
-  background: var(--bg);
+  background: var(--page);
   border-bottom: 1px solid var(--border);
   cursor: pointer;
   list-style: none;
@@ -54,6 +54,7 @@
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 
 /* "Today", "Tomorrow", "Weekend" before the date, in colour only; the band marks the day. */

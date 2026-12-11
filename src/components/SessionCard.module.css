@@ -4,6 +4,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);
+  box-shadow: var(--card-shadow);
 }
 
 /* The title link covers the whole card, so a tap anywhere opens the details;
@@ -296,6 +297,8 @@
  */
 .card:has([data-level="full"]) {
   background: var(--surface);
+  /* Flat, not lifted: it sits back with the page. */
+  box-shadow: none;
 }
 
 .card:has([data-level="full"]) .time,

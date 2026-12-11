@@ -38,6 +38,8 @@
   font-weight: 700;
   line-height: 1.6;
   white-space: nowrap;
+  /* Digits all one width, so "49" and "11" line up card to card, as the times do. */
+  font-variant-numeric: tabular-nums;
 }
 
 /* A drop-in's capacity, a size rather than a live count: text and icon in the text's colour,
