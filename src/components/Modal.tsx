@@ -17,7 +17,7 @@ export function Modal({ children, labelledBy }: { children: ReactNode; labelledB
   const router = useRouter();
   // Phones: pull the handle down to close, like the filter sheet.
   // Also a swipe down on the content when it's scrolled to the top.
-  const { drag, grab } = useSwipeToClose(() => router.back(), {
+  const { drag, grab, reset } = useSwipeToClose(() => router.back(), {
     stayOnClose: true,
     scrollArea: { root: ref, selector: `.${styles.body}`, when: isPhone },
   });
@@ -44,10 +44,13 @@ export function Modal({ children, labelledBy }: { children: ReactNode; labelledB
     }
     return () => {
       dialog?.close();
+      // Pulled down to close, it stayed where it was let go; drop that now it's gone, or the
+      // same popup opened again (Next keeps its state) sits pulled down, stuck low.
+      reset();
       // Not opened from a card: the browser decides on the ring, as for a keyboard.
       if (opener?.isConnected) returnFocus(opener, taken.opener ? taken.keyboard : true);
     };
-  }, [router]);
+  }, [router, reset]);
 
   return (
     <dialog
