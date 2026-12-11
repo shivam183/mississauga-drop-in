@@ -251,13 +251,19 @@
   text-decoration: none;
 }
 
+/* Enroll now glows in its own blue, a touch more on hover. */
 .primary {
   background: var(--accent);
   color: var(--on-accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent);
+  transition:
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
 }
 
 .primary:hover {
   filter: brightness(1.08);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .secondary {
