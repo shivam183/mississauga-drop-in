@@ -20,6 +20,7 @@ import {
   WEEKDAY_KEYS,
   type ProgramSearch,
 } from "@/models/registered";
+import { iconTint } from "@/models/activities";
 import { toTorontoLocal } from "@/lib/dates";
 import type { RawSearchParams } from "@/lib/params";
 import { AgeStepper } from "./AgeStepper";
@@ -63,8 +64,11 @@ function RegisteredChips({
           href={href}
           className={styles.chip}
           aria-current={on ? "page" : undefined}
+          data-tint={iconTint(icon)}
         >
-          <span aria-hidden="true">{icon}&nbsp;</span>
+          <span className={styles.chipIcon} aria-hidden="true">
+            {icon}
+          </span>
           {label}
           <LinkPending />
         </Link>

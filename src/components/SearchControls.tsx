@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ALL_CENTRES, CENTRES_BY_TYPE } from "@/lib/centres";
 import { addDays, formatDate, formatDayHeading, weekendOf } from "@/lib/format";
 import { activeFilterCount, hrefWith, type SearchState } from "@/lib/params";
-import { ACTIVITIES, LIBRARY_CHIPS } from "@/models/activities";
+import { ACTIVITIES, iconTint, LIBRARY_CHIPS } from "@/models/activities";
 import type { TimeOfDay } from "@/models/filters";
 import type { Area, SessionType } from "@/models/session";
 import { CentrePicker } from "./CentrePicker";
@@ -110,8 +110,11 @@ export function SearchControls({ path, state, today, area = "dropin" }: SearchCo
               href={link({ q: on ? "" : q })}
               className={styles.chip}
               aria-current={on ? "page" : undefined}
+              data-tint={iconTint(icon)}
             >
-              <span aria-hidden="true">{icon}&nbsp;</span>
+              <span className={styles.chipIcon} aria-hidden="true">
+                {icon}
+              </span>
               {label}
               <LinkPending />
             </Link>
