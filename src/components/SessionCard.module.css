@@ -19,28 +19,29 @@
   animation-delay: calc(var(--card-i, 0) * 50ms);
 }
 
-/* Session cards are each in an <li>; registered cards sit side by side in one list. */
-:nth-child(2) > .card,
+/* Session cards are each in an <li> (li: the registered list is itself a child, and its
+   place would set every registered card's delay); registered cards sit side by side. */
+li:nth-child(2) > .card,
 .card:nth-child(2) {
   --card-i: 1;
 }
 
-:nth-child(3) > .card,
+li:nth-child(3) > .card,
 .card:nth-child(3) {
   --card-i: 2;
 }
 
-:nth-child(4) > .card,
+li:nth-child(4) > .card,
 .card:nth-child(4) {
   --card-i: 3;
 }
 
-:nth-child(5) > .card,
+li:nth-child(5) > .card,
 .card:nth-child(5) {
   --card-i: 4;
 }
 
-:nth-child(n + 6) > .card,
+li:nth-child(n + 6) > .card,
 .card:nth-child(n + 6) {
   --card-i: 5;
 }
