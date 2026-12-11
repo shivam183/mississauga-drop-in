@@ -358,4 +358,5 @@ li:nth-child(n + 6) > .card,
 .card:has([data-level="full"]) .title,
 .card:has([data-level="full"]) .centre {
   color: var(--muted);
+  --live-dot: var(--muted);
 }

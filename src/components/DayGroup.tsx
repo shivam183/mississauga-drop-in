@@ -1,5 +1,5 @@
 import type { LocalDateTime } from "@/lib/activenet/types";
-import { formatDayHeading, weekday } from "@/lib/format";
+import { formatDayHeading, startsLabel, weekday } from "@/lib/format";
 import type { PageDay } from "@/models/filters";
 import { CardSkeleton } from "./CardSkeleton";
 import { DayDetails } from "./DayDetails";
@@ -27,6 +27,11 @@ export function DayGroup({
   const date = sep < 0 ? label : label.slice(sep + 3);
   const weekend = [0, 6].includes(weekday(group.date));
   const band = lead === "Today" ? styles.today : weekend ? styles.weekend : "";
+  // Today's sessions under way as the page was made, as their cards say "On now".
+  const onNow =
+    lead === "Today"
+      ? group.sessions.filter((s) => startsLabel(s.start, s.end, now)?.tone === "now").length
+      : 0;
   return (
     <section className={styles.group} aria-labelledby={id}>
       <DayDetails
@@ -53,6 +58,13 @@ export function DayGroup({
               {date}
             </h2>
             <span className={styles.chevron} aria-hidden="true" />
+            {/* At the far right, so the chevron stays beside the date as on other days. */}
+            {onNow > 0 && (
+              <span className={styles.onNow}>
+                <span className="live-dot" aria-hidden="true" />
+                {onNow} on now
+              </span>
+            )}
           </>
         }
       >

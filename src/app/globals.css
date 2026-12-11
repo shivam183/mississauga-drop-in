@@ -582,6 +582,44 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
   }
 }
 
+/*
+ * A live dot: something happening now (a session under way), in the "On now" amber
+ * (--live-dot; grey on a full card). It sends out a ring every 2 seconds, none with
+ * reduced motion. The ring is the dot's own shadow, painted with it, so it can't drift
+ * off centre: a separate scaled or faded layer is drawn on whole pixels, and from a dot
+ * at a fractional position it grew from a point a little to one side. A fixed colour,
+ * not currentColor: a color-mix() of currentColor doesn't animate, it jumps.
+ */
+.live-dot {
+  --dot: var(--live-dot, var(--few));
+  /* Inline, on the middle of the lowercase letters ("On now"): centred in a flex row it
+     sat on the line box's centre, which reads high beside mostly lowercase text. */
+  display: inline-block;
+  vertical-align: middle;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--dot);
+  animation: live-dot 2s ease-out infinite;
+}
+
+@keyframes live-dot {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--dot) 50%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--dot) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}
+
 /* Loading placeholders: a light band sweeps left to right over the grey.
    A moving pseudo-element, so the GPU animates it without repainting. */
 .shimmer {

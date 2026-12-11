@@ -494,6 +494,10 @@ The popup (and `/activity/{id}`, `/registered/{id}`) answers when, where, can I 
 - **Loading placeholders shaped like cards** (`CardSkeleton`): while results load (`SearchSkeleton`, on every list page) and in a reopened day waiting for its cards, each placeholder is a white card with the card's border and lift, holding grey shapes where the time, the pill, the activity's circle and name, the centre and room go, and every other one Enroll's bar. The light band still sweeps over it (`shimmer`; none with reduced motion). Shapes are `--surface` mixed with `--border`, as `--surface` alone all but vanished on white. `aria-hidden`: the list around it already says it's loading. It doesn't rise in; the real cards do when they replace it.
 - **Acceptance:** the full e2e suite passes (the stripe check allows the outer lift and still fails an inset stripe; the hydration helper waits for cards to settle, since Playwright scrolls to retry a click on a moving card). By eye at 390px, light and dark, and in Firefox: a halo on first load and after ↻, a flash when the count changes, cards rising in, card-shaped placeholders while loading, nothing moving with reduced motion.
 
+**Spec: what's on now, and the activities' colours**
+
+- **On now:** a card for a session under way shows a pulsing amber dot before "On now", and Today's heading says "● 3 on now" at the right (the chevron stays beside the date), counted from the same `startsLabel` as the cards, as of when the page was made. The dot (`.live-dot` in globals.css) sits on the middle of the lowercase letters (`vertical-align: middle`; a flex row centred it on the line box, which read high). Its ring is its own animated `box-shadow`, painted with the dot, so it grows from the dot's centre: a separately scaled layer is drawn on whole pixels and started up to half a pixel off. The colour is fixed (`--live-dot`, default `--few`; `--muted` on a full card), since a `color-mix()` of `currentColor` doesn't animate. None with reduced motion.
+
 ## Verification
 
 - `npm run format:check && npm run lint && npm run typecheck && npm test && npm run build` pass (CI's `check` job runs all of them, Prettier included).
