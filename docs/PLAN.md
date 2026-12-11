@@ -497,6 +497,7 @@ The popup (and `/activity/{id}`, `/registered/{id}`) answers when, where, can I 
 **Spec: what's on now, and the activities' colours**
 
 - **On now:** a card for a session under way shows a pulsing amber dot before "On now", and Today's heading says "● 3 on now" at the right (the chevron stays beside the date), counted from the same `startsLabel` as the cards, as of when the page was made. The dot (`.live-dot` in globals.css) sits on the middle of the lowercase letters (`vertical-align: middle`; a flex row centred it on the line box, which read high). Its ring is its own animated `box-shadow`, painted with the dot, so it grows from the dot's centre: a separately scaled layer is drawn on whole pixels and started up to half a pixel off. The colour is fixed (`--live-dot`, default `--few`; `--muted` on a full card), since a `color-mix()` of `currentColor` doesn't animate. None with reduced motion.
+- **Cards lift on hover** (devices with a mouse only): the card rises 2px and its shadow deepens (`--card-shadow-hover`) as its border turns blue, over 0.15s; no rise with reduced motion. The popup e2e that checks the list keeps its place moves the mouse off the cards and waits for them to settle before each click: after a close the mouse was still on the card, which was lifting as the next click was aimed, and Playwright scrolled the page to retry.
 
 ## Verification
 

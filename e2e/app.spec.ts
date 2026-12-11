@@ -925,6 +925,14 @@ test.describe("details popup", () => {
       ? (["Escape", "back"] as const)
       : (["Escape", "button", "back"] as const);
     for (const close of closers) {
+      // Mouse off the cards, and let them settle, before the click (desktop: cards lift on
+      // hover). After a close the mouse is still on the card, so it was lifting as the next
+      // click was aimed; Playwright missed, and scrolled the page to retry, so the list
+      // "returned" to the wrong place. A real mouse doesn't scroll.
+      await page.mouse.move(0, 0);
+      await page.waitForFunction(
+        () => !document.getAnimations().some((a) => a instanceof CSSTransition),
+      );
       await page.getByRole("article").nth(2).getByRole("heading").getByRole("link").click();
       const dialog = page.getByRole("dialog");
       await expect(dialog.getByText("About", { exact: true })).toBeVisible();

@@ -76,8 +76,23 @@ li:nth-child(n + 6) > .card,
 
 /* Mouse only: a touch "hovers" whatever it lands on and leaves it lit, even a scroll or a swipe. */
 @media (hover: hover) {
+  .card {
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  /* Under a mouse a card rises a little, its shadow deepening, and its border turns blue. */
   .card:has(.title a):hover {
     border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: var(--card-shadow-hover);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .card:has(.title a):hover {
+    transform: none;
   }
 }
 
