@@ -745,25 +745,93 @@ button.iconLink {
 /* While loading, head and body sit directly in the dialog's column, like the loaded content. */
 .loadingRoot {
   display: contents;
+  /* The placeholders' grey, as the result cards' (CardSkeleton): --surface alone all
+     but vanishes on the white popup. */
+  --shape: color-mix(in srgb, var(--border) 55%, var(--surface));
 }
 
-.factsPlaceholder {
-  width: 60%;
-  height: 28px;
+/*
+ * Grey shapes where the loaded popup's parts go, each the size of what it stands for,
+ * with the light band sweeping over them (shimmer). Block-level, one under another.
+ */
+.shape {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--shape);
+}
+
+/* "Ages 14+" then "Fitness", on one line under the name. */
+.shapeFacts {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 3px 0;
+}
+
+.shapeAge {
+  width: 5.5rem;
+  height: 26px;
   border-radius: 8px;
-  background: var(--surface);
+}
+
+.shapeCategory {
+  width: 4.5rem;
+  height: 26px;
+}
+
+/* Opened from a link, not a card: the name, and the session box's day, time and place. */
+.shapeName {
+  width: 70%;
+  height: 30px;
+  margin: 4px 0 14px;
+  border-radius: 8px;
+}
+
+.shapeDay {
+  width: 9rem;
+}
+
+.shapeWhen {
+  width: 11rem;
+  height: 24px;
+  margin: 8px 0;
+}
+
+.shapeWhere {
+  width: 75%;
+}
+
+/* A Directions, Call or Calendar button: white on the session box, as the real ones. */
+.shapeButton {
+  min-height: 60px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.shapeHeading {
+  width: 7rem;
+  height: 16px;
+  margin: 22px 0 10px;
+}
+
+/* Good to know's note box. */
+.shapeNote {
+  height: 56px;
+  border-radius: var(--radius);
+}
+
+.shapeLine {
+  margin-bottom: 10px;
+}
+
+.shapeShort {
+  width: 60%;
 }
 
 .loading {
   margin: 8px 0 12px;
   color: var(--muted);
-}
-
-.skeleton {
-  height: 96px;
-  margin-bottom: 12px;
-  border-radius: var(--radius);
-  background: var(--surface);
 }
 
 /* A shared session that's over: Good to know's note, in red with a stop sign. */

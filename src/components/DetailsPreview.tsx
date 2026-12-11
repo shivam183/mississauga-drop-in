@@ -241,9 +241,11 @@ export function StandInDetails() {
 }
 
 /**
- * The popup while its details load: the tapped card's name, time and place,
- * placeholders for the rest. Plain placeholders when it wasn't opened from a
- * card (a shared link, Back then Forward).
+ * The popup while its details load: the tapped card's name, time and place, and
+ * grey shapes laid out like the rest (ages and category, the Directions, Call and
+ * Calendar buttons, "Good to know" and "About"), so loading turns into the popup
+ * rather than grey blocks swapping for it. When it wasn't opened from a card (a
+ * shared link, Back then Forward) the name and session box are shapes too.
  */
 export function DetailsLoading({ close }: { close: ReactNode }) {
   // Not from the URL: this part is prebuilt. PreviewShown forgets the tap once
@@ -267,7 +269,10 @@ export function DetailsLoading({ close }: { close: ReactNode }) {
               )}
               {preview.title}
             </h2>
-            <div className={`${styles.factsPlaceholder} shimmer`} />
+            <p className={styles.shapeFacts} aria-hidden="true">
+              <span className={`${styles.shape} ${styles.shapeAge} shimmer`} />
+              <span className={`${styles.shape} ${styles.shapeCategory} shimmer`} />
+            </p>
             <section
               className={styles.session}
               data-tint={iconTint(icon)}
@@ -288,14 +293,44 @@ export function DetailsLoading({ close }: { close: ReactNode }) {
                 </span>
                 {preview.where}
               </p>
+              <QuickShapes />
             </section>
           </>
         ) : (
-          <p className={styles.loading}>Loading details…</p>
+          <>
+            <p className={styles.loading}>Loading details…</p>
+            <div aria-hidden="true">
+              <span className={`${styles.shape} ${styles.shapeName} shimmer`} />
+              <div className={styles.session}>
+                <span className={`${styles.shape} ${styles.shapeDay} shimmer`} />
+                <span className={`${styles.shape} ${styles.shapeWhen} shimmer`} />
+                <span className={`${styles.shape} ${styles.shapeWhere} shimmer`} />
+                <QuickShapes />
+              </div>
+            </div>
+          </>
         )}
-        <div className={`${styles.skeleton} shimmer`} />
-        <div className={`${styles.skeleton} shimmer`} />
+        {/* "Good to know" and its note; "About" and a few lines of text. */}
+        <div aria-hidden="true">
+          <span className={`${styles.shape} ${styles.shapeHeading} shimmer`} />
+          <span className={`${styles.shape} ${styles.shapeNote} shimmer`} />
+          <span className={`${styles.shape} ${styles.shapeHeading} shimmer`} />
+          <span className={`${styles.shape} ${styles.shapeLine} shimmer`} />
+          <span className={`${styles.shape} ${styles.shapeLine} shimmer`} />
+          <span className={`${styles.shape} ${styles.shapeLine} ${styles.shapeShort} shimmer`} />
+        </div>
       </div>
+    </div>
+  );
+}
+
+/** The session box's Directions, Call and Calendar buttons, as shapes. */
+function QuickShapes() {
+  return (
+    <div className={styles.quick} aria-hidden="true">
+      <span className={`${styles.shapeButton} shimmer`} />
+      <span className={`${styles.shapeButton} shimmer`} />
+      <span className={`${styles.shapeButton} shimmer`} />
     </div>
   );
 }
