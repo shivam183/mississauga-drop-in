@@ -477,6 +477,10 @@ The popup (and `/activity/{id}`, `/registered/{id}`) answers when, where, can I 
 - **Cards on touch screens:** touching a card (to scroll or swipe) no longer lights it: the accent border on hover is for a mouse only (`@media (hover: hover)`), and the title link that covers the card has no tap highlight. A tap still opens the popup.
 - **Acceptance:** e2e (phone): partway through a left swipe the pill sits between Drop-in and Registered; a left swipe on `/` goes to `/registered`, then `/library`; a right swipe goes back; a short swipe and a mostly-vertical one change nothing.
 
+**Fix: the popup reopened pulled down** (phones)
+
+- **Fix (phones):** pull the popup down to close it, then open the same card again: the popup opened still pulled down, stuck low on the screen. It stays where it's let go so it doesn't bounce back as it leaves (`stayOnClose`), and Next keeps a closed route's state, so the same popup came back with that offset. `Modal` now drops it (`reset` from `useSwipeToClose`) when the popup closes. e2e: the pull-to-close test reopens the same card and checks there's no `translateY`.
+
 ## Verification
 
 - `npm run format:check && npm run lint && npm run typecheck && npm test && npm run build` pass (CI's `check` job runs all of them, Prettier included).
