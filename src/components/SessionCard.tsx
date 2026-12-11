@@ -58,6 +58,7 @@ export function SessionCard({
           </p>
           {soon && (
             <p className={styles.soon} data-tone={soon.tone}>
+              {soon.tone === "now" && <span className="live-dot" aria-hidden="true" />}
               {soon.text}
             </p>
           )}

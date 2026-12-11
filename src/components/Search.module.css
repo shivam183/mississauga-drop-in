@@ -280,6 +280,37 @@
 }
 
 /*
+ * Each chip's emoji sits in a small circle tinted by its activity family (--tint from
+ * data-tint, as on the cards), so the row carries the activities' colours. The chip in
+ * use is washed in its own tint, with a border in the text colour; one with no family
+ * keeps the blue above.
+ */
+.chip {
+  gap: 6px;
+  padding-left: 6px;
+}
+
+.chipIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--tint, var(--surface));
+  line-height: 1;
+}
+
+.chip[aria-current="page"][data-tint] {
+  border-color: var(--text);
+  background: var(--tint);
+  color: var(--text);
+}
+
+.chip[aria-current="page"][data-tint] .chipIcon {
+  background: var(--bg);
+}
+
+/*
  * The filters: a bottom sheet on phones, a sidebar from 900px (see the end of
  * the file). The sheet-only styles live in the phone media query, so the
  * sidebar doesn't have to undo them.

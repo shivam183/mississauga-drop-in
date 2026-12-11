@@ -66,6 +66,15 @@
   color: var(--few);
 }
 
+/* "● 3 on now" at the right of Today's heading, in the cards' "On now" amber. */
+.onNow {
+  margin-left: auto;
+  color: var(--few);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* Points down when open, right when collapsed. */
 .chevron {
   flex: none;

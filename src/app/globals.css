@@ -7,6 +7,7 @@
   --page: #f1f3f6;
   /* A card's lift: a hairline close in and a soft spread below. */
   --card-shadow: 0 1px 2px rgb(16 18 30 / 0.05), 0 6px 18px rgb(16 18 30 / 0.06);
+  --card-shadow-hover: 0 2px 4px rgb(16 18 30 / 0.06), 0 12px 28px rgb(16 18 30 / 0.1);
   --surface: #f5f6f8;
   --text: #15181d;
   --muted: #555d68;
@@ -57,6 +58,7 @@
     /* A deeper navy behind the cards. */
     --page: #090d17;
     --card-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.3);
+    --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.35), 0 12px 28px rgb(0 0 0 / 0.45);
     --surface: #161d2d;
     --text: #eef1f5;
     --muted: #a8b2c6;
@@ -579,6 +581,44 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
 @keyframes link-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/*
+ * A live dot: something happening now (a session under way), in the "On now" amber
+ * (--live-dot; grey on a full card). It sends out a ring every 2 seconds, none with
+ * reduced motion. The ring is the dot's own shadow, painted with it, so it can't drift
+ * off centre: a separate scaled or faded layer is drawn on whole pixels, and from a dot
+ * at a fractional position it grew from a point a little to one side. A fixed colour,
+ * not currentColor: a color-mix() of currentColor doesn't animate, it jumps.
+ */
+.live-dot {
+  --dot: var(--live-dot, var(--few));
+  /* Inline, on the middle of the lowercase letters ("On now"): centred in a flex row it
+     sat on the line box's centre, which reads high beside mostly lowercase text. */
+  display: inline-block;
+  vertical-align: middle;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--dot);
+  animation: live-dot 2s ease-out infinite;
+}
+
+@keyframes live-dot {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--dot) 50%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--dot) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
   }
 }
 
