@@ -15,6 +15,7 @@ import {
 import { getAreaSchedule } from "@/lib/schedule";
 import { filterSessions, pageDays } from "@/models/filters";
 import type { Area } from "@/models/session";
+import { CardSkeleton } from "./CardSkeleton";
 import { DayGroup } from "./DayGroup";
 import { ReopenDetails } from "./DetailsPreview";
 import { FilterPills, type FilterPill } from "./FilterPills";
@@ -196,8 +197,9 @@ export function SearchSkeleton() {
     <div className={styles.layout} aria-busy="true">
       <div className={styles.results}>
         <p className={styles.summary}>Loading sessions…</p>
+        {/* Some with Enroll's bar, as the list mixes drop-ins and enroll sessions. */}
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className={`${styles.cardSkeleton} shimmer`} />
+          <CardSkeleton key={i} button={i % 2 === 0} />
         ))}
       </div>
     </div>
