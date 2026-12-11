@@ -1,0 +1,91 @@
+/* The card's own box (SessionCard.module.css .card), without its rise-in: the real
+   cards rise in when they replace it. */
+.card {
+  display: grid;
+  gap: 10px;
+  /* Spaced like the old placeholder boxes, in the list and in a reopened day. */
+  margin-top: 10px;
+  padding: 14px var(--space);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: var(--card-shadow);
+}
+
+/* Grey shapes, each the height of the line it stands for: between --surface and
+   --border, as --surface alone all but vanished on the white card. */
+.card {
+  --shape: color-mix(in srgb, var(--border) 55%, var(--surface));
+}
+
+.bar {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--shape);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+/* "8 – 10 AM" at 18px. */
+.time {
+  width: 7.5rem;
+  height: 20px;
+}
+
+/* The spots or Drop-in pill. */
+.pill {
+  width: 6.5rem;
+  height: 26px;
+  border-radius: 999px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The activity's emoji circle. */
+.circle {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--shape);
+}
+
+.title {
+  width: 55%;
+  height: 16px;
+}
+
+/* The 📍 marker's place, so the centre lines up under the name. */
+.pin {
+  flex: none;
+  width: 34px;
+}
+
+.centre {
+  width: 70%;
+}
+
+/* The room, under the centre, indented the same. */
+.room {
+  width: 45%;
+  margin-left: 44px;
+}
+
+/* Enroll now's bar, full width. */
+.button {
+  height: 48px;
+  margin-top: 2px;
+  border-radius: var(--radius);
+  background: var(--shape);
+}

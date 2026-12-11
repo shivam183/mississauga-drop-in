@@ -38,6 +38,8 @@
   font-weight: 700;
   line-height: 1.6;
   white-space: nowrap;
+  /* Digits all one width, so "49" and "11" line up card to card, as the times do. */
+  font-variant-numeric: tabular-nums;
 }
 
 /* A drop-in's capacity, a size rather than a live count: text and icon in the text's colour,
@@ -63,6 +65,82 @@
 
 .unknown {
   color: var(--muted);
+}
+
+/*
+ * A live count, just checked: two rings go out from the pill in its level's colour, so
+ * the list shows it's live. When the check changed the count, the fill flashes too.
+ * The ring is its own click-through layer (keyed by the check, so it plays again). No
+ * stacking context or z-index: the ↻'s z-index has to lift it above the card's link.
+ */
+.live {
+  position: relative;
+}
+
+.ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* The ring: a halo in the level's colour that swells out from the pill and fades. Only
+   transform and opacity move, so the browser composites it without repainting (an
+   animated outline-offset or shadow stuttered in Firefox). It fades in rather than popping. */
+.ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 6px currentColor;
+  opacity: 0;
+  transform: scale(0.94);
+  animation: spots-ring 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) 2;
+}
+
+/* The flash: a wash of the level's colour over the fill (text in that colour reads the same). */
+.changed::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  animation: spots-flash 1.2s ease-out;
+}
+
+/* A registered program's count, which came with the page: one halo as it appears. */
+.once::after {
+  animation-iteration-count: 1;
+}
+
+@keyframes spots-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  20% {
+    opacity: 0.3;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes spots-flash {
+  from {
+    opacity: 0.16;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring::after,
+  .changed::before {
+    animation: none;
+  }
 }
 
 /* When it was checked, quiet and to the right, with the refresh after it. */
@@ -175,13 +253,19 @@
   text-decoration: none;
 }
 
+/* Enroll now glows in its own blue, a touch more on hover. */
 .primary {
   background: var(--accent);
   color: var(--on-accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent);
+  transition:
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
 }
 
 .primary:hover {
   filter: brightness(1.08);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .secondary {

@@ -1,9 +1,9 @@
 import type { LocalDateTime } from "@/lib/activenet/types";
 import { formatDayHeading, weekday } from "@/lib/format";
 import type { PageDay } from "@/models/filters";
+import { CardSkeleton } from "./CardSkeleton";
 import { DayDetails } from "./DayDetails";
 import styles from "./DayGroup.module.css";
-import searchStyles from "./Search.module.css";
 import { SessionCard } from "./SessionCard";
 
 /**
@@ -60,8 +60,8 @@ export function DayGroup({
           // Hidden while collapsed; shows only if the day is reopened, until its cards arrive.
           <div role="status" aria-busy="true">
             <span className="visually-hidden">Loading…</span>
-            <div className={`${searchStyles.cardSkeleton} shimmer`} />
-            <div className={`${searchStyles.cardSkeleton} shimmer`} />
+            <CardSkeleton button />
+            <CardSkeleton />
           </div>
         ) : (
           <ol className={styles.list}>

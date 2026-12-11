@@ -764,13 +764,6 @@
   text-decoration: none;
 }
 
-.cardSkeleton {
-  height: 140px;
-  margin-top: 10px;
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
 @media (min-width: 900px) {
   .layout {
     grid-template-columns: 340px minmax(0, 1fr);

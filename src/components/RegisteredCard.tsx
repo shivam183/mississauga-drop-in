@@ -65,7 +65,9 @@ export function RegisteredCard({ program }: { program: Program }) {
         <div className={cardStyles.facts}>
           {/* data-level gives the card its stripe or faded look (SessionCard.module.css). */}
           <p className={`${panelStyles.spots} ${panelStyles.compact}`} data-level={level}>
-            <SpotsPill level={level}>{spots}</SpotsPill>
+            <SpotsPill level={level} entrance>
+              {spots}
+            </SpotsPill>
           </p>
           {ages && <AgesPill label={ages} tone={audienceForLabel(ages)} />}
         </div>

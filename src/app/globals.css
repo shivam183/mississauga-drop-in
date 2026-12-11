@@ -3,6 +3,10 @@
 :root {
   color-scheme: light dark;
   --bg: #ffffff;
+  /* The page behind the cards: a cool light grey, so white cards (--bg) stand off it. */
+  --page: #f1f3f6;
+  /* A card's lift: a hairline close in and a soft spread below. */
+  --card-shadow: 0 1px 2px rgb(16 18 30 / 0.05), 0 6px 18px rgb(16 18 30 / 0.06);
   --surface: #f5f6f8;
   --text: #15181d;
   --muted: #555d68;
@@ -50,6 +54,9 @@
   :root {
     /* Tinted navy rather than plain grey. */
     --bg: #0e1320;
+    /* A deeper navy behind the cards. */
+    --page: #090d17;
+    --card-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.3);
     --surface: #161d2d;
     --text: #eef1f5;
     --muted: #a8b2c6;
@@ -123,7 +130,7 @@ html:has(dialog[open]) {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--page);
   color: var(--text);
   font-family: var(--font);
   font-size: 1rem;
@@ -235,9 +242,18 @@ h1 {
   /* Over day headings (2) and the filter panel (3), under the filter sheet (20+). */
   z-index: 10;
   border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--page);
   /* A brand stripe along the top; a shadow, so --header-h stays the same. */
   box-shadow: inset 0 3px 0 var(--brand);
+}
+
+/* Frosted where the browser can blur: cards show faintly through as they scroll under. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .site-header {
+    background: color-mix(in srgb, var(--page) 80%, transparent);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    backdrop-filter: saturate(1.6) blur(14px);
+  }
 }
 
 .site-header-inner {
@@ -628,6 +644,8 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
   transform: translateX(var(--pill-left));
   border-radius: 999px;
   background: var(--brand);
+  /* A soft glow in its own red, like Enroll now's in blue. */
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--brand) 40%, transparent);
   transition:
     transform 0.25s ease,
     width 0.25s ease;

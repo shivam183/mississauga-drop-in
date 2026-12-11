@@ -1,8 +1,8 @@
 "use client";
 
 import { formatCheckedAt } from "@/lib/format";
-import { openingsText } from "@/models/availability";
-import type { ReactNode, Ref } from "react";
+import { openingsText, type Spaces } from "@/models/availability";
+import { useState, type ReactNode, type Ref } from "react";
 import type { AvailabilityEntry } from "./AvailabilityProvider";
 import { PEOPLE_ICON, TextIcon } from "./ButtonIcon";
 import styles from "./EnrollPanel.module.css";
@@ -14,14 +14,34 @@ import styles from "./EnrollPanel.module.css";
 export function SpotsPill({
   level,
   quiet = false,
+  live,
+  entrance = false,
   children,
 }: {
   level: "open" | "few" | "full" | "unknown";
   quiet?: boolean;
+  /**
+   * A live count, as of `checkedAt`: a ring goes out from the pill each time it's checked,
+   * and the fill flashes when the check `changed` it. Only the ring is keyed, so the ↻
+   * inside keeps focus.
+   */
+  live?: { checkedAt: string; changed: boolean };
+  /** A count that came with the page (a registered program's): one halo as it appears, not a live check. */
+  entrance?: boolean;
   children: ReactNode;
 }) {
   return (
-    <span className={`${styles.level} ${styles[level]}${quiet ? ` ${styles.quiet}` : ""}`}>
+    <span
+      className={`${styles.level} ${styles[level]}${quiet ? ` ${styles.quiet}` : ""}${live || entrance ? ` ${styles.live}` : ""}`}
+    >
+      {live && (
+        <span
+          key={live.checkedAt}
+          className={`${styles.ring}${live.changed ? ` ${styles.changed}` : ""}`}
+          aria-hidden="true"
+        />
+      )}
+      {!live && entrance && <span className={`${styles.ring} ${styles.once}`} aria-hidden="true" />}
       <TextIcon d={PEOPLE_ICON} />
       {children}
     </span>
@@ -45,6 +65,17 @@ export function SpotsLeft({
   ref?: Ref<HTMLParagraphElement>;
 }) {
   const spotsClass = `${styles.spots} ${styles.compact}`;
+  // The count last shown, to flash the pill when a check changes it (not on the first one).
+  const count = entry.phase === "ready" ? spacesKey(entry.status.spaces) : undefined;
+  const [shown, setShown] = useState(count);
+  const [changedAt, setChangedAt] = useState<string>();
+  if (count !== shown) {
+    setShown(count);
+    if (shown !== undefined && count !== undefined && entry.phase === "ready") {
+      setChangedAt(entry.status.checkedAt);
+    }
+  }
+
   if (entry.phase === "error") {
     return (
       <p ref={ref} className={`${spotsClass} ${styles.error}`} role="status">
@@ -104,7 +135,7 @@ export function SpotsLeft({
 
   return (
     <p ref={ref} className={spotsClass} role="status" aria-live="polite">
-      <SpotsPill level={spaces.level}>
+      <SpotsPill level={spaces.level} live={{ checkedAt, changed: changedAt === checkedAt }}>
         {label}
         {refreshButton}
       </SpotsPill>
@@ -112,4 +143,9 @@ export function SpotsLeft({
       {refreshState && <span className="visually-hidden">{refreshState}</span>}
     </p>
   );
+}
+
+/** What a pill shows for these spaces, to tell when a check changed it. */
+function spacesKey(spaces: Spaces): string {
+  return "count" in spaces ? `${spaces.level}:${spaces.count}` : `unknown:${spaces.text}`;
 }

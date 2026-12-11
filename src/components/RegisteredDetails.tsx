@@ -175,7 +175,11 @@ export function RegisteredDetails({
           {(spanLabel || spots) && (
             <div className={styles.top}>
               <DayLine text={spanLabel} />
-              {spots && <SpotsPill level={program.spaces.level}>{spots}</SpotsPill>}
+              {spots && (
+                <SpotsPill level={program.spaces.level} entrance>
+                  {spots}
+                </SpotsPill>
+              )}
             </div>
           )}
           {when.map((m) => {

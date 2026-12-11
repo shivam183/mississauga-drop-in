@@ -760,9 +760,11 @@ test("full enroll cards are faded; open ones are plain (the spots pill says it)"
       };
     });
 
-  // No coloured stripe down the edge: the green pill beside the time carries it.
+  // No coloured stripe down the edge (an inset shadow): the green pill beside the time
+  // carries it. Open cards are lifted with a soft outer shadow; full ones sit flat.
   const openLook = await look(open);
-  expect(openLook.shadow).toBe("none");
+  expect(openLook.shadow).not.toBe("none");
+  expect(openLook.shadow).not.toContain("inset");
   expect(openLook.background).not.toBe(openLook.surface);
 
   const fullLook = await look(full);
@@ -773,7 +775,7 @@ test("full enroll cards are faded; open ones are plain (the spots pill says it)"
   // Drop-in cards stay plain, with a Drop-in pill where enroll cards show spots.
   await page.goto("/?type=dropin");
   const dropIn = page.getByRole("article").first();
-  expect((await look(dropIn)).shadow).toBe("none");
+  expect((await look(dropIn)).shadow).not.toContain("inset");
   await expect(dropIn.getByText("Drop-in", { exact: true })).toBeVisible();
 });
 
@@ -849,6 +851,19 @@ async function hydrated(page: Page) {
   await expect(
     page.getByRole("button", { name: "Clear filters", includeHidden: true }).first(),
   ).toBeAttached();
+  // And the cards have risen into place (about 0.65s from load). A click on a card that's
+  // still moving makes Playwright scroll the page to retry, so the list "returned" to the
+  // wrong place; a real tap doesn't scroll.
+  await page.waitForFunction(
+    () =>
+      !document
+        .getAnimations()
+        .some(
+          (a) =>
+            String((a as CSSAnimation).animationName).includes("card-in") &&
+            a.playState === "running",
+        ),
+  );
 }
 
 test.describe("details popup", () => {
