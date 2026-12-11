@@ -644,6 +644,8 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
   transform: translateX(var(--pill-left));
   border-radius: 999px;
   background: var(--brand);
+  /* A soft glow in its own red, like Enroll now's in blue. */
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--brand) 40%, transparent);
   transition:
     transform 0.25s ease,
     width 0.25s ease;

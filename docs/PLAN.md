@@ -485,6 +485,8 @@ The popup (and `/activity/{id}`, `/registered/{id}`) answers when, where, can I 
 - **Cards lift off the page** (also from PortWatch VI): the page behind the cards is a cool light grey (`--page`: #f1f3f6, a deeper navy #090d17 in dark), and cards stay white (`--bg`) with a soft two-layer shadow (`--card-shadow`). Full cards stay flat (no shadow) on `--surface`, so they sit back. The sticky day headings use `--page`, so cards scrolling under them stay hidden. Fields, chips and popups stay `--bg`.
 - **Frosted header:** where the browser can blur (`@supports backdrop-filter`), the sticky header is `--page` at 80% with `saturate(1.6) blur(14px)`, so cards show faintly through as they pass under; elsewhere it's solid `--page`.
 - **Digits one width** (`tabular-nums`) in spots pills and day headings too, as card times already were, so numbers line up card to card.
+- **Cards rise in** as results arrive (page load, a new search, a day reopened): 10px up and a fade over 0.4s, the first six of each day (or of the registered list) 50ms apart (`--card-i` from `:nth-child`). Only `transform` and `opacity`; `animation-fill-mode: backwards`, so no transform is left on a card afterwards (it would make each card a containing block); the fade starts at 0.01, not 0, because Chrome doesn't count an invisible element as painted for Largest Contentful Paint. None with reduced motion.
+- **The header toggle's red pill glows** in its own colour (`box-shadow` mixed from `--brand`), like Enroll now in blue.
 - **Acceptance:** the existing spots and refresh e2e pass; by eye, a ring on first load and after ↻, a flash when the count changes, none with reduced motion, light and dark.
 
 ## Verification

@@ -7,6 +7,57 @@
   box-shadow: var(--card-shadow);
 }
 
+/*
+ * Cards rise into place as results arrive (page load, a new search, a day reopened),
+ * the first six a beat apart. Only transform and opacity move. "backwards", not "both":
+ * a transform left on after the end would make every card a containing block.
+ * From 0.01, not 0: Chrome doesn't count an invisible element as painted, which would
+ * push back Largest Contentful Paint.
+ */
+.card {
+  animation: card-in 0.4s cubic-bezier(0.2, 0.6, 0.3, 1) backwards;
+  animation-delay: calc(var(--card-i, 0) * 50ms);
+}
+
+/* Session cards are each in an <li>; registered cards sit side by side in one list. */
+:nth-child(2) > .card,
+.card:nth-child(2) {
+  --card-i: 1;
+}
+
+:nth-child(3) > .card,
+.card:nth-child(3) {
+  --card-i: 2;
+}
+
+:nth-child(4) > .card,
+.card:nth-child(4) {
+  --card-i: 3;
+}
+
+:nth-child(5) > .card,
+.card:nth-child(5) {
+  --card-i: 4;
+}
+
+:nth-child(n + 6) > .card,
+.card:nth-child(n + 6) {
+  --card-i: 5;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0.01;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}
+
 /* The title link covers the whole card, so a tap anywhere opens the details;
    the card's other links and buttons sit above it and keep working. */
 .title a::after {

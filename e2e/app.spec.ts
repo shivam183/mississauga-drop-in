@@ -851,6 +851,19 @@ async function hydrated(page: Page) {
   await expect(
     page.getByRole("button", { name: "Clear filters", includeHidden: true }).first(),
   ).toBeAttached();
+  // And the cards have risen into place (about 0.65s from load). A click on a card that's
+  // still moving makes Playwright scroll the page to retry, so the list "returned" to the
+  // wrong place; a real tap doesn't scroll.
+  await page.waitForFunction(
+    () =>
+      !document
+        .getAnimations()
+        .some(
+          (a) =>
+            String((a as CSSAnimation).animationName).includes("card-in") &&
+            a.playState === "running",
+        ),
+  );
 }
 
 test.describe("details popup", () => {
