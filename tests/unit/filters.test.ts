@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { filterSessions, foldText, pageDays, timeOfDay } from "@/models/filters";
+import {
+  dayParts,
+  filterSessions,
+  foldOnNow,
+  foldText,
+  pageDays,
+  timeOfDay,
+} from "@/models/filters";
 import type { Session } from "@/models/session";
 
 function session(overrides: Partial<Session>): Session {
@@ -199,5 +206,46 @@ describe("pageDays", () => {
       ["2026-11-18", "collapsed"],
     ]);
     expect(page).toMatchObject({ shown: 0, more: false });
+  });
+});
+
+describe("foldOnNow", () => {
+  const at = (id: string, start: string, end: string, day = "2026-11-15") =>
+    session({ id, start: `${day} ${start}:00`, end: `${day} ${end}:00` });
+  const long = at("long", "09:00", "15:00");
+  const mid = at("mid", "11:00", "13:00");
+  const short = at("short", "11:30", "12:10");
+  const fresh = at("fresh", "11:50", "13:00"); // 10 minutes in
+  const next = at("next", "12:30", "13:30");
+  const tomorrow = at("tomorrow", "09:00", "10:00", "2026-11-16");
+
+  it("takes sessions well under way out, most time left first", () => {
+    const { onNow, rest } = foldOnNow([long, mid, short, fresh, next, tomorrow], now);
+    expect(ids(onNow)).toEqual(["long", "mid", "short"]);
+    expect(ids([...rest])).toEqual(["fresh", "next", "tomorrow"]);
+  });
+
+  it("leaves one or two in the list", () => {
+    const list = [long, mid, fresh, next];
+    expect(foldOnNow(list, now)).toEqual({ onNow: [], rest: list });
+  });
+
+  it("leaves them all when nothing else is left today", () => {
+    const list = [long, mid, short, tomorrow];
+    expect(foldOnNow(list, now)).toEqual({ onNow: [], rest: list });
+  });
+});
+
+describe("dayParts", () => {
+  it("splits a day at noon and 5 PM, leaving out empty parts", () => {
+    const at = (time: string) => session({ id: time, start: `2026-11-15 ${time}:00` });
+    const parts = dayParts([at("11:59"), at("12:00"), at("16:59"), at("17:00")]);
+    expect(parts.map((p) => [p.part, ids(p.sessions)])).toEqual([
+      ["morning", ["11:59"]],
+      ["afternoon", ["12:00", "16:59"]],
+      ["evening", ["17:00"]],
+    ]);
+    expect(dayParts([at("09:00"), at("18:00")]).map((p) => p.part)).toEqual(["morning", "evening"]);
+    expect(dayParts([])).toEqual([]);
   });
 });

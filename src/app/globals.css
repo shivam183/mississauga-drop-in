@@ -182,7 +182,8 @@ main:focus {
 /* Even heading lines, and no lone last word in paragraphs (browsers without these keep their default wrap). */
 h1,
 h2,
-h3 {
+h3,
+h4 {
   text-wrap: balance;
 }
 
@@ -595,7 +596,7 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
 
 /*
  * A live dot: something happening now (a session under way), in the "On now" amber
- * (--live-dot; grey on a full card). It sends out a ring every 2 seconds, none with
+ * (--live-dot; grey on a full card). With data-pulse it sends out a ring every 2 seconds, none with
  * reduced motion. The ring is the dot's own shadow, painted with it, so it can't drift
  * off centre: a separate scaled or faded layer is drawn on whole pixels, and from a dot
  * at a fractional position it grew from a point a little to one side. A fixed colour,
@@ -612,6 +613,10 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
   margin-right: 0.4em;
   border-radius: 50%;
   background: var(--dot);
+}
+
+/* Only the on-now row's: a list of pulsing cards is noise. */
+.live-dot[data-pulse] {
   animation: live-dot 2s ease-out infinite;
 }
 
@@ -626,7 +631,7 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot {
+  .live-dot[data-pulse] {
     animation: none;
   }
 }

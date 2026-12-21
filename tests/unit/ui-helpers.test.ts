@@ -85,9 +85,14 @@ describe("format", () => {
     const now = "2026-11-14 18:30:00";
     const label = (start: string, end: string, at = now) => startsLabel(start, end, at);
     expect(label("2026-11-14 18:00:00", "2026-11-14 19:00:00")).toEqual({
-      text: "On now",
+      text: "On now · until 7:00 PM",
       tone: "now",
     });
+    // Just started for its first 10 minutes.
+    expect(label("2026-11-14 18:20:00", "2026-11-14 19:00:00")?.text).toBe("Just started");
+    expect(label("2026-11-14 18:19:00", "2026-11-14 19:00:00")?.text).toBe(
+      "On now · until 7:00 PM",
+    );
     expect(label("2026-11-14 18:35:00", "2026-11-14 19:00:00")).toEqual({
       text: "Starts in 5 min",
       tone: "soon",
@@ -182,7 +187,19 @@ describe("params", () => {
       limit: 4 * PAGE_SIZE, // rounded up to whole pages
       session: null,
       collapsed: [],
+      onNow: false,
     });
+  });
+
+  it("opens the on-now row from the URL; any other change closes it", () => {
+    const state = parseSearchParams({ q: "swim", onnow: "1" });
+    expect(state.onNow).toBe(true);
+    expect(parseSearchParams({ onnow: "yes" }).onNow).toBe(false);
+    expect(toQueryString(state)).toBe("?q=swim&onnow=1");
+    expect(hrefWith("/", state, { q: "yoga" })).toBe("/?q=yoga");
+    expect(hrefWith("/", state, { onNow: false })).toBe("/?q=swim");
+    // Collapsing a day leaves it open.
+    expect(withCollapsed("/?onnow=1", "2026-11-17", true)).toBe("/?collapsed=2026-11-17&onnow=1");
   });
 
   it("reads collapsed days: valid dates only, sorted, at most MAX_COLLAPSED", () => {

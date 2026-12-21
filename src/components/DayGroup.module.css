@@ -69,13 +69,66 @@
   color: var(--few);
 }
 
-/* "● 3 on now" at the right of Today's heading, in the cards' "On now" amber. */
+/* "● 14 on now … Show": one row in the cards' shape, for the sessions folded away. */
+.onNowRow {
+  margin: 10px 0 0;
+  font-size: 1rem;
+}
+
 .onNow {
-  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 var(--space);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  /* The cards' "On now" amber. */
   color: var(--few);
-  font-size: 0.875rem;
   font-weight: 700;
-  white-space: nowrap;
+  text-decoration: none;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Right when closed, down when open, like the day's own. */
+.toggle .chevron {
+  border-color: currentColor;
+}
+
+.onNow[aria-expanded="false"] .chevron {
+  margin-top: 0;
+  transform: rotate(-45deg);
+}
+
+@media (hover: hover) {
+  .onNow:hover {
+    border-color: var(--accent);
+  }
+}
+
+/* "Afternoon": quieter than the day, and nearer the cards it names than the ones above. */
+.part {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.heading + .part {
+  margin-top: 12px;
+}
+
+.part + .list {
+  margin-top: 8px;
 }
 
 /* Points down when open, right when collapsed. */

@@ -1,4 +1,5 @@
 import type { LocalDateTime } from "@/lib/activenet/types";
+import { wellUnderWay } from "@/lib/format";
 import { matchesTerms, parseQuery } from "./search-words";
 import { fitsAge, type Session, type SessionType } from "./session";
 
@@ -76,6 +77,38 @@ export function filterSessions(
 
 /** A session's date, "YYYY-MM-DD" (Toronto time). */
 export const dayOf = (session: Session) => session.start.slice(0, 10);
+
+/** Fewer than this under way stay in the list: a row that hides one card isn't worth the tap. */
+const FOLD_FROM = 3;
+
+/**
+ * Takes sessions well under way out of the list, so Today opens with what someone can still
+ * get to. `onNow` has the most time left first; empty when there are too few to fold, or when
+ * nothing else is left today (they stay in `rest`, so Today never looks empty).
+ */
+export function foldOnNow(
+  sessions: readonly Session[],
+  now: LocalDateTime,
+): { onNow: Session[]; rest: readonly Session[] } {
+  const onNow = sessions.filter((s) => wellUnderWay(s.start, s.end, now));
+  if (onNow.length < FOLD_FROM) return { onNow: [], rest: sessions };
+  const rest = sessions.filter((s) => !wellUnderWay(s.start, s.end, now));
+  if (!rest.some((s) => dayOf(s) === now.slice(0, 10))) return { onNow: [], rest: sessions };
+  onNow.sort((a, b) => (a.end > b.end ? -1 : a.end < b.end ? 1 : 0));
+  return { onNow, rest };
+}
+
+/** Consecutive sessions of one part of the day. Input should be sorted. */
+export function dayParts(sessions: readonly Session[]): { part: TimeOfDay; sessions: Session[] }[] {
+  const parts: { part: TimeOfDay; sessions: Session[] }[] = [];
+  for (const session of sessions) {
+    const part = timeOfDay(session.start);
+    const last = parts.at(-1);
+    if (last?.part === part) last.sessions.push(session);
+    else parts.push({ part, sessions: [session] });
+  }
+  return parts;
+}
 
 export interface PageDay {
   /** "YYYY-MM-DD" */

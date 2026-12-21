@@ -233,6 +233,13 @@ li:nth-child(n + 6) > .card,
   font-weight: 700;
 }
 
+/* "On now · until 12:30 PM" on one line beside the pill on a 320px phone. */
+@media (max-width: 359.98px) {
+  .soon {
+    font-size: 0.875rem;
+  }
+}
+
 .soon[data-tone="now"] {
   color: var(--few);
 }
