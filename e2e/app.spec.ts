@@ -112,6 +112,15 @@ test("the filters in use show as pills that each remove their filter", async ({
   await expect(filters.getByRole("checkbox", { name: /Evening/ })).toBeChecked();
 });
 
+test("a misspelled search offers the right spelling", async ({ page }) => {
+  await page.goto("/?q=pickelball");
+  await expect(page.getByText("No upcoming sessions match.")).toBeVisible();
+  await page.getByRole("link", { name: "pickleball", exact: true }).click();
+  await expect(page).toHaveURL(/\/\?q=pickleball$/);
+  await expect(page.getByRole("searchbox")).toHaveValue("pickleball");
+  await expect(page.getByRole("article").first()).toContainText("Pickleball");
+});
+
 test("with no matches, it suggests changing only the filters in use", async ({ page }) => {
   await page.goto("/?q=zzzz&from=2030-01-01&to=2030-01-01");
   await expect(page.getByText("No upcoming sessions match.")).toBeVisible();

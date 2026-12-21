@@ -1,4 +1,5 @@
 import type { LocalDateTime } from "@/lib/activenet/types";
+import { matchesTerms, parseQuery } from "./search-words";
 import { fitsAge, type Session, type SessionType } from "./session";
 
 export type TimeOfDay = "morning" | "afternoon" | "evening";
@@ -11,7 +12,7 @@ export const TIME_OF_DAY_HOURS: Record<TimeOfDay, [from: number, to: number]> = 
 };
 
 export interface SessionFilters {
-  /** Free text; every word must appear in the title, centre or room. */
+  /** Free text; every word (or an everyday word for it, see search-words.ts) must match the title, centre, room or ages. */
   q?: string;
   type?: SessionType;
   centreIds?: readonly number[];
@@ -53,7 +54,7 @@ export function filterSessions(
   filters: SessionFilters,
   now: LocalDateTime,
 ): Session[] {
-  const words = filters.q ? foldText(filters.q).split(" ").filter(Boolean) : [];
+  const terms = filters.q ? parseQuery(filters.q) : [];
   const centres = filters.centreIds?.length ? new Set(filters.centreIds) : null;
   const times = filters.timesOfDay?.length ? new Set(filters.timesOfDay) : null;
 
@@ -66,7 +67,7 @@ export function filterSessions(
     if (filters.from && day < filters.from) return false;
     if (filters.to && day > filters.to) return false;
     if (times && !times.has(timeOfDay(s.start))) return false;
-    if (words.length > 0 && !words.every((w) => s.searchText.includes(w))) return false;
+    if (!matchesTerms(s, terms)) return false;
     // Last: it runs the title's regexes, the costliest test here.
     if (filters.age !== undefined && !fitsAge(s, filters.age)) return false;
     return true;

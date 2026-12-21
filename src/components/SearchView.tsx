@@ -14,6 +14,7 @@ import {
 } from "@/lib/params";
 import { getAreaSchedule } from "@/lib/schedule";
 import { filterSessions, pageDays } from "@/models/filters";
+import { suggestQuery } from "@/models/search-words";
 import type { Area } from "@/models/session";
 import { CardSkeleton } from "./CardSkeleton";
 import { DayGroup } from "./DayGroup";
@@ -54,6 +55,11 @@ export async function SearchView({
   const now = toTorontoLocal(new Date());
   const matches = filterSessions(sessions, toFilters(state), now);
   const page = pageDays(matches, state.limit, state.collapsed);
+  // Only for an empty result, and only if the other spelling finds something with these filters.
+  const spelling = matches.length === 0 && state.q ? suggestQuery(sessions, state.q) : null;
+  const spelled = spelling
+    ? filterSessions(sessions, toFilters({ ...state, q: spelling }), now).length
+    : 0;
   const relevantFailures = failedCentres.filter(
     (c) => state.centreIds.length === 0 || state.centreIds.includes(c.id),
   );
@@ -89,6 +95,13 @@ export async function SearchView({
           <p className={styles.warning} role="alert">
             Couldn&rsquo;t load {relevantFailures.map((c) => c.name).join(", ")} right now. Results
             from {relevantFailures.length === 1 ? "that centre" : "those centres"} may be missing.
+          </p>
+        )}
+
+        {spelling && spelled > 0 && !state.session && (
+          <p>
+            Did you mean <Link href={hrefWith(path, state, { q: spelling })}>{spelling}</Link>?{" "}
+            {spelled.toLocaleString("en-CA")} {spelled === 1 ? "session" : "sessions"}
           </p>
         )}
 

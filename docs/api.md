@@ -46,7 +46,7 @@ Upcoming sessions (those that haven't ended), soonest first.
 
 | Parameter | Example                | Meaning                                                                                                                                                   |
 | --------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `q`       | `pickleball`           | Words that must all appear in the title, centre or room                                                                                                   |
+| `q`       | `pickleball`           | Words that must all match the title, centre, room or ages; everyday words work too (`ping pong`, `kids`)                                                  |
 | `type`    | `enroll`               | `dropin`, `enroll` or `library` (library sessions are only listed with `library`)                                                                         |
 | `centre`  | `290,119`              | Centre ids (or exact names); repeat or comma-separate for several                                                                                         |
 | `day`     | `2026-11-16`           | One day (Toronto)                                                                                                                                         |

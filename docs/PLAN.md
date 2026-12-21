@@ -506,6 +506,13 @@ The popup (and `/activity/{id}`, `/registered/{id}`) answers when, where, can I 
 
 - **Inter Tight** (`--font-display`, loaded with `next/font/google` in `layout.tsx`, so it's served with the site and no request goes to Google; modules use `--font-title`, Inter Tight then the system font) for page titles (`h1`, weight 800, -0.02em), day headings, card times, registered card days and times, and the popup's title (weight 800) and time. Weights 700 and 800 only, to keep the download small; `display: swap`, falling back to the system font. Everything else (body text, filters, chips, buttons) stays the system font, so controls keep their native look.
 
+**Spec: search understands everyday words**
+
+- **Synonyms** (`src/models/search-words.ts`): words the City's titles don't use find what they mean: "swimming" (swim), "skating" (skate and figure skating), "ping pong" (table tennis), "spinning" (cycle), "laps" (lane). The words on the ages pills (Kids, Preschool, Families, All ages), and seniors and teens, also match the session's age group. A plural finds its singular. Every term must still match, except filler ("drop in", "class", "for"…), and no entry finds less than the word did alone. The API's `q` works the same way.
+- **"Did you mean pickleball? 733 sessions"** when nothing matches: each unknown word becomes the closest one in the schedule itself or a synonym (one edit for 4 to 6 letters, two for longer, same first letter), shown only if that finds something with the filters in use. A link, not an automatic search.
+- `/registered` isn't covered: its search runs on the City's site.
+- **Acceptance:** unit (`tests/unit/search-words.test.ts`); e2e: a misspelling offers a link that runs the corrected search.
+
 ## Verification
 
 - `npm run format:check && npm run lint && npm run typecheck && npm test && npm run build` pass (CI's `check` job runs all of them, Prettier included).
