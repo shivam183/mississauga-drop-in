@@ -69,7 +69,7 @@
   color: var(--few);
 }
 
-/* "● 14 on now … Show": one row in the cards' shape, for the sessions folded away. */
+/* "● 14 sessions on now … Show": one row in the cards' shape, for the sessions folded away. */
 .onNowRow {
   margin: 10px 0 0;
   font-size: 1rem;

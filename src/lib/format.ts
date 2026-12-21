@@ -145,8 +145,7 @@ export const wellUnderWay = (start: LocalDateTime, end: LocalDateTime, now: Loca
   start <= now && now < end && minutesBetween(start, now) > JUST_STARTED_MIN;
 
 /**
- * "Just started", "On now · until 3:00 PM" (a clock time, so it stays true on a page left
- * open) or "Starts in 25 min" (within the hour) with its tone, or null.
+ * "Just started", "On now" or "Starts in 25 min" (within the hour) with its tone, or null.
  */
 export function startsLabel(
   start: LocalDateTime,
@@ -155,10 +154,7 @@ export function startsLabel(
 ): { text: string; tone: StartsTone } | null {
   if (start <= now) {
     if (now >= end) return null;
-    const text = wellUnderWay(start, end, now)
-      ? `On now · until ${formatTime(end)}`
-      : "Just started";
-    return { text, tone: "now" };
+    return { text: wellUnderWay(start, end, now) ? "On now" : "Just started", tone: "now" };
   }
   const minutes = Math.ceil(minutesBetween(now, start));
   if (minutes > 60) return null;

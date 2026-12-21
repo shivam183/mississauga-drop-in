@@ -33,11 +33,14 @@ export function DayGroup({
   group,
   now,
   onNow,
+  nameParts,
 }: {
   group: PageDay;
   /** Toronto time, "YYYY-MM-DD HH:mm:ss". */
   now: LocalDateTime;
   onNow?: OnNow;
+  /** Head each part of the day "Morning", "Afternoon", "Evening". */
+  nameParts: boolean;
 }) {
   const today = now.slice(0, 10);
   const id = `day-${group.date}`;
@@ -49,8 +52,8 @@ export function DayGroup({
   const weekend = [0, 6].includes(weekday(group.date));
   const band = lead === "Today" ? styles.today : weekend ? styles.weekend : "";
   const parts = dayParts(group.sessions);
-  // One part needs no name, unless the open on-now cards above would run into it.
-  const named = parts.length > 1 || !!onNow?.sessions;
+  // The open on-now cards would run into the first part without its name.
+  const named = nameParts || !!onNow?.sessions;
   return (
     <section className={styles.group} aria-labelledby={id}>
       <DayDetails
@@ -102,7 +105,7 @@ export function DayGroup({
                   >
                     <span>
                       <span className="live-dot" data-pulse="" aria-hidden="true" />
-                      {onNow.count} on now
+                      {onNow.count} sessions on now
                     </span>
                     <span className={styles.toggle}>
                       <LinkPending />

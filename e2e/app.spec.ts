@@ -626,7 +626,7 @@ test("a card's centre is plain text; the popup's More at link goes to the centre
   // It used to add the centre to the filter, which only a hover tooltip said.
   await expect(card.getByText("Burnhamthorpe Community Centre", { exact: true })).toBeVisible();
   await expect(card.getByRole("link", { name: /Community Centre/ })).toHaveCount(0);
-  await card.getByRole("heading", { level: 3 }).getByRole("link").click();
+  await card.getByRole("heading").getByRole("link").click();
   const more = page.getByRole("dialog").getByRole("link", { name: /^More at Burnhamthorpe/ });
   await expect(more).toHaveAttribute("href", /\/centres\/burnhamthorpe-community-centre$/);
 });

@@ -116,6 +116,8 @@ export async function SearchView({
             key={group.date}
             group={group}
             now={now}
+            // Filtered to one part of the day, every day would say the same.
+            nameParts={state.times.length !== 1}
             onNow={
               onNow.length > 0 && group.date === now.slice(0, 10)
                 ? {

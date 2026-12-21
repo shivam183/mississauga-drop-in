@@ -29,7 +29,7 @@ export interface SearchState {
   session: string | null;
   /** Days ("YYYY-MM-DD") whose sessions are hidden and don't count toward `limit`. */
   collapsed: string[];
-  /** Today's "14 on now" row is open (?onnow=1). */
+  /** Today's "14 sessions on now" row is open (?onnow=1). */
   onNow: boolean;
 }
 

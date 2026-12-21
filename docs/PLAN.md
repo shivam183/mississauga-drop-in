@@ -126,7 +126,7 @@ Dependabot (`dependabot.yml`) uses Conventional Commit prefixes (`fix(deps)`, `c
 - Results are grouped under sticky day headers ("Today · Sat Nov 14").
 - **Phone:** filters sit in a bottom sheet behind a "Filters" button. Desktop shows them in a sidebar.
 - **Filters:** activity chips (Pickleball, Swim…) above the list; type (Drop-in or Enroll online) is in the filter sheet.
-- **Time labels:** a session says **Just started** for its first 10 minutes, then **On now · until 3:00 PM** (both amber; a clock time, so it stays true on a page left open); one starting within the hour says **Starts in N min** (green at 15 min or less, blue up to 60). Worked out when the page renders, so it can be a few minutes stale if the page sits open.
+- **Time labels:** a session says **Just started** for its first 10 minutes, then **On now** (both amber; the end is in the card's time just above); one starting within the hour says **Starts in N min** (green at 15 min or less, blue up to 60). Worked out when the page renders, so it can be a few minutes stale if the page sits open.
 - **Share:** each card has a share icon. Phones open the share sheet; elsewhere it copies the same text. The message is one detail per line (title, day and time, centre, link), and the link (`/?session=<id>`) opens exactly that session.
 - Times are always shown in Toronto time, in full at both ends ("6:00 PM – 8:00 PM", "10:45 AM – 12:45 PM"; single times "7:00 PM"). In the display face the longest, about 179px, fits the card's time column from 340px up (230px at 375px); below 340px card times drop to 1.25rem so they stay on one line on a 320px phone. (They used to drop ":00" and the first am/pm, from when the time shared its row with the badge.)
 - There is no horizontal scrolling at 360px width.
@@ -510,9 +510,9 @@ The popup (and `/activity/{id}`, `/registered/{id}`) answers when, where, can I 
 
 At 10 AM on a weekday 27 to 29 sessions are under way, so Today used to open with several screens of cards people had mostly missed.
 
-- **On-now row:** sessions that began more than 10 minutes ago fold into one "● 14 on now · Show" row at the top of Today (`foldOnNow`), once there are 3 or more; one or two stay as cards. The count is of everything that matches, not just what's loaded. If nothing else is left today they all stay as cards, so Today never looks empty. A shared session is never folded.
+- **On-now row:** sessions that began more than 10 minutes ago fold into one "● 14 sessions on now · Show" row at the top of Today (`foldOnNow`), once there are 3 or more; one or two stay as cards. The count is of everything that matches, not just what's loaded. If nothing else is left today they all stay as cards, so Today never looks empty. A shared session is never folded.
 - **Opening it** is a link (`?onnow=1`): the server sends its cards only then, since 50 cards on a page drops Lighthouse below 90. Most time left first. They don't use up the 30-session page. Show more and collapsing a day keep it open; a new search or filter closes it.
-- **Morning, Afternoon, Evening** (the time-of-day filter's hours) head each part of a day, when a day shows more than one or the row is open. Card names are then h4, under those h3s.
+- **Morning, Afternoon, Evening** (the time-of-day filter's hours) head each part of every day, even one with a single part loaded: tomorrow's preview is often all morning, and a heading that came and went with what's loaded looked broken. Left out only when one time of day is filtered. Card names are then h4, under those h3s. They don't collapse: the day already does, and the time-of-day filter hides the other parts.
 - Applies to `/`, `/library`, and the activity and centre pages; not to `/registered` or the API.
 - **Acceptance:** unit: `foldOnNow`, `dayParts`, the labels, `onnow` in the URL. Checked in Chromium at 320, 390 and 1280px. Not in e2e: the row depends on the time of day.
 

@@ -50,7 +50,7 @@ export function SessionCard({
   const { book } = session;
   return (
     <article className={styles.card} aria-label={`${title}, ${time}`}>
-      {/* Two columns. Left: the time and "On now · until…", then the name. Right: how you get in (a
+      {/* Two columns. Left: the time and "On now", then the name. Right: how you get in (a
           Drop-in pill, live spots for enroll sessions, or a Library pill: only most library
           programs are first come, first served, so it does not say how), the ages right under
           it. With no ages the name takes the full width. No Share here; the popup has it. */}
