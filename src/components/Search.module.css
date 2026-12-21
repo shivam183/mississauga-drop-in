@@ -100,6 +100,16 @@
   min-width: 0;
 }
 
+/* A magnifying glass inside the left edge of the box; clicks go through to the input. */
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
 /* "Searching…" sits inside the right edge of the box. */
 .searchStatus {
   position: absolute;
@@ -145,7 +155,8 @@
 .searchInput {
   width: 100%;
   min-height: 48px;
-  padding: 10px 88px 10px 14px;
+  /* 42px on the left: room for the magnifying glass (.searchIcon). */
+  padding: 10px 88px 10px 42px;
   border: 1px solid var(--field-border);
   border-radius: var(--radius);
   background: var(--bg);
