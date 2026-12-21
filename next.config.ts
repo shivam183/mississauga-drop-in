@@ -30,6 +30,9 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // The Dockerfile sets it: a small server.js with only the files it needs. Vercel and
+  // Forkrail make their own output, and `next start` can't run this one.
+  output: process.env.SELF_HOSTED ? "standalone" : undefined,
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

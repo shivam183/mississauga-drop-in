@@ -141,8 +141,13 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
             </p>
           </div>
         </footer>
-        <Analytics />
-        <SpeedInsights />
+        {/* Their scripts exist only on Vercel and Forkrail. */}
+        {!process.env.SELF_HOSTED && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
       </body>
     </html>
   );

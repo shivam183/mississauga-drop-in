@@ -1,0 +1,19 @@
+# Everything the build doesn't need, and anything private.
+.git
+.github
+.impeccable
+.next
+.env*
+.vercel
+.claude
+node_modules
+coverage
+deploy
+docs
+e2e
+tests
+test-results
+playwright-report
+blob-report
+*.tsbuildinfo
+*.md

@@ -59,6 +59,13 @@ Answered in Phase 1 (see `docs/data-source.md`):
 - **Tooling:** Vitest, ESLint and Prettier, Node 22.
 - **Hosting:** Vercel (free Hobby plan), connected through its GitHub integration. Every PR gets a preview URL, and every merge to `main` deploys to production at https://mississaugadropin.com.
 
+**Planned: our own server, with a backup.** Free hosting limits don't fit the site's traffic, so it can run in Docker on our own server, with a hosted copy (Forkrail, or Vercel) as the backup. Setup: [`deploy/README.md`](../deploy/README.md). Keep the server's addresses, and what else it runs, out of this public repository.
+
+- **The site:** a standalone Next.js server in Docker (`SELF_HOSTED=1` at build). Its own memory is the only cache it needs: one server, always on.
+- **Kept apart:** the site and its tunnel have their own network, publish no ports, and are blocked from the private network and the server itself.
+- **Failover:** a Worker tries the main server and uses the backup on a gateway error or after 5 seconds (35 for `/api/`), then skips the main server for 30 seconds. The app's own errors aren't failures. It checks the main server every 5 minutes and sends one message when it goes down and one when it's back.
+- **Acceptance:** unit: `failover.test.ts`. The browser suite passes through the Worker, and stopping the site's server switches to the backup.
+
 ### Hosting limits
 
 The Hobby plan includes **1M Runtime Cache read units a month** (1 unit = 8 KB read), shared by all projects on the team. Going over isn't billed: the Runtime Cache is paused until the period resets, and the site falls back to server memory and the City's API (an occasional 3–6 s first load on a cold server, more requests to the City).
