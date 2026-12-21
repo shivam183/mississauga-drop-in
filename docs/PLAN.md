@@ -510,10 +510,12 @@ The popup (and `/activity/{id}`, `/registered/{id}`) answers when, where, can I 
 
 A phone's first screen held about 2.3 cards, and every one said "Drop-in".
 
-- **No Drop-in or Library pill on cards.** `/` has no library programs and `/library` has nothing else, so it said the same on every card. Enroll sessions stand out by their spots and button. The popup keeps the type. (Reverses the pill in "Ages under the type or spots pill"; registered cards are unchanged.)
+- **No Drop-in or Library pill on cards.** `/` has no library programs and `/library` has nothing else, so it said the same on every card. Enroll sessions stand out by their spots and button. The popup keeps the type. (Reverses the pill in "Ages under the type or spots pill".)
 - **"Starts in 12 min" and "On now" share the time's line**, wrapping under it only where it doesn't fit (320px, or beside an enroll card's spots). The ages sit at the right of the name; on enroll cards they stay under the spots.
 - **Rooms:** `shortRoom` drops the rooms one entry already covers ("Gym A, Gym A,B, Gym B" is "Gym A,B"). It never guesses: "Gym A, Gym B" stays. The popup has the City's full list.
 - **A row on wide cards** (a container query, from 560px, or 680px for enroll cards): time, then name and place, then ages or spots and Enroll. The room sits beside the centre.
+- **Registered programs get the row too** (days, time and dates; name and centre; spots, ages and Enroll). Phones keep their layout.
+- **Enroll goes at the right of the row**, not on a line of its own: that made each card taller, and full-width blue bars drew the eye from the names. On phones it keeps its full-width line.
 - The loading placeholder has the same shapes.
 - **Acceptance:** unit: `shortRoom`. e2e: no type pill on drop-in or library cards. Checked by eye at 320, 390, 1024 and 1280px, light and dark.
 

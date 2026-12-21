@@ -96,23 +96,6 @@ li:nth-child(n + 6) > .card,
   }
 }
 
-/*
- * A registered card's top row, two columns, both top-aligned: days, time and dates on the
- * left; spots, then the ages under them, on the right. The left gives way (a long list of
- * days wraps), so the right column never drops under it. Three lines on the left are as tall
- * as the two pills, so no gap opens. (Session cards use .grid, below.)
- */
-.status {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.whenBlock {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
 .facts {
   flex: none;
   display: flex;
@@ -153,6 +136,16 @@ li:nth-child(n + 6) > .card,
     "enroll enroll";
 }
 
+/* A registered program: days, time and dates are as tall as the spots and ages, so the name
+   gets the full width under them. */
+.grid[data-program] {
+  grid-template-areas:
+    "when facts"
+    "title title"
+    "place place"
+    "enroll enroll";
+}
+
 /* No ages: the name takes the full width. */
 .grid:not(:has(> .facts)) {
   grid-template-areas:
@@ -167,6 +160,11 @@ li:nth-child(n + 6) > .card,
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: 10px;
+}
+
+.grid[data-program] > .when {
+  display: block;
+  align-self: start;
 }
 
 .grid > .facts {
