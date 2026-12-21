@@ -3,6 +3,9 @@
 /* "Mon, Tue, Wed" over "9:00 AM – 4:00 PM", a step below a session card's time. */
 .when {
   margin: 0;
+  /* The display face (globals.css). */
+  font-family: var(--font-title);
+  letter-spacing: -0.01em;
   font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.3;

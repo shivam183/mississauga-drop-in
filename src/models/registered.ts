@@ -50,15 +50,13 @@ const text = (value: unknown) =>
 const isoDate = (value: unknown) =>
   typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
 
-/** "6:30 PM - 7:30 PM" -> "6:30 – 7:30 PM"; "11:00 AM - Noon" -> "11 AM – 12 PM" (no ":00", as formatTimeRange). */
+/** "6:30 PM - 7:30 PM" -> "6:30 PM – 7:30 PM"; "11:00 AM - Noon" -> "11:00 AM – 12:00 PM" (as formatTimeRange). */
 export function formatCityTimeRange(raw: string): string {
   const [a, b] = text(raw)
     .replace(/\bNoon\b/i, "12:00 PM")
-    .replace(/:00\b/g, "")
     .split(/\s+-\s+/);
   if (!a || !b) return text(raw);
-  const sameHalf = a.slice(-2) === b.slice(-2);
-  return `${sameHalf ? a.slice(0, -3) : a} – ${b}`;
+  return `${a} – ${b}`;
 }
 
 /** "2027-01-04", "2027-03-08" -> "Jan 4 – Mar 8"; one date when they match or there's no end. */

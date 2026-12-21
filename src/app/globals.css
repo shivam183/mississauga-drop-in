@@ -47,6 +47,8 @@
   /* Buy Me a Coffee's yellow: the header pill, and the bubble's wash and border. */
   --coffee: #ffdd00;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Titles and times: Inter Tight (--font-display, set on <html> in layout.tsx), the system font until it loads. */
+  --font-title: var(--font-display), var(--font);
   /* The light band that sweeps across loading placeholders. */
   --shimmer: rgb(255 255 255 / 0.7);
 }
@@ -188,7 +190,14 @@ p {
   text-wrap: pretty;
 }
 
+/*
+ * The display face (--font-title), set tight: page titles here; day headings, times and
+ * popup titles in their modules. Body text stays system.
+ */
 h1 {
+  font-family: var(--font-title);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   font-size: 1.5rem;
   line-height: 1.2;
   margin: 0 0 0.5rem;

@@ -41,10 +41,8 @@ test("results are grouped by day and lead with time and centre", async ({ page }
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 2, name: /^Tomorrow · / })).toBeVisible();
   const card = page.getByRole("article").first();
-  // No ":00" on the hour: "7 – 9 PM", "7:30 – 9 PM", "10 AM – 12:30 PM".
-  await expect(card.locator("time")).toHaveText(
-    /^\d{1,2}(:\d{2})?( [AP]M)? – \d{1,2}(:\d{2})? [AP]M$/,
-  );
+  // Both ends in full: "6:00 PM – 8:00 PM".
+  await expect(card.locator("time")).toHaveText(/^\d{1,2}:\d{2} [AP]M – \d{1,2}:\d{2} [AP]M$/);
   await expect(card.getByText("Burnhamthorpe Community Centre", { exact: true })).toBeVisible();
 });
 
@@ -963,11 +961,9 @@ test.describe("details popup", () => {
     await title.click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("heading", { name })).toBeVisible();
-    // The card's "Today · 3:30 – 5 PM" as the box lays it out: the day, then the time.
+    // The card's "Today · 3:30 PM – 5:00 PM" as the box lays it out: the day, then the time.
     await expect(dialog.getByText(/^(Today|Tomorrow|\w{3} \w{3} \d+)$/)).toBeVisible();
-    await expect(
-      dialog.getByText(/^\d{1,2}(:\d{2})?( [AP]M)? – \d{1,2}(:\d{2})? [AP]M$/),
-    ).toBeVisible();
+    await expect(dialog.getByText(/^\d{1,2}:\d{2} [AP]M – \d{1,2}:\d{2} [AP]M$/)).toBeVisible();
     await expect(dialog.getByText("About", { exact: true })).toHaveCount(0);
     release();
     await expect(dialog.getByText("About", { exact: true })).toBeVisible();
@@ -1554,7 +1550,7 @@ test.describe("registered programs", () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/registered$/);
     const cards = page.getByRole("article");
     const open = cards.nth(0);
-    await expect(open.getByText("Sat 8:30 – 9 AM", { exact: true })).toBeVisible();
+    await expect(open.getByText("Sat 8:30 AM – 9:00 AM", { exact: true })).toBeVisible();
     await expect(open.getByText("Sep 26 – Dec 12", { exact: true })).toBeVisible();
     await expect(open.getByText(/\$\d/)).toHaveCount(0); // the price varies, so it is only in the popup
     // No Share (the popup has it); spots beside the days, ages right under the spots.
@@ -1729,7 +1725,7 @@ test.describe("registered programs", () => {
     // dates, which differ in the mock) small and its time large.
     await expect(dialog.getByText(/\s·\s\d+\sclasses$/)).toBeVisible(); // non-breaking spaces
     await expect(dialog.getByText("Sat · Sep 26 – Dec 12", { exact: true })).toBeVisible();
-    await expect(dialog.getByText("8:30 – 9 AM", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("8:30 AM – 9:00 AM", { exact: true })).toBeVisible();
     await expect(dialog.getByText("Non-resident")).toBeVisible();
     await expect(dialog.getByText("$298.00")).toBeVisible();
     await expect(dialog.getByRole("link", { name: /Enroll now/ })).toBeVisible();
