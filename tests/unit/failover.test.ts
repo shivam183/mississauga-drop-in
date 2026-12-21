@@ -22,8 +22,9 @@ beforeEach(() => {
   vi.stubGlobal("fetch", (input: Request | string, init?: RequestInit) => {
     const request = new Request(input, init);
     asked.push(request);
+    const { origin } = new URL(request.url);
     const reply = Promise.resolve().then(
-      request.url.startsWith(PRIMARY) ? primary : request.url.startsWith(BACKUP) ? backup : alert,
+      origin === PRIMARY ? primary : origin === BACKUP ? backup : alert,
     );
     return new Promise((resolve, reject) => {
       init?.signal?.addEventListener("abort", () => reject(new Error("timed out")));
