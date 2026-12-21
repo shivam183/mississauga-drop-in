@@ -49,3 +49,10 @@ next-env.d.ts
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Cloudflare Worker (deploy/failover)
+.wrangler/
+.dev.vars*
+
+# the commit a server was built from (deploy/README.md)
+/COMMIT

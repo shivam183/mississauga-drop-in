@@ -1,0 +1,14 @@
+{
+  "name": "mississauga-drop-in-failover",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  // A test address only. The site moves here when a route for mississaugadropin.com/* is
+  // added (deploy/README.md, step 5), so deploying this can't take the site over by itself.
+  "workers_dev": true,
+  "vars": {
+    // PRIMARY_ORIGIN, the tunnel's address, is a secret: this repository is public.
+    "BACKUP_ORIGIN": "https://mississauga-drop-in.forkrail.app",
+  },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true },
+}
