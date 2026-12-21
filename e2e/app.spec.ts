@@ -284,13 +284,17 @@ test(
     await expect(page.getByRole("button", { name: "Search", exact: true })).toHaveCount(0);
     const box = page.getByRole("searchbox");
     await box.click();
+    // When the search is sent, not when its results are in: that depends on the machine.
+    const sent = page.waitForRequest(/[?&]q=swim\b/).then(() => Date.now());
     await box.pressSequentially("swim", { delay: 50 });
+    const typed = Date.now();
 
     // Not on every keystroke…
     expect(page.url()).not.toMatch(/[?&]q=/);
 
     // …but as soon as typing pauses. Other filters are kept.
-    await expect(page).toHaveURL(/[?&]q=swim\b/, { timeout: 1500 });
+    expect((await sent) - typed).toBeLessThan(1500);
+    await expect(page).toHaveURL(/[?&]q=swim\b/);
     await expect(page).toHaveURL(/[?&]type=dropin\b/);
     await expect(page.getByRole("article").first()).toContainText(/swim/i);
     await expect(box).toBeFocused();
@@ -302,10 +306,12 @@ test("Enter searches straight away", ANY_SIZE, async ({ page }) => {
   await page.goto("/");
   const box = page.getByRole("searchbox");
   await box.fill("pickleball");
+  // When the search is sent, as above.
+  const sent = page.waitForRequest(/[?&]q=pickleball\b/).then(() => Date.now());
   const started = Date.now();
   await box.press("Enter");
+  expect((await sent) - started).toBeLessThan(1500);
   await expect(page).toHaveURL(/[?&]q=pickleball\b/);
-  expect(Date.now() - started).toBeLessThan(1500);
 
   // Clearing the box shows everything again.
   await box.fill("");
@@ -1554,7 +1560,7 @@ test.describe("registered programs", () => {
 
   test("cards are compact: time with spots and ages, dates, name, no price or Share, Enroll at the bottom", async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.goto("/registered");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/registered$/);
     const cards = page.getByRole("article");
@@ -1562,7 +1568,8 @@ test.describe("registered programs", () => {
     await expect(open.getByText("Sat 8:30 AM – 9:00 AM", { exact: true })).toBeVisible();
     await expect(open.getByText("Sep 26 – Dec 12", { exact: true })).toBeVisible();
     await expect(open.getByText(/\$\d/)).toHaveCount(0); // the price varies, so it is only in the popup
-    // No Share (the popup has it); spots beside the days, ages right under the spots.
+    // No Share (the popup has it); spots beside the days, ages right under the spots
+    // (before them in the row a wide card is).
     await expect(open.getByRole("button", { name: /^Share / })).toHaveCount(0);
     const pill = open.getByText("12 openings", { exact: true });
     await expect(pill).toBeVisible();
@@ -1570,15 +1577,21 @@ test.describe("registered programs", () => {
     const spotsBox = (await pill.boundingBox())!;
     expect(Math.abs(spotsBox.y - top.y)).toBeLessThan(8);
     const agesBox = (await open.getByText(/^Ages /).boundingBox())!;
-    expect(agesBox.y).toBeGreaterThan(spotsBox.y + spotsBox.height - 1);
-    expect(Math.abs(agesBox.x + agesBox.width - (spotsBox.x + spotsBox.width))).toBeLessThan(16);
+    const phone = isPhone(testInfo.project.name);
+    if (phone) {
+      expect(agesBox.y).toBeGreaterThan(spotsBox.y + spotsBox.height - 1);
+      expect(Math.abs(agesBox.x + agesBox.width - (spotsBox.x + spotsBox.width))).toBeLessThan(16);
+    } else {
+      expect(agesBox.x + agesBox.width).toBeLessThan(spotsBox.x);
+    }
     await expect(open.getByRole("heading", { level: 3 })).not.toContainText(/Ages /);
     const enroll = open.getByRole("link", { name: /Enroll now/ });
     await expect(enroll).toHaveAttribute("href", /\/activity\/search\/enroll\/158821\b/);
-    // At the bottom of the card, full width.
+    // At the bottom of the card: full width on a phone, at the right on a wide card.
     const [card, button] = [(await open.boundingBox())!, (await enroll.boundingBox())!];
     expect(card.y + card.height - (button.y + button.height)).toBeLessThan(24);
-    expect(button.width).toBeGreaterThan(Math.min(card.width - 48, 340));
+    if (phone) expect(button.width).toBeGreaterThan(card.width - 48);
+    else expect(button.x).toBeGreaterThan(card.x + card.width / 2);
     await expect(cards.nth(1).getByText("Full", { exact: true })).toBeVisible();
     await expect(cards.nth(1).getByRole("link", { name: /Enroll/ })).toHaveCount(0);
     await expect(cards.nth(2).getByText(/^Opens /)).toBeVisible();
