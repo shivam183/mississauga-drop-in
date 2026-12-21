@@ -1,14 +1,13 @@
 import type { LocalDateTime } from "@/lib/activenet/types";
-import { displayTitle, formatTimeRange, sessionWhen, startsLabel } from "@/lib/format";
+import { displayTitle, formatTimeRange, sessionWhen, shortRoom, startsLabel } from "@/lib/format";
 import { iconFor, iconTint } from "@/models/activities";
 import { type Audience, audienceLabel, type Session } from "@/models/session";
 import { BOOK_ICON, PIN_ICON, TextIcon } from "./ButtonIcon";
 import { DetailsLink } from "./DetailsPreview";
 import { CardSpots, EnrollPanel } from "./EnrollPanel";
 import styles from "./SessionCard.module.css";
-import { TypeBadge } from "./TypeBadge";
 
-/** "Ages 18+", "Preschool": who it's for, tinted by group. Under the type or spots pill on every card. */
+/** "Ages 18+", "Preschool": who it's for, tinted by group. At the right of every card, under any spots. */
 export function AgesPill({ label, tone }: { label: string; tone: Audience | null }) {
   return (
     <p className={styles.ages} data-tone={tone ?? undefined}>
@@ -49,13 +48,12 @@ export function SessionCard({
   const ages = audienceLabel(session);
   const { book } = session;
   return (
-    <article className={styles.card} aria-label={`${title}, ${time}`}>
-      {/* Two columns. Left: the time and "On now", then the name. Right: how you get in (a
-          Drop-in pill, live spots for enroll sessions, or a Library pill: only most library
-          programs are first come, first served, so it does not say how), the ages right under
-          it. With no ages the name takes the full width. No Share here; the popup has it. */}
-      <div className={styles.grid}>
-        <div className={styles.whenBlock}>
+    <article className={`${styles.card} ${styles.session}`} aria-label={`${title}, ${time}`}>
+      {/* No Drop-in or Library pill: every card in a list would say the same (the popup says
+          it). Only enroll sessions differ, and their spots and button show it. No Share or
+          Add to calendar here either; the popup has them. */}
+      <div className={styles.grid} data-enroll={session.type === "enroll" || undefined}>
+        <div className={styles.when}>
           <p className={styles.time}>
             <time dateTime={session.start.replace(" ", "T")}>{time}</time>
           </p>
@@ -66,14 +64,12 @@ export function SessionCard({
             </p>
           )}
         </div>
-        <div className={styles.facts}>
-          {session.type === "enroll" ? (
-            <CardSpots activityId={session.activityId} />
-          ) : (
-            <TypeBadge type={session.type} className={styles.typeBadge} />
-          )}
-          {ages && <AgesPill label={ages} tone={session.audience} />}
-        </div>
+        {(session.type === "enroll" || ages) && (
+          <div className={styles.facts}>
+            {session.type === "enroll" && <CardSpots activityId={session.activityId} />}
+            {ages && <AgesPill label={ages} tone={session.audience} />}
+          </div>
+        )}
         <Heading className={styles.title}>
           {icon && (
             <span aria-hidden="true" className={styles.icon} data-tint={iconTint(icon)}>
@@ -95,40 +91,43 @@ export function SessionCard({
             {title}
           </DetailsLink>
         </Heading>
-      </div>
-      {/* No Add to calendar here: it's in the details popup, so the card stays uncluttered. */}
-      {book && (
-        <p className={`${styles.where} ${styles.book}`}>
-          <span aria-hidden="true">
-            <TextIcon d={BOOK_ICON} />
-          </span>
-          <span className={styles.whereText}>
-            <BookTitle book={book} />
-          </span>
-        </p>
-      )}
-      <p className={styles.where}>
-        <span aria-hidden="true">
-          <TextIcon d={PIN_ICON} />
-        </span>
-        {/* One column beside the pin, so every line (a wrapped name, the room) lines up. */}
-        <span className={styles.whereText}>
-          {/* Plain text: a tap opens the details like the rest of the card. It used to add
-              the centre to the filter, which only a hover tooltip said; the popup's
-              "More at …" link goes to the centre's sessions instead. */}
-          <span className={styles.centre}>{session.centreName}</span>
-          {/* The room on its own line under the centre's name, so it never splits after a "·". */}
-          {session.facility && (
-            <span className={styles.facility}>
-              <span className="visually-hidden">, </span>
-              {session.facility}
-            </span>
+        <div className={styles.place}>
+          {book && (
+            <p className={`${styles.where} ${styles.book}`}>
+              <span aria-hidden="true">
+                <TextIcon d={BOOK_ICON} />
+              </span>
+              <span className={styles.whereText}>
+                <BookTitle book={book} />
+              </span>
+            </p>
           )}
-        </span>
-      </p>
-      {session.type === "enroll" && (
-        <EnrollPanel activityId={session.activityId} cityUrl={session.url} />
-      )}
+          <p className={styles.where}>
+            <span aria-hidden="true">
+              <TextIcon d={PIN_ICON} />
+            </span>
+            {/* One column beside the pin, so every line (a wrapped name, the room) lines up. */}
+            <span className={styles.whereText}>
+              {/* Plain text: a tap opens the details like the rest of the card. It used to add
+                  the centre to the filter, which only a hover tooltip said; the popup's
+                  "More at …" link goes to the centre's sessions instead. */}
+              <span className={styles.centre}>{session.centreName}</span>
+              {/* The popup has the City's full list of rooms. */}
+              {session.facility && (
+                <span className={styles.facility}>
+                  <span className="visually-hidden">, </span>
+                  {shortRoom(session.facility)}
+                </span>
+              )}
+            </span>
+          </p>
+        </div>
+        {session.type === "enroll" && (
+          <div className={styles.enroll}>
+            <EnrollPanel activityId={session.activityId} cityUrl={session.url} />
+          </div>
+        )}
+      </div>
     </article>
   );
 }

@@ -287,6 +287,13 @@
   font-size: 0.9375rem;
 }
 
+/* On one line in a wide session card's right column too (SessionCard's container). */
+@container (min-width: 680px) {
+  .opens {
+    font-size: 0.875rem;
+  }
+}
+
 .opens > .disabled {
   flex: 1;
   min-width: 0;

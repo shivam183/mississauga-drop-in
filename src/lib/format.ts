@@ -160,3 +160,26 @@ export function startsLabel(
   if (minutes > 60) return null;
   return { text: `Starts in ${minutes} min`, tone: minutes <= 15 ? "soon" : "later" };
 }
+
+/**
+ * A room list without the rooms one of its entries already covers: "Gym A, Gym A,B, Gym B"
+ * is "Gym A,B". The City lists a split room as the whole and each part. Anything else is
+ * left as it is: "Gym A, Gym B" has no entry for both.
+ */
+export function shortRoom(facility: string): string {
+  // Between rooms there's a space after the comma; inside one ("A,B") there isn't.
+  const rooms = facility.split(/,\s+/);
+  const words = (room: string) =>
+    room
+      .toLowerCase()
+      .split(/[\s,/()]+/)
+      .filter(Boolean);
+  const whole = rooms.find((room) => {
+    const all = new Set(words(room));
+    // A part's own note, "Harold Kennedy A (S)", doesn't make it another room.
+    return rooms.every(
+      (r) => r === room || words(r.replace(/\(.*?\)/g, "")).every((w) => all.has(w)),
+    );
+  });
+  return whole ?? facility;
+}

@@ -506,6 +506,17 @@ The popup (and `/activity/{id}`, `/registered/{id}`) answers when, where, can I 
 
 - **Inter Tight** (`--font-display`, loaded with `next/font/google` in `layout.tsx`, so it's served with the site and no request goes to Google; modules use `--font-title`, Inter Tight then the system font) for page titles (`h1`, weight 800, -0.02em), day headings, card times, registered card days and times, and the popup's title (weight 800) and time. Weights 700 and 800 only, to keep the download small; `display: swap`, falling back to the system font. Everything else (body text, filters, chips, buttons) stays the system font, so controls keep their native look.
 
+**Spec: simpler cards**
+
+A phone's first screen held about 2.3 cards, and every one said "Drop-in".
+
+- **No Drop-in or Library pill on cards.** `/` has no library programs and `/library` has nothing else, so it said the same on every card. Enroll sessions stand out by their spots and button. The popup keeps the type. (Reverses the pill in "Ages under the type or spots pill"; registered cards are unchanged.)
+- **"Starts in 12 min" and "On now" share the time's line**, wrapping under it only where it doesn't fit (320px, or beside an enroll card's spots). The ages sit at the right of the name; on enroll cards they stay under the spots.
+- **Rooms:** `shortRoom` drops the rooms one entry already covers ("Gym A, Gym A,B, Gym B" is "Gym A,B"). It never guesses: "Gym A, Gym B" stays. The popup has the City's full list.
+- **A row on wide cards** (a container query, from 560px, or 680px for enroll cards): time, then name and place, then ages or spots and Enroll. The room sits beside the centre.
+- The loading placeholder has the same shapes.
+- **Acceptance:** unit: `shortRoom`. e2e: no type pill on drop-in or library cards. Checked by eye at 320, 390, 1024 and 1280px, light and dark.
+
 **Spec: Today leads with what's next**
 
 At 10 AM on a weekday 27 to 29 sessions are under way, so Today used to open with several screens of cards people had mostly missed.

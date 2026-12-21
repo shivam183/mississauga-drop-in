@@ -779,11 +779,11 @@ test("full enroll cards are faded; open ones are plain (the spots pill says it)"
   expect(fullLook.background).toBe(fullLook.surface);
   expect(fullLook.timeColor).toBe(fullLook.muted);
 
-  // Drop-in cards stay plain, with a Drop-in pill where enroll cards show spots.
+  // Drop-in cards stay plain, with no pill saying Drop-in: they all are.
   await page.goto("/?type=dropin");
   const dropIn = page.getByRole("article").first();
   expect((await look(dropIn)).shadow).not.toContain("inset");
-  await expect(dropIn.getByText("Drop-in", { exact: true })).toBeVisible();
+  await expect(dropIn.getByText("Drop-in", { exact: true })).toHaveCount(0);
 });
 
 test("security headers are set, and the CSP doesn't break the page", ANY_SIZE, async ({ page }) => {
@@ -1380,9 +1380,9 @@ test.describe("library programs", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("What’s on at the library");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/library$/);
     const cards = page.getByRole("article");
-    // A Library pill on every card, where drop-in cards say Drop-in; never Drop-in or Enroll here.
-    await expect(cards.first().getByText("Library", { exact: true })).toBeVisible();
-    await expect(cards.getByText(/^(Drop-in|Enroll online)$/)).toHaveCount(0);
+    // No type pill: every card here is a library program (the popup says so).
+    await expect(cards.first()).toBeVisible();
+    await expect(cards.getByText(/^(Library|Drop-in|Enroll online)$/)).toHaveCount(0);
     await expect(cards.first().getByText("Burnhamthorpe Library", { exact: true })).toBeVisible();
     await expect(cards.getByRole("link", { name: /Enroll now/ })).toHaveCount(0);
 
