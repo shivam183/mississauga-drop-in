@@ -66,6 +66,8 @@ Answered in Phase 1 (see `docs/data-source.md`):
 - **Failover (not deployed yet):** a Worker tries the main server and uses the backup on a gateway error or after 5 seconds (35 for `/api/`), then skips the main server for 30 seconds. The app's own errors aren't failures. It checks the main server every 5 minutes and sends one message when it goes down and one when it's back.
 - **Acceptance:** unit: `failover.test.ts`. The browser suite passes through the Worker, and stopping the site's server switches to the backup.
 
+**Automatic deployments are off** (`git.deploymentEnabled` in `vercel.json`, which Vercel and Forkrail both follow) while both hosts are paused, so PRs have no preview, no Lighthouse run and no checks that can only fail. Delete `vercel.json` when they're back: Forkrail about 2027-01-01, Vercel 2027-01-20.
+
 ### Hosting limits
 
 The Hobby plan includes **1M Runtime Cache read units a month** (1 unit = 8 KB read), shared by all projects on the team. Going over isn't billed: the Runtime Cache is paused until the period resets, and the site falls back to server memory and the City's API (an occasional 3–6 s first load on a cold server, more requests to the City).
