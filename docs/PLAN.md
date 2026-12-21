@@ -435,6 +435,7 @@ No visible change. The cards' Drop-in and Library pills are the popup's `TypeBad
 - **44px tap targets** where they were smaller, with no visual change: the Drop-in | Registered | Library tabs reach 4px into the toggle's padding and border (the pill stays 36px, the header 61px); Today | Tomorrow | Weekend | Any day reach 2px into their group's padding; the popup's Share and ✕ reach 4px out (their 8px gap leaves room). The chosen-centre chips in the filters are 44px tall, like the activity chips.
 - **Reduced motion:** the coffee bubble appears and goes in place, for the same 3s, with no pop or shrink.
 - **Wrapping:** headings balance their lines and paragraphs avoid a lone last word (`text-wrap`). An empty search box gives its placeholder the full width (the 88px for "Searching…" and ✕ only once there's text), so "e.g. storytime, chess" fits at 320px.
+- **Search icon:** a muted magnifying glass sits inside the search box's left edge (42px left padding), decorative (`aria-hidden`; the label and `role="search"` name the box) and click-through. `src/components/SearchBox.tsx`.
 - **No "Searching…" for an empty box:** clearing the search (✕ or deleting the text) brings the full list back without a status.
 - **Acceptance:** e2e: after ✕, the status is empty. Tap areas measured in Chromium at 320, 390 and 1280px; checked by eye in light and dark.
 

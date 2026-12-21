@@ -116,6 +116,17 @@ export function SearchBox({
       <label htmlFor="q" className="visually-hidden">
         Search programs, centres or rooms
       </label>
+      {/* Decorative: the label and role="search" already say what the box is. */}
+      <svg
+        className={styles.searchIcon}
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d="M16.5 16.5L21 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
       <input
         ref={input}
         id="q"
