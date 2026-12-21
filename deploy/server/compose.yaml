@@ -1,5 +1,5 @@
 # The site and its Cloudflare Tunnel on the main server. No ports are published: the tunnel
-# connects out. Run firewall.sh too, or these containers can still reach the private network.
+# connects out. Start it with start.sh, or these containers can still reach the private network.
 name: mississauga-drop-in
 
 services:
@@ -9,7 +9,7 @@ services:
       context: ../..
       args:
         COMMIT: ${COMMIT:-local}
-    restart: unless-stopped
+    restart: on-failure # not at boot: start.sh does that, once the firewall is up
     networks: [site]
     dns: [1.1.1.1, 1.0.0.1] # public, as the router's is on the blocked private network
     mem_limit: 2g
@@ -26,7 +26,7 @@ services:
   tunnel:
     image: cloudflare/cloudflared:latest
     command: tunnel --no-autoupdate run
-    restart: unless-stopped
+    restart: on-failure
     environment:
       # From deploy/server/.env (git-ignored). Anyone with it can serve the tunnel's address.
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in deploy/server/.env}

@@ -22,7 +22,8 @@ None of these steps restarts the main server or touches its other containers.
 Get the repository onto the main server, then:
 
 ```sh
-COMMIT=$(git rev-parse HEAD) docker compose -f deploy/server/compose.yaml build web
+git rev-parse HEAD > COMMIT
+docker build --build-arg COMMIT="$(cat COMMIT)" -t mississauga-drop-in:latest .
 ```
 
 ## 2. Create the tunnel
@@ -33,12 +34,10 @@ of your choice, pointing to `http://web:3000`. Copy `deploy/server/.env.example`
 
 ## 3. Close off the private network, then start
 
-The network has to exist for the rules to be checked, so create the containers first:
+[`start.sh`](server/start.sh) adds the rules, then starts the site and the tunnel:
 
 ```sh
-docker compose -f deploy/server/compose.yaml create
-sh deploy/server/firewall.sh
-docker compose -f deploy/server/compose.yaml up -d
+sh deploy/server/start.sh
 ```
 
 Check it. The first must fail and the second must work:
@@ -48,7 +47,8 @@ docker compose -f deploy/server/compose.yaml exec web wget -T 5 -qO- http://<you
 docker compose -f deploy/server/compose.yaml exec web wget -T 5 -qO /dev/null https://example.com
 ```
 
-The rules are lost when the server restarts, so have it run `firewall.sh` at startup, after Docker.
+Have the server run `start.sh` at every boot: the rules don't survive one, and without them the site
+doesn't start.
 
 ## 4. Try the Worker at its test address
 
@@ -78,6 +78,7 @@ To go back, remove the route.
 
 ## Keeping it running
 
+- **Merging doesn't update the server.** Pull, build as in step 1, then run `start.sh` again.
 - **Update both hosts together**, from the same commit. A page open across a switch reloads itself.
 - **The backup is for short outages.** Forkrail's free plan includes 10 GB-hours of function time a
   month, a few hours of traffic. When Vercel is back, change `BACKUP_ORIGIN` to its address.

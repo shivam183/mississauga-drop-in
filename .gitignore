@@ -53,3 +53,6 @@ next-env.d.ts
 # Cloudflare Worker (deploy/failover)
 .wrangler/
 .dev.vars*
+
+# the commit a server was built from (deploy/README.md)
+/COMMIT
