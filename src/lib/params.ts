@@ -29,6 +29,8 @@ export interface SearchState {
   session: string | null;
   /** Days ("YYYY-MM-DD") whose sessions are hidden and don't count toward `limit`. */
   collapsed: string[];
+  /** Today's "14 sessions on now" row is open (?onnow=1). */
+  onNow: boolean;
 }
 
 export const EMPTY_SEARCH: SearchState = {
@@ -42,6 +44,7 @@ export const EMPTY_SEARCH: SearchState = {
   limit: PAGE_SIZE,
   session: null,
   collapsed: [],
+  onNow: false,
 };
 
 /** sessionId's shape: "d", "l" or "e", the activity id, "-", then YYYYMMDDHHmm. */
@@ -115,6 +118,7 @@ export function parseSearchParams(params: RawSearchParams): SearchState {
     collapsed: [...new Set(values(params, "collapsed").filter(isIsoDate))]
       .sort()
       .slice(0, MAX_COLLAPSED),
+    onNow: first(params, "onnow") === "1",
   };
   if (state.from && state.to && state.from > state.to)
     [state.from, state.to] = [state.to, state.from];
@@ -158,17 +162,18 @@ export function toQueryString(state: SearchState): string {
   if (state.limit !== PAGE_SIZE) params.set("limit", String(state.limit));
   if (state.session) params.set("session", state.session);
   if (state.collapsed.length) params.set("collapsed", state.collapsed.join(","));
+  if (state.onNow) params.set("onnow", "1");
   const query = params.toString();
   return query ? `?${query}` : "";
 }
 
 /**
  * Link to `path` with the state changed by `changes`. The result count resets,
- * collapsed days open again, and a shared session ends: any change goes back to
+ * collapsed days open again, the on-now row closes, and a shared session ends: any change goes back to
  * the full list.
  */
 export function hrefWith(path: string, state: SearchState, changes: Partial<SearchState>): string {
-  return `${path}${toQueryString({ ...state, limit: PAGE_SIZE, session: null, collapsed: [], ...changes })}`;
+  return `${path}${toQueryString({ ...state, limit: PAGE_SIZE, session: null, collapsed: [], onNow: false, ...changes })}`;
 }
 
 /**

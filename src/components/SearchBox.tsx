@@ -95,6 +95,7 @@ export function SearchBox({
     params.delete("pages"); // (on /registered)
     params.delete("session"); // and leaves a shared session for the full list
     params.delete("collapsed"); // with every day open, so no new result is hidden
+    params.delete("onnow"); // and the on-now row closed
     const query = params.toString();
     startTransition(() => {
       // To `action`, not this path: a search on /swim moves to the main list.

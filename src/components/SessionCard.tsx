@@ -32,10 +32,13 @@ export function BookTitle({ book }: { book: string }) {
 export function SessionCard({
   session,
   now,
+  heading: Heading = "h3",
 }: {
   session: Session;
   /** Toronto time when the page was rendered, for "On now" / "Starts in". */
   now: LocalDateTime;
+  /** One level under the heading it sits below. */
+  heading?: "h3" | "h4";
 }) {
   const title = displayTitle(session.title);
   const time = formatTimeRange(session.start, session.end);
@@ -71,7 +74,7 @@ export function SessionCard({
           )}
           {ages && <AgesPill label={ages} tone={session.audience} />}
         </div>
-        <h3 className={styles.title}>
+        <Heading className={styles.title}>
           {icon && (
             <span aria-hidden="true" className={styles.icon} data-tint={iconTint(icon)}>
               {icon}
@@ -91,7 +94,7 @@ export function SessionCard({
           >
             {title}
           </DetailsLink>
-        </h3>
+        </Heading>
       </div>
       {/* No Add to calendar here: it's in the details popup, so the card stays uncluttered. */}
       {book && (

@@ -13,7 +13,7 @@ import {
   type SearchState,
 } from "@/lib/params";
 import { getAreaSchedule } from "@/lib/schedule";
-import { filterSessions, pageDays } from "@/models/filters";
+import { filterSessions, foldOnNow, pageDays } from "@/models/filters";
 import { suggestQuery } from "@/models/search-words";
 import type { Area } from "@/models/session";
 import { CardSkeleton } from "./CardSkeleton";
@@ -54,7 +54,9 @@ export async function SearchView({
   await connection();
   const now = toTorontoLocal(new Date());
   const matches = filterSessions(sessions, toFilters(state), now);
-  const page = pageDays(matches, state.limit, state.collapsed);
+  // A shared link always shows its session.
+  const { onNow, rest } = state.session ? { onNow: [], rest: matches } : foldOnNow(matches, now);
+  const page = pageDays(rest, state.limit, state.collapsed);
   // Only for an empty result, and only if the other spelling finds something with these filters.
   const spelling = matches.length === 0 && state.q ? suggestQuery(sessions, state.q) : null;
   const spelled = spelling
@@ -110,16 +112,37 @@ export async function SearchView({
         )}
 
         {page.days.map((group) => (
-          <DayGroup key={group.date} group={group} now={now} />
+          <DayGroup
+            key={group.date}
+            group={group}
+            now={now}
+            // Filtered to one part of the day, every day would say the same.
+            nameParts={state.times.length !== 1}
+            onNow={
+              onNow.length > 0 && group.date === now.slice(0, 10)
+                ? {
+                    count: onNow.length,
+                    // Its cards come only once it's open, to keep the page light.
+                    sessions: state.onNow ? onNow : null,
+                    href: hrefWith(path, state, {
+                      limit: state.limit,
+                      collapsed: state.collapsed,
+                      onNow: !state.onNow,
+                    }),
+                  }
+                : undefined
+            }
+          />
         ))}
 
         {page.more && (
           <Link
             className={styles.more}
-            // Collapsed days stay collapsed.
+            // Collapsed days stay collapsed, and the on-now row as it is.
             href={hrefWith(path, state, {
               limit: state.limit + PAGE_SIZE,
               collapsed: state.collapsed,
+              onNow: state.onNow,
             })}
             scroll={false}
           >

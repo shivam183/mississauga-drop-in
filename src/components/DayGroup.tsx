@@ -1,10 +1,29 @@
+import { Fragment } from "react";
 import type { LocalDateTime } from "@/lib/activenet/types";
-import { formatDayHeading, startsLabel, weekday } from "@/lib/format";
-import type { PageDay } from "@/models/filters";
+import Link from "next/link";
+import { formatDayHeading, weekday } from "@/lib/format";
+import { dayParts, type PageDay, type TimeOfDay } from "@/models/filters";
+import type { Session } from "@/models/session";
 import { CardSkeleton } from "./CardSkeleton";
 import { DayDetails } from "./DayDetails";
 import styles from "./DayGroup.module.css";
+import { LinkPending } from "./LinkPending";
 import { SessionCard } from "./SessionCard";
+
+const PART_LABEL: Record<TimeOfDay, string> = {
+  morning: "Morning",
+  afternoon: "Afternoon",
+  evening: "Evening",
+};
+
+/** Today's sessions well under way, folded into one row (see foldOnNow). */
+export interface OnNow {
+  count: number;
+  /** The row's cards when it's open, else null. */
+  sessions: Session[] | null;
+  /** The same page with the row opened or closed. */
+  href: string;
+}
 
 /**
  * Sessions for one day under a sticky "Today · Sat Nov 14" heading. Tapping the
@@ -13,10 +32,15 @@ import { SessionCard } from "./SessionCard";
 export function DayGroup({
   group,
   now,
+  onNow,
+  nameParts,
 }: {
   group: PageDay;
   /** Toronto time, "YYYY-MM-DD HH:mm:ss". */
   now: LocalDateTime;
+  onNow?: OnNow;
+  /** Head each part of the day "Morning", "Afternoon", "Evening". */
+  nameParts: boolean;
 }) {
   const today = now.slice(0, 10);
   const id = `day-${group.date}`;
@@ -27,11 +51,9 @@ export function DayGroup({
   const date = sep < 0 ? label : label.slice(sep + 3);
   const weekend = [0, 6].includes(weekday(group.date));
   const band = lead === "Today" ? styles.today : weekend ? styles.weekend : "";
-  // Today's sessions under way as the page was made, as their cards say "On now".
-  const onNow =
-    lead === "Today"
-      ? group.sessions.filter((s) => startsLabel(s.start, s.end, now)?.tone === "now").length
-      : 0;
+  const parts = dayParts(group.sessions);
+  // The open on-now cards would run into the first part without its name.
+  const named = nameParts || !!onNow?.sessions;
   return (
     <section className={styles.group} aria-labelledby={id}>
       <DayDetails
@@ -58,13 +80,6 @@ export function DayGroup({
               {date}
             </h2>
             <span className={styles.chevron} aria-hidden="true" />
-            {/* At the far right, so the chevron stays beside the date as on other days. */}
-            {onNow > 0 && (
-              <span className={styles.onNow}>
-                <span className="live-dot" aria-hidden="true" />
-                {onNow} on now
-              </span>
-            )}
           </>
         }
       >
@@ -76,15 +91,61 @@ export function DayGroup({
             <CardSkeleton />
           </div>
         ) : (
-          <ol className={styles.list}>
-            {group.sessions.map((session) => (
-              <li key={session.id}>
-                <SessionCard session={session} now={now} />
-              </li>
+          <>
+            {onNow && (
+              <>
+                <h3 className={styles.onNowRow}>
+                  {/* A link, not a <details>: the server sends its cards only once it's open. */}
+                  <Link
+                    href={onNow.href}
+                    scroll={false}
+                    prefetch={false}
+                    aria-expanded={!!onNow.sessions}
+                    className={styles.onNow}
+                  >
+                    <span>
+                      <span className="live-dot" data-pulse="" aria-hidden="true" />
+                      {onNow.count} sessions on now
+                    </span>
+                    <span className={styles.toggle}>
+                      <LinkPending />
+                      {onNow.sessions ? "Hide" : "Show"}
+                      <span className={styles.chevron} aria-hidden="true" />
+                    </span>
+                  </Link>
+                </h3>
+                {onNow.sessions && <Cards sessions={onNow.sessions} now={now} heading="h4" />}
+              </>
+            )}
+            {parts.map(({ part, sessions }) => (
+              <Fragment key={part}>
+                {named && <h3 className={styles.part}>{PART_LABEL[part]}</h3>}
+                <Cards sessions={sessions} now={now} heading={named ? "h4" : "h3"} />
+              </Fragment>
             ))}
-          </ol>
+          </>
         )}
       </DayDetails>
     </section>
+  );
+}
+
+function Cards({
+  sessions,
+  now,
+  heading,
+}: {
+  sessions: Session[];
+  now: LocalDateTime;
+  heading: "h3" | "h4";
+}) {
+  return (
+    <ol className={styles.list}>
+      {sessions.map((session) => (
+        <li key={session.id}>
+          <SessionCard session={session} now={now} heading={heading} />
+        </li>
+      ))}
+    </ol>
   );
 }

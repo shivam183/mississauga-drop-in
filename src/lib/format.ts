@@ -137,13 +137,25 @@ function minutesBetween(a: LocalDateTime, b: LocalDateTime): number {
 /** How soon a session starts: under way, within 15 minutes, or within the hour. */
 export type StartsTone = "now" | "soon" | "later";
 
-/** "On now" or "Starts in 25 min" (within the hour) with its tone, or null. */
+/** How long a session under way counts as just started: still worth walking in. */
+export const JUST_STARTED_MIN = 10;
+
+/** Under way for more than JUST_STARTED_MIN minutes: a list folds these away (see foldOnNow). */
+export const wellUnderWay = (start: LocalDateTime, end: LocalDateTime, now: LocalDateTime) =>
+  start <= now && now < end && minutesBetween(start, now) > JUST_STARTED_MIN;
+
+/**
+ * "Just started", "On now" or "Starts in 25 min" (within the hour) with its tone, or null.
+ */
 export function startsLabel(
   start: LocalDateTime,
   end: LocalDateTime,
   now: LocalDateTime,
 ): { text: string; tone: StartsTone } | null {
-  if (start <= now) return now < end ? { text: "On now", tone: "now" } : null;
+  if (start <= now) {
+    if (now >= end) return null;
+    return { text: wellUnderWay(start, end, now) ? "On now" : "Just started", tone: "now" };
+  }
   const minutes = Math.ceil(minutesBetween(now, start));
   if (minutes > 60) return null;
   return { text: `Starts in ${minutes} min`, tone: minutes <= 15 ? "soon" : "later" };

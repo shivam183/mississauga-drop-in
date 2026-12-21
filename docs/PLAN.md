@@ -126,7 +126,7 @@ Dependabot (`dependabot.yml`) uses Conventional Commit prefixes (`fix(deps)`, `c
 - Results are grouped under sticky day headers ("Today · Sat Nov 14").
 - **Phone:** filters sit in a bottom sheet behind a "Filters" button. Desktop shows them in a sidebar.
 - **Filters:** activity chips (Pickleball, Swim…) above the list; type (Drop-in or Enroll online) is in the filter sheet.
-- **Time labels:** a session that's under way says **On now** (amber); one starting within the hour says **Starts in N min** (green at 15 min or less, blue up to 60). Worked out when the page renders, so it can be a few minutes stale if the page sits open.
+- **Time labels:** a session says **Just started** for its first 10 minutes, then **On now** (both amber; the end is in the card's time just above); one starting within the hour says **Starts in N min** (green at 15 min or less, blue up to 60). Worked out when the page renders, so it can be a few minutes stale if the page sits open.
 - **Share:** each card has a share icon. Phones open the share sheet; elsewhere it copies the same text. The message is one detail per line (title, day and time, centre, link), and the link (`/?session=<id>`) opens exactly that session.
 - Times are always shown in Toronto time, in full at both ends ("6:00 PM – 8:00 PM", "10:45 AM – 12:45 PM"; single times "7:00 PM"). In the display face the longest, about 179px, fits the card's time column from 340px up (230px at 375px); below 340px card times drop to 1.25rem so they stay on one line on a 320px phone. (They used to drop ":00" and the first am/pm, from when the time shared its row with the badge.)
 - There is no horizontal scrolling at 360px width.
@@ -498,13 +498,23 @@ The popup (and `/activity/{id}`, `/registered/{id}`) answers when, where, can I 
 
 **Spec: what's on now, and the activities' colours**
 
-- **On now:** a card for a session under way shows a pulsing amber dot before "On now", and Today's heading says "● 3 on now" at the right (the chevron stays beside the date), counted from the same `startsLabel` as the cards, as of when the page was made. The dot (`.live-dot` in globals.css) sits on the middle of the lowercase letters (`vertical-align: middle`; a flex row centred it on the line box, which read high). Its ring is its own animated `box-shadow`, painted with the dot, so it grows from the dot's centre: a separately scaled layer is drawn on whole pixels and started up to half a pixel off. The colour is fixed (`--live-dot`, default `--few`; `--muted` on a full card), since a `color-mix()` of `currentColor` doesn't animate. None with reduced motion.
+- **On now:** a card for a session under way shows an amber dot before its label. (Today's heading used to say "● 3 on now"; the on-now row below replaced it, and only that row's dot pulses.) The dot (`.live-dot` in globals.css) sits on the middle of the lowercase letters (`vertical-align: middle`; a flex row centred it on the line box, which read high). Its ring is its own animated `box-shadow`, painted with the dot, so it grows from the dot's centre: a separately scaled layer is drawn on whole pixels and started up to half a pixel off. The colour is fixed (`--live-dot`, default `--few`; `--muted` on a full card), since a `color-mix()` of `currentColor` doesn't animate. None with reduced motion.
 - **Cards lift on hover** (devices with a mouse only): the card rises 2px and its shadow deepens (`--card-shadow-hover`) as its border turns blue, over 0.15s; no rise with reduced motion. The popup e2e that checks the list keeps its place moves the mouse off the cards and waits for them to settle before each click: after a close the mouse was still on the card, which was lifting as the next click was aimed, and Playwright scrolled the page to retry.
 - **Activity chips in their colours:** each chip's emoji sits in a 30px circle tinted by its activity family (`iconTint`, as on the cards; `--surface` when none), on drop-in, library and registered chips alike. The chip in use is washed in its own tint with a border in the text colour (its emoji circle turns white); a chip with no family keeps the blue "on" look.
 
 **Spec: a display face for headings and times**
 
 - **Inter Tight** (`--font-display`, loaded with `next/font/google` in `layout.tsx`, so it's served with the site and no request goes to Google; modules use `--font-title`, Inter Tight then the system font) for page titles (`h1`, weight 800, -0.02em), day headings, card times, registered card days and times, and the popup's title (weight 800) and time. Weights 700 and 800 only, to keep the download small; `display: swap`, falling back to the system font. Everything else (body text, filters, chips, buttons) stays the system font, so controls keep their native look.
+
+**Spec: Today leads with what's next**
+
+At 10 AM on a weekday 27 to 29 sessions are under way, so Today used to open with several screens of cards people had mostly missed.
+
+- **On-now row:** sessions that began more than 10 minutes ago fold into one "● 14 sessions on now · Show" row at the top of Today (`foldOnNow`), once there are 3 or more; one or two stay as cards. The count is of everything that matches, not just what's loaded. If nothing else is left today they all stay as cards, so Today never looks empty. A shared session is never folded.
+- **Opening it** is a link (`?onnow=1`): the server sends its cards only then, since 50 cards on a page drops Lighthouse below 90. Most time left first. They don't use up the 30-session page. Show more and collapsing a day keep it open; a new search or filter closes it.
+- **Morning, Afternoon, Evening** (the time-of-day filter's hours) head each part of every day, even one with a single part loaded: tomorrow's preview is often all morning, and a heading that came and went with what's loaded looked broken. Left out only when one time of day is filtered. Card names are then h4, under those h3s. They don't collapse: the day already does, and the time-of-day filter hides the other parts.
+- Applies to `/`, `/library`, and the activity and centre pages; not to `/registered` or the API.
+- **Acceptance:** unit: `foldOnNow`, `dayParts`, the labels, `onnow` in the URL. Checked in Chromium at 320, 390 and 1280px. Not in e2e: the row depends on the time of day.
 
 **Spec: search understands everyday words**
 
