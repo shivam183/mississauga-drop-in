@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Inter_Tight } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AreaTabs, Tabs } from "@/components/AreaTabs";
@@ -10,6 +11,18 @@ import { StandInDetails } from "@/components/DetailsPreview";
 import { ExternalLink } from "@/components/ExternalLink";
 import { COFFEE_URL, SITE_URL } from "@/lib/site";
 import "./globals.css";
+
+/*
+ * Inter Tight for headings, times and titles (--font-display): served with the site
+ * (next/font), so no request goes to Google; body text stays the system font. Weights
+ * 700 and 800 only, to keep the download small.
+ */
+const display = Inter_Tight({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 const REPO_URL = "https://github.com/shivam183/mississauga-drop-in";
 const DESCRIPTION =
@@ -44,7 +57,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
-    <html lang="en-CA">
+    <html lang="en-CA" className={display.variable}>
       <body>
         <a href="#main" className="skip-link">
           Skip to results

@@ -162,10 +162,21 @@ li:nth-child(n + 6) > .card,
 
 .time {
   margin: 0;
+  /* The display face (globals.css). */
+  font-family: var(--font-title);
+  letter-spacing: -0.01em;
   font-size: 1.375rem;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
+}
+
+/* The longest time, "10:45 AM – 12:45 PM", is about 179px; on a 320px phone the column
+   gives 175px, so a little smaller there keeps every time on one line. */
+@media (max-width: 339.98px) {
+  .time {
+    font-size: 1.25rem;
+  }
 }
 
 .actions {

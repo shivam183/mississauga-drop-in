@@ -14,21 +14,15 @@ function clock(time: LocalDateTime): { h: number; m: string; pm: boolean } {
   return { h: h24 % 12 || 12, m: time.slice(14, 16), pm: h24 >= 12 };
 }
 
-/** "7" on the hour, else "7:30": shorter, so a time that crosses noon fits beside the card's badge. */
-const hourMinute = ({ h, m }: { h: number; m: string }) => (m === "00" ? `${h}` : `${h}:${m}`);
-
-/** "7 PM", "7:30 PM" */
+/** "7:00 PM", "7:30 PM" */
 export function formatTime(time: LocalDateTime): string {
   const c = clock(time);
-  return `${hourMinute(c)} ${c.pm ? "PM" : "AM"}`;
+  return `${c.h}:${c.m} ${c.pm ? "PM" : "AM"}`;
 }
 
-/** "7 – 9 PM", "7:30 – 9 PM", or "10 AM – 12:30 PM" when it crosses noon. */
+/** "6:00 PM – 8:00 PM", "10:45 AM – 12:45 PM": both ends in full. */
 export function formatTimeRange(start: LocalDateTime, end: LocalDateTime): string {
-  const a = clock(start);
-  const b = clock(end);
-  const startText = a.pm === b.pm ? hourMinute(a) : formatTime(start);
-  return `${startText} – ${formatTime(end)}`;
+  return `${formatTime(start)} – ${formatTime(end)}`;
 }
 
 /** Day of week (0 = Sunday) for "YYYY-MM-DD". */

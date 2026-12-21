@@ -197,6 +197,10 @@
   align-items: center;
   gap: 12px;
   margin: 4px 0 10px;
+  /* The display face (globals.css), as heavy as the page titles. */
+  font-family: var(--font-title);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   font-size: 1.5rem;
   line-height: 1.2;
 }
@@ -292,8 +296,11 @@
   text-align: center;
 }
 
+/* The time, in the display face like the cards' (globals.css). */
 .when {
   margin: 0;
+  font-family: var(--font-title);
+  letter-spacing: -0.01em;
   font-size: 1.375rem;
   font-weight: 700;
   line-height: 1.3;
