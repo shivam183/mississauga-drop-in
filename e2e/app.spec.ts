@@ -575,6 +575,22 @@ test("a list of one day ends with a link to the other days", ANY_SIZE, async ({ 
   await expect(page.getByRole("link", { name: /on other days$/ })).toHaveCount(0);
 });
 
+test("a full session's centre gets the width its button would take", async ({ page }) => {
+  const cards = await enrollCards(page);
+  const full = cards.nth(1);
+  await full.scrollIntoViewIfNeeded();
+  await expect(full.getByText("Full", { exact: true })).toBeVisible();
+  // The place and the Full pill reach the card's right edge, less its padding.
+  const gaps = () =>
+    full.evaluate((card) =>
+      ["[class*=place]:has([class*=whereText])", "[class*=level]"].map((part) => {
+        const right = card.querySelector(part)!.getBoundingClientRect().right;
+        return card.getBoundingClientRect().right - right < 20;
+      }),
+    );
+  await expect.poll(gaps).toEqual([true, true]);
+});
+
 test("the refresh button fetches a new count", ANY_SIZE, async ({ page }) => {
   const first = (await enrollCards(page)).first();
   const spots = first.getByText(/^\d+ openings?$/);

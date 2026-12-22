@@ -16,7 +16,8 @@ export function ProgramWaitlist({ id, className }: { id: number; className: stri
   const { state, loading } = enrollButtonProps(entry);
   const shown = !state || state.state === "waitlist";
   return (
-    <div ref={ref} className={shown ? className : undefined}>
+    // data-empty: no waitlist, so the card gives its place to the text (SessionCard.module.css).
+    <div ref={ref} className={shown ? className : undefined} data-empty={!shown || undefined}>
       {shown && <EnrollButton state={state} cityUrl={null} loading={loading} />}
     </div>
   );
