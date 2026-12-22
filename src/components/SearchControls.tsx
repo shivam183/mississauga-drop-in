@@ -53,13 +53,21 @@ export interface SearchControlsProps {
   today: string;
   /** The library list: its chips and libraries, and no Type filter. */
   area?: Area;
+  /** How many sessions match, for the filter sheet's "Show 82 sessions". */
+  matches: number;
 }
 
 /**
  * Search box, activity chips and the filter form. Everything is a plain GET form
  * or link, so filters live in the URL and work without JavaScript.
  */
-export function SearchControls({ path, state, today, area = "dropin" }: SearchControlsProps) {
+export function SearchControls({
+  path,
+  state,
+  today,
+  area = "dropin",
+  matches,
+}: SearchControlsProps) {
   const library = area === "library";
   const centres = library
     ? CENTRES_BY_TYPE.library
@@ -141,6 +149,8 @@ export function SearchControls({ path, state, today, area = "dropin" }: SearchCo
         <FilterForm
           action={path}
           activeCount={activeFilterCount(state)}
+          matches={matches}
+          noun="session"
           clearHref={link({
             type: null,
             centreIds: [],

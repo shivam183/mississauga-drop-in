@@ -423,6 +423,44 @@ test("on phones, swiping down on the filter form at its top closes the sheet; li
   await expect(sheet).toBeHidden();
 });
 
+test("on a short phone screen the sheet's ✕ and Show button stay in view as it scrolls", async ({
+  page,
+}, testInfo) => {
+  test.skip(!isPhone(testInfo.project.name), "phone only");
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.goto("/?type=enroll&time=morning,evening");
+  await hydrated(page);
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  const sheet = page.getByRole("region", { name: "Filters" });
+  const close = sheet.getByRole("button", { name: "Close filters" });
+  const show = sheet.getByRole("button", { name: /^Show [\d,]+ sessions?$/ });
+  for (const end of [false, true]) {
+    if (end) await sheet.evaluate((el) => (el.scrollTop = el.scrollHeight));
+    await expect(close).toBeInViewport({ ratio: 1 });
+    await expect(show).toBeInViewport({ ratio: 1 });
+    await expect(sheet.getByRole("button", { name: "Clear filters" })).toBeInViewport({ ratio: 1 });
+  }
+  expect(await sheet.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("the filter sheet's Show button counts programs on /registered", async ({
+  page,
+}, testInfo) => {
+  test.skip(!isPhone(testInfo.project.name), "phone only");
+  await page.goto("/registered");
+  await hydrated(page);
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  const sheet = page.getByRole("region", { name: "Filters" });
+  const show = sheet.getByRole("button", { name: /^Show [\d,]+ programs?$/ });
+  // Out of date from the first key of a typed age until its results arrive.
+  await sheet.getByLabel("Age", { exact: true }).fill("6");
+  await expect(show).toHaveAttribute("data-pending", "true");
+  await expect(page).toHaveURL(/[?&]age=6\b/);
+  await expect(show).toHaveAttribute("data-pending", "false");
+  await show.click();
+  await expect(sheet).toBeHidden();
+});
+
 test("the desktop sidebar can't be dragged like the phone sheet", async ({ page }, testInfo) => {
   test.skip(isPhone(testInfo.project.name), "desktop only");
   await page.goto("/");
@@ -458,13 +496,15 @@ test("filters: bottom sheet on phones, sidebar on desktop", async ({ page }, tes
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
     await expect(button).toBeFocused();
-    // No visible Close button: only a hidden one for keyboards and screen readers.
+    // A visible ✕, from the keyboard too.
     await button.click();
-    const srClose = sheet.getByRole("button", { name: "Close filters" });
-    expect((await srClose.boundingBox())!.width).toBeLessThanOrEqual(1);
-    await srClose.focus();
-    expect((await srClose.boundingBox())!.width).toBeGreaterThan(1);
-    await srClose.press("Enter");
+    const close = sheet.getByRole("button", { name: "Close filters" });
+    expect((await close.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+    await close.click();
+    await expect(sheet).toBeHidden();
+    await expect(button).toBeFocused();
+    await button.click();
+    await close.press("Enter");
     await expect(sheet).toBeHidden();
 
     // Tapping outside the sheet closes it.
@@ -493,6 +533,8 @@ test("filters: bottom sheet on phones, sidebar on desktop", async ({ page }, tes
   } else {
     await expect(button).toBeHidden();
     await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Close filters" })).toBeHidden();
+    await expect(sheet.getByRole("button", { name: /^Show .*sessions?$/ })).toHaveCount(0);
   }
 
   // Each change applies at once, with no submit.
@@ -508,9 +550,12 @@ test("filters: bottom sheet on phones, sidebar on desktop", async ({ page }, tes
   // No submit button with JavaScript on.
   await expect(sheet.getByRole("button", { name: "Show results" })).toHaveCount(0);
   if (isPhone(testInfo.project.name)) {
-    // The sheet stays open while you filter; tap outside to see the results.
+    // The sheet stays open while you filter. Its button counts the results, as the list
+    // does, and closes it to show them.
     await expect(sheet).toBeVisible();
-    await page.mouse.click(180, 60);
+    const summary = (await page.getByText(/^[\d,]+ upcoming sessions?/).textContent())!;
+    const [count] = summary.split(" upcoming");
+    await sheet.getByRole("button", { name: new RegExp(`^Show ${count} sessions?$`) }).click();
     await expect(sheet).toBeHidden();
     await page.getByRole("button", { name: "Filters (2 on)" }).click();
   }

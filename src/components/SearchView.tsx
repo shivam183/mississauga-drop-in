@@ -68,7 +68,13 @@ export async function SearchView({
 
   return (
     <div className={styles.layout}>
-      <SearchControls path={path} state={state} today={now.slice(0, 10)} area={area} />
+      <SearchControls
+        path={path}
+        state={state}
+        today={now.slice(0, 10)}
+        area={area}
+        matches={matches.length}
+      />
 
       <div className={styles.results}>
         {/* After a refresh of an open popup: reopens it over this list. */}

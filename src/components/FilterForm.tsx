@@ -11,6 +11,7 @@ import {
   useTransition,
   type ReactNode,
 } from "react";
+import { useCloseSheet } from "./FilterSheet";
 import styles from "./Search.module.css";
 
 const noop = () => () => {};
@@ -34,9 +35,16 @@ export function useApplyFilters(): () => void {
   return useContext(ApplyFilters);
 }
 
+/** "Show 1,204 sessions", "Show 1 program"; "Show results" when the count isn't known. */
+function showLabel(matches: number | null, noun: string): string {
+  if (matches === null) return "Show results";
+  return `Show ${matches.toLocaleString("en-CA")} ${noun}${matches === 1 ? "" : "s"}`;
+}
+
 /**
  * The filter form. With JavaScript, every change applies at once, "Clear
- * filters" is a button that clears the URL, and the fields follow the URL.
+ * filters" is a button that clears the URL, and the fields follow the URL. In the
+ * phone sheet, "Show 82 sessions" closes it.
  * Without JavaScript it's a plain GET form with a submit button and a "Clear
  * filters" link.
  */
@@ -44,12 +52,17 @@ export function FilterForm({
   action,
   clearHref,
   activeCount,
+  matches,
+  noun,
   children,
 }: {
   action: string;
   /** The current page without filters (the Clear filters target). */
   clearHref: string;
   activeCount: number;
+  /** How many results the filters in the URL give; null when the search failed. */
+  matches: number | null;
+  noun: "session" | "program";
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -57,7 +70,10 @@ export function FilterForm({
   const search = useSearchParams().toString();
   const form = useRef<HTMLFormElement>(null);
   const typing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [, startTransition] = useTransition();
+  const [loading, startTransition] = useTransition();
+  // A typed filter is waiting for the next key: the count is already out of date.
+  const [waiting, setWaiting] = useState(false);
+  const closeSheet = useCloseSheet();
   const live = useHydrated();
 
   // The fields are uncontrolled, so when the URL changes from outside the form
@@ -81,6 +97,7 @@ export function FilterForm({
   }
 
   function apply() {
+    setWaiting(false);
     if (!form.current) return;
     const params = new URLSearchParams();
     const data = new FormData(form.current);
@@ -116,7 +133,10 @@ export function FilterForm({
         if (!field.name) return;
         clearTimeout(typing.current);
         if (field.dataset.debounce === undefined) apply();
-        else typing.current = setTimeout(apply, TYPING_DELAY_MS);
+        else {
+          setWaiting(true);
+          typing.current = setTimeout(apply, TYPING_DELAY_MS);
+        }
       }}
       onSubmit={(event) => {
         event.preventDefault();
@@ -128,14 +148,27 @@ export function FilterForm({
       </ApplyFilters.Provider>
       <div className={styles.actions}>
         {live ? (
-          <button
-            type="button"
-            className={styles.clear}
-            onClick={clear}
-            disabled={activeCount === 0}
-          >
-            Clear filters
-          </button>
+          <>
+            <button
+              type="button"
+              className={styles.clear}
+              onClick={clear}
+              disabled={activeCount === 0}
+              aria-label="Clear filters"
+            >
+              Clear<span className={styles.clearNoun}> filters</span>
+            </button>
+            {/* Phones only (see the CSS): the sidebar's results are already in view. */}
+            <button
+              type="button"
+              className={`${styles.apply} ${styles.show}`}
+              onClick={closeSheet}
+              data-pending={loading || waiting}
+            >
+              <span className={styles.showLabel}>{showLabel(matches, noun)}</span>
+              <span className={styles.showSpinner} aria-hidden="true" />
+            </button>
+          </>
         ) : (
           <>
             <button type="submit" className={styles.apply}>

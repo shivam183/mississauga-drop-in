@@ -353,6 +353,7 @@
     inset: 0;
     z-index: 20;
     background: rgb(0 0 0 / 0.45);
+    touch-action: none; /* a swipe here mustn't scroll the list behind */
   }
 
   .sheet {
@@ -360,8 +361,10 @@
     inset: auto 0 0;
     z-index: 21;
     max-height: 85vh;
+    max-height: 85dvh; /* of what's left between a phone browser's bars */
     overflow-y: auto;
-    padding: 8px var(--space) 0;
+    overscroll-behavior: contain;
+    padding: 0 var(--space);
     border-radius: 16px 16px 0 0;
     box-shadow: 0 -8px 32px rgb(0 0 0 / 0.35);
     transition: transform 0.2s ease-out;
@@ -371,10 +374,17 @@
     display: none;
   }
 
-  /* Handle and title: drag down to close. */
+  /* Handle, title and ✕: drag down to close. Pinned, so the way out never scrolls away. */
   .grab {
-    margin: -8px calc(-1 * var(--space)) 8px;
+    position: sticky;
+    top: 0;
+    z-index: 31; /* over the open centre list (.comboList) */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    margin: 0 calc(-1 * var(--space)) 4px;
     padding: 8px var(--space) 4px;
+    background: var(--surface);
     touch-action: none;
     cursor: grab;
     user-select: none;
@@ -388,8 +398,14 @@
     cursor: grabbing;
   }
 
-  /* Apply and Clear stay at the bottom of the sheet while it scrolls. */
+  .handle {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  /* Clear and Show stay at the bottom of the sheet while it scrolls. */
   .actions {
+    gap: 12px;
     position: sticky;
     bottom: 0;
     margin: 0 calc(-1 * var(--space));
@@ -410,8 +426,18 @@
   font-size: 1.125rem;
 }
 
-.srClose {
-  margin-bottom: 8px;
+/* As the popup's ✕ (ActivityDetails .close). */
+.sheetClose {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
 }
 
 /* Community centre combobox */
@@ -759,6 +785,59 @@
   cursor: pointer;
 }
 
+/* The sheet's "Show 82 sessions": the main button, so Clear is only as wide as its word. */
+@media (max-width: 899.98px) {
+  .actions:has(.show) .clear {
+    flex: none;
+  }
+
+  .clearNoun {
+    display: none;
+  }
+
+  .show {
+    position: relative;
+    min-width: 0;
+    padding-inline: 8px; /* "Show 15,230 programs" on one line at 320px */
+  }
+}
+
+/* While the count is out of date: a spinner in its place, after a moment so quick changes don't flicker. */
+.show[data-pending="true"] .showLabel {
+  opacity: 0;
+  transition: opacity 0s 0.15s;
+}
+
+.showSpinner {
+  position: absolute;
+  inset: 0;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.show[data-pending="true"] .showSpinner {
+  opacity: 1;
+  transition: opacity 0s 0.15s;
+  animation: show-spin 0.7s linear infinite;
+}
+
+@keyframes show-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .show[data-pending="true"] .showSpinner {
+    animation: none;
+  }
+}
+
 .clear:disabled {
   border-style: dashed;
   background: transparent;
@@ -845,7 +924,9 @@
 
   .filtersButton,
   .backdrop,
-  .handle {
+  .handle,
+  .sheetClose,
+  .show {
     display: none;
   }
 
