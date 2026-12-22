@@ -725,6 +725,12 @@ button.iconLink {
   padding: 12px 0 16px;
 }
 
+/* The waitlist button and "See other … sessions", one under the other. */
+.enroll {
+  display: grid;
+  gap: 8px;
+}
+
 /* Shaped like the Enroll button (EnrollPanel.module.css), but quiet. */
 .cityButton {
   composes: button from "./EnrollPanel.module.css";

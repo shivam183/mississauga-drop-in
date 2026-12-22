@@ -428,6 +428,33 @@ test("a full session says Full and has no Enroll button", ANY_SIZE, async ({ pag
   await expect(second.getByRole("link", { name: /ActiveMississauga/ })).toHaveCount(0);
 });
 
+test("a full session's details lead to other sessions", ANY_SIZE, async ({ page }) => {
+  const cards = await enrollCards(page);
+  await hydrated(page);
+  const others = page.getByRole("dialog").getByRole("link", { name: /^See other .*sessions$/ });
+  await cards.first().getByRole("heading").getByRole("link").click();
+  await expect(page.getByRole("dialog").getByRole("link", { name: /^Enroll now/ })).toBeVisible();
+  await expect(others).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await cards.nth(1).getByRole("heading").getByRole("link").click();
+  await others.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("article").first()).toBeVisible();
+  await expect(page).not.toHaveURL(/\/activity\//);
+});
+
+test("a list of one day ends with a link to the other days", ANY_SIZE, async ({ page }) => {
+  await page.goto("/?q=pickleball&time=morning");
+  const id = await page.locator("h2[id^=day-]").first().getAttribute("id");
+  const day = id!.replace("day-", "");
+  await page.goto(`/?q=pickleball&time=morning&from=${day}&to=${day}`);
+  await page.getByRole("link", { name: /^See [\d,]+ sessions? on other days$/ }).click();
+  await expect(page).toHaveURL(/\/\?q=pickleball&time=morning$/);
+  await expect(page.getByRole("link", { name: /on other days$/ })).toHaveCount(0);
+});
+
 test("the refresh button fetches a new count", ANY_SIZE, async ({ page }) => {
   const first = (await enrollCards(page)).first();
   const spots = first.getByText(/^\d+ openings?$/);
@@ -1772,10 +1799,7 @@ test.describe("registered programs", () => {
     await expect(page).toHaveURL(/\/$/);
     await hydrated(page);
     await page.getByRole("searchbox").fill("storytime");
-    await page
-      .getByRole("main")
-      .getByRole("link", { name: /^Library/ })
-      .click();
+    await page.getByRole("main").getByRole("link", { name: "See library sessions" }).click();
     await expect(page).toHaveURL(/\/library\?q=storytime$/);
     await expect(current).toHaveText("Library");
   });

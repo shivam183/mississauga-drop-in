@@ -118,6 +118,13 @@ export async function SearchView({
     ];
   }
 
+  // At the end of a list of chosen days: how many more there are on the others.
+  const anyDay = { ...state, from: null, to: null };
+  const otherDays =
+    (state.from || state.to) && !state.session && !empty && !page.more
+      ? filterSessions(sessions, toFilters(anyDay), now).length - matches.length
+      : 0;
+
   const today = now.slice(0, 10);
   // Collapsed days stay collapsed, and the on-now row as it is.
   const moreHref = hrefWith(path, state, {
@@ -206,6 +213,14 @@ export async function SearchView({
         {page.more && !page.cut && (
           <Link className={styles.more} href={moreHref} scroll={false}>
             Show more
+            <LinkPending />
+          </Link>
+        )}
+
+        {/* The chosen day may be full, and its list can be one card long. */}
+        {otherDays > 0 && (
+          <Link className={styles.more} href={hrefWith(path, anyDay, {})}>
+            See {sessionCount(otherDays)} on other days
             <LinkPending />
           </Link>
         )}
