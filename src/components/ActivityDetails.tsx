@@ -502,7 +502,25 @@ export function ActivityDetails({
 
       <div className={styles.bar}>
         {enroll && !over && (
-          <DetailsEnrollButton activityId={shown.activityId} cityUrl={shown.url} />
+          <DetailsEnrollButton
+            activityId={shown.activityId}
+            cityUrl={shown.url}
+            whenFull={
+              // Not "with openings": only the sessions on screen have their spots looked up.
+              <Link
+                className={styles.cityButton}
+                href={
+                  chip
+                    ? `/${chip.slug}`
+                    : hrefWith(AREA_PATH[areaOf(shown.type)], EMPTY_SEARCH, {
+                        q: displayTitle(shown.title),
+                      })
+                }
+              >
+                See other {chip ? `${chip.label.toLowerCase()} ` : ""}sessions
+              </Link>
+            }
+          />
         )}
         {shown.url && (
           <ExternalLink className={enroll ? styles.cityLink : styles.cityButton} href={shown.url}>

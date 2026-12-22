@@ -577,6 +577,15 @@ About 4% of sessions have a live count, but the home page promised "live spots l
 - **Home intro:** "Most are first come, first served.", as on `/library`. The share image and README drop "live spots left"; the activity pages' descriptions say "where you enroll online, spots left".
 - **Acceptance:** e2e: a drop-in's popup says "Capacity 29" and has no "openings".
 
+**Spec: a way on from a full session** (critique, 2026-12-22)
+
+Pickleball tomorrow evening was one Full card, and then the list stopped. The details of a full session had nothing to tap but the City's site.
+
+- **End of a list of chosen days:** once every match is shown, "See 52 sessions on other days": the same search and filters without the dates. The count is from the schedule already loaded. Not when no other day has any.
+- **A full session's details:** "See other pickleball sessions" in the bottom bar, under "Join waitlist" if there is one. It goes to the activity's page, or searches the title if it has none.
+- **No "with openings" filter or promise:** spots are looked up only for sessions on screen, so finding open ones would mean a City request for every session.
+- **Acceptance:** e2e: a one-day search links to the other days and keeps its other filters; a full session's details lead to more of the activity, an open one's don't.
+
 ## Verification
 
 - `npm run format:check && npm run lint && npm run typecheck && npm test && npm run build` pass (CI's `check` job runs all of them, Prettier included).

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
+import styles from "./ActivityDetails.module.css";
 import { useAvailability } from "./AvailabilityProvider";
 import { EnrollButton } from "./EnrollButton";
 import { enrollButtonProps } from "./EnrollPanel";
@@ -29,19 +30,25 @@ export function DetailsSpots({
 export function DetailsEnrollButton({
   activityId,
   cityUrl,
+  whenFull,
 }: {
   activityId: number;
   cityUrl: string | null;
+  /** Shown once the session turns out to be full, with or without a waitlist. */
+  whenFull?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { entry } = useAvailability(activityId, ref);
+  const props = enrollButtonProps(entry);
+  const full = props.state?.state === "full" || props.state?.state === "waitlist";
   return (
-    <div ref={ref}>
+    <div ref={ref} className={styles.enroll}>
       <EnrollButton
-        {...enrollButtonProps(entry)}
+        {...props}
         cityUrl={cityUrl}
         reminderHref={`/activity/${activityId}/reminder`}
       />
+      {full && whenFull}
     </div>
   );
 }
