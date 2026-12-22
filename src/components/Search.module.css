@@ -11,7 +11,7 @@
 }
 
 /* A day row only where there is one (not /registered), so no empty row adds a gap. */
-.layout:has(.quickDays) {
+.layout:has(.quickDays, .loadingDays) {
   grid-template-areas:
     "search filters"
     "chips chips"
@@ -852,6 +852,41 @@
   padding: 10px 0;
 }
 
+/* Loading (SearchSkeleton): the controls' places, each the size of the real one. */
+.loadingSearch,
+.loadingFilters,
+.loadingChips,
+.loadingDays,
+.loadingSide {
+  height: 48px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.loadingSearch {
+  grid-area: search;
+}
+
+.loadingFilters {
+  grid-area: filters;
+  width: 48px;
+}
+
+.loadingChips {
+  grid-area: chips;
+  border-radius: 999px;
+}
+
+.loadingDays {
+  grid-area: days;
+  border-radius: 999px;
+}
+
+.loadingSide {
+  display: none;
+}
+
 /* Results */
 .results {
   grid-area: results;
@@ -908,7 +943,7 @@
     overflow: visible; /* nothing to scroll, so focus rings aren't cut off at the sides */
   }
 
-  .layout:has(.quickDays) {
+  .layout:has(.quickDays, .loadingDays) {
     grid-template-areas:
       "side search"
       "side chips"
@@ -946,6 +981,26 @@
     min-height: 44px;
     padding: 8px 14px;
     text-align: left;
+  }
+
+  .loadingFilters {
+    display: none;
+  }
+
+  .loadingSide {
+    display: block;
+    grid-area: side;
+    height: 486px;
+  }
+
+  /* The chips wrap to two rows here. */
+  .loadingChips {
+    height: 104px;
+    border-radius: var(--radius);
+  }
+
+  .loadingDays {
+    width: 24rem;
   }
 
   .sheet {

@@ -31,7 +31,7 @@ export default function ProgramsPage({ searchParams }: PageProps<"/registered">)
       <p className="muted intro">
         Lessons, camps and leagues you sign up for once for the season, with spots left and fees.
       </p>
-      <Suspense fallback={<SearchSkeleton />}>
+      <Suspense fallback={<SearchSkeleton days={false} />}>
         <RegisteredView searchParams={searchParams} />
       </Suspense>
     </>

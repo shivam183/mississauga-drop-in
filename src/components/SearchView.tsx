@@ -233,10 +233,19 @@ export function NoMatchesHint({ tries, clearHref }: { tries: string[]; clearHref
   );
 }
 
-/** Placeholder shown while results load (part of the static shell). */
-export function SearchSkeleton() {
+/**
+ * Placeholder shown while results load (part of the static shell). The controls' places are
+ * kept too, so the cards load where they'll be. `data-loading` also holds back what's under
+ * the list until its length is known (globals.css).
+ */
+export function SearchSkeleton({ days = true }: { days?: boolean }) {
   return (
-    <div className={styles.layout} aria-busy="true">
+    <div className={styles.layout} aria-busy="true" data-loading="">
+      <div className={`${styles.loadingSide} shimmer`} aria-hidden="true" />
+      <div className={`${styles.loadingSearch} shimmer`} aria-hidden="true" />
+      <div className={`${styles.loadingFilters} shimmer`} aria-hidden="true" />
+      <div className={`${styles.loadingChips} shimmer`} aria-hidden="true" />
+      {days && <div className={`${styles.loadingDays} shimmer`} aria-hidden="true" />}
       <div className={styles.results}>
         <p className={styles.summary}>Loading sessions…</p>
         {/* Some with Enroll's bar, as the list mixes drop-ins and enroll sessions. */}
