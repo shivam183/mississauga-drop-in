@@ -16,12 +16,13 @@ import {
 import { getAreaSchedule } from "@/lib/schedule";
 import { filterSessions, foldOnNow, pageDays } from "@/models/filters";
 import { suggestQuery } from "@/models/search-words";
-import type { Area } from "@/models/session";
+import { AREA_PATH, type Area } from "@/models/session";
 import { CardSkeleton } from "./CardSkeleton";
 import { DayGroup } from "./DayGroup";
 import { ReopenDetails } from "./DetailsPreview";
 import { FilterPills, type FilterPill } from "./FilterPills";
 import { LinkPending } from "./LinkPending";
+import { OtherLists } from "./OtherLists";
 import { ScrollTopButton } from "./ScrollTopButton";
 import styles from "./Search.module.css";
 import { quickDays, SearchControls, TIMES } from "./SearchControls";
@@ -124,7 +125,10 @@ export async function SearchView({
         )}
 
         {matches.length === 0 && !state.session && (
-          <NoMatchesHint tries={tries(state, defaults, area)} clearHref={path} />
+          <>
+            <NoMatchesHint tries={tries(state, defaults, area)} clearHref={path} />
+            <OtherLists q={state.q} from={AREA_PATH[area]} />
+          </>
         )}
 
         {page.days.map((group) => (

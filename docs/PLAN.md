@@ -557,6 +557,7 @@ At 10 AM on a weekday 27 to 29 sessions are under way, so Today used to open wit
 - **Synonyms** (`src/models/search-words.ts`): words the City's titles don't use find what they mean: "swimming" (swim), "skating" (skate and figure skating), "ping pong" (table tennis), "spinning" (cycle), "laps" (lane). The words on the ages pills (Kids, Preschool, Families, All ages), and seniors and teens, also match the session's age group. A plural finds its singular. Every term must still match, except filler ("drop in", "class", "for"…), and no entry finds less than the word did alone. The API's `q` works the same way.
 - **"Did you mean pickleball? 733 sessions"** when nothing matches: each unknown word becomes the closest one in the schedule itself or a synonym (one edit for 4 to 6 letters, two for longer, same first letter), shown only if that finds something with the filters in use. A link, not an automatic search.
 - `/registered` isn't covered: its search runs on the City's site.
+- **Nothing found:** "Look for “storytime” in Registered · Library" links the same words to the other two lists (`OtherLists`), from all three. "Swimming lessons" found nothing on Drop-in and 683 programs on Registered, with no hint of it. Only the words go along, as the filters differ. No counts: they could cost City requests.
 - **Acceptance:** unit (`tests/unit/search-words.test.ts`); e2e: a misspelling offers a link that runs the corrected search.
 
 **Spec: small fixes from the 2026-12-21 critique**
