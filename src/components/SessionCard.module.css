@@ -96,23 +96,6 @@ li:nth-child(n + 6) > .card,
   }
 }
 
-/*
- * A registered card's top row, two columns, both top-aligned: days, time and dates on the
- * left; spots, then the ages under them, on the right. The left gives way (a long list of
- * days wraps), so the right column never drops under it. Three lines on the left are as tall
- * as the two pills, so no gap opens. (Session cards use .grid, below.)
- */
-.status {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.whenBlock {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
 .facts {
   flex: none;
   display: flex;
@@ -126,38 +109,147 @@ li:nth-child(n + 6) > .card,
 }
 
 /*
- * A session card's top: a grid. Left, the time and "On now", then the name; right, the
- * Drop-in, Library or spots pill with the ages right under it (.facts). With ages the right
- * column reaches down beside the name, so the left is always the taller side and no gap
- * opens under the time; with none, the name takes both columns.
+ * A session card: a grid. The time with "Starts in 12 min" on its line, then the name with
+ * the ages at its right, then the place. An enroll card has its spots at the right of the
+ * time, with the ages under them, and its button along the bottom.
  */
+.session {
+  container-type: inline-size;
+}
+
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
+  grid-template-areas:
+    "when when"
+    "title facts"
+    "place place";
+  align-items: center;
   column-gap: 8px;
 }
 
-.grid > .facts {
-  grid-column: 2;
-  grid-row: 1;
+.grid[data-enroll] {
+  grid-template-areas:
+    "when facts"
+    "title facts"
+    "place place"
+    "enroll enroll";
 }
 
-.grid:has(> .facts > .ages) > .facts {
-  grid-row: 1 / span 2;
+/* A registered program: days, time and dates are as tall as the spots and ages, so the name
+   gets the full width under them. */
+.grid[data-program] {
+  grid-template-areas:
+    "when facts"
+    "title title"
+    "place place"
+    "enroll enroll";
+}
+
+/* No ages: the name takes the full width. */
+.grid:not(:has(> .facts)) {
+  grid-template-areas:
+    "when when"
+    "title title"
+    "place place";
+}
+
+.grid > .when {
+  grid-area: when;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+
+.grid[data-program] > .when {
+  display: block;
+  align-self: start;
+}
+
+.grid > .facts {
+  grid-area: facts;
+}
+
+.grid[data-enroll] > .facts {
+  align-self: start;
 }
 
 .grid > .title {
-  grid-column: 1 / -1;
-  grid-row: 2;
+  grid-area: title;
 }
 
-.grid:has(> .facts > .ages) > .title {
-  grid-column: 1;
+.grid > .place {
+  grid-area: place;
+}
+
+.grid > .enroll {
+  grid-area: enroll;
 }
 
 .grid .time {
   font-size: 1.125rem;
+}
+
+/* A wide card is a row: when, what and where, then who for. */
+@container (min-width: 560px) {
+  .grid:not([data-enroll]),
+  .grid:not([data-enroll], :has(> .facts)) {
+    grid-template-columns: 11.5rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      "when title facts"
+      "when place place";
+    column-gap: 16px;
+  }
+
+  .grid:not([data-enroll]) > .when {
+    display: block;
+    align-self: start;
+    /* The time on the line of the name, which is centred on its 34px circle. */
+    padding-top: 6px;
+  }
+
+  .grid:not([data-enroll]) > .title {
+    margin-top: 0;
+  }
+
+  /* The room beside the centre, under it only when it doesn't fit. */
+  .grid .where:not(.book) .whereText {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 10px;
+  }
+}
+
+/* An enroll card needs more room: its spots and button take the right. */
+@container (min-width: 680px) {
+  .grid[data-enroll] {
+    grid-template-columns: 11.5rem minmax(0, 1fr) 18.5rem;
+    grid-template-areas:
+      "when title facts"
+      "when place enroll";
+    column-gap: 16px;
+  }
+
+  .grid[data-enroll] > .when {
+    display: block;
+    align-self: start;
+    padding-top: 6px;
+  }
+
+  .grid[data-enroll] > .title {
+    margin-top: 0;
+  }
+
+  .grid[data-enroll] > .place {
+    align-self: start;
+  }
+
+  .grid[data-enroll] > .facts {
+    flex-flow: row-reverse wrap;
+    align-items: center;
+    align-self: center;
+  }
 }
 
 .time {
@@ -352,17 +444,11 @@ li:nth-child(n + 6) > .card,
   --age-bg: var(--dropin-bg);
 }
 
-/* The popup's TypeBadge ("Drop-in", "Library") at the top right, at the spots pill's size;
-   scoped, so it beats .badge's size whichever stylesheet loads last. */
-.facts .typeBadge {
-  font-size: 0.875rem;
-}
-
 .centre {
   font-weight: 600;
 }
 
-/* The room: its own line under the centre's name. */
+/* The room: its own line under the centre's name (beside it on a wide card). */
 .facility {
   display: block;
   color: var(--muted);

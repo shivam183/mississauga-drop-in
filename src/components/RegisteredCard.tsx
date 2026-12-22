@@ -15,7 +15,7 @@ import { SpotsPill } from "./SpotsLeft";
 /**
  * One registered program, laid out like an enroll-online session card: when it meets
  * and its dates beside the spots and ages, the name, the centre, then a full-width
- * Enroll at the bottom. No badge: the tab already says
+ * Enroll at the bottom; on a wide card, a row with Enroll at the right. No badge: the tab already says
  * Registered. No fee: it depends on residency and membership (the popup lists them).
  */
 export function RegisteredCard({ program }: { program: Program }) {
@@ -37,11 +37,11 @@ export function RegisteredCard({ program }: { program: Program }) {
           ? { state: "opens", opensAt: status.at, url: program.enrollUrl }
           : { state: "enroll", url: program.enrollUrl };
   return (
-    <article className={cardStyles.card} aria-label={program.name}>
+    <article className={`${cardStyles.card} ${cardStyles.session}`} aria-label={program.name}>
       {/* As on a session card: when on the left, who gets in on the right. No Share: the details popup has it. */}
-      <div className={cardStyles.status}>
+      <div className={cardStyles.grid} data-enroll data-program>
         {/* Days, time and dates in one block, top-aligned beside the spots and ages column. */}
-        <div className={cardStyles.whenBlock}>
+        <div className={cardStyles.when}>
           <p className={styles.when}>
             {program.days && program.time ? (
               // Days on one line, time on the next ("Mon, Tue, Wed" / "9 AM – 4 PM"); the space keeps them apart when read aloud.
@@ -71,43 +71,45 @@ export function RegisteredCard({ program }: { program: Program }) {
           </p>
           {ages && <AgesPill label={ages} tone={audienceForLabel(ages)} />}
         </div>
-      </div>
-      <h3 className={`${cardStyles.title} ${styles.name}`}>
-        {icon && (
-          <span aria-hidden="true" className={cardStyles.icon} data-tint={iconTint(icon)}>
-            {icon}
+        <h3 className={`${cardStyles.title} ${styles.name}`}>
+          {icon && (
+            <span aria-hidden="true" className={cardStyles.icon} data-tint={iconTint(icon)}>
+              {icon}
+            </span>
+          )}
+          {/* Opens the details popup, which shows this card's name and times straight away. */}
+          <DetailsLink
+            preview={{
+              href: `/registered/${program.id}`,
+              type: "program",
+              title: program.name,
+              when: whenLine,
+              where: program.centre,
+            }}
+          >
+            {program.name}
+          </DetailsLink>
+        </h3>
+        <p className={`${cardStyles.where} ${cardStyles.place}`}>
+          <span aria-hidden="true">
+            <TextIcon d={PIN_ICON} />
           </span>
-        )}
-        {/* Opens the details popup, which shows this card's name and times straight away. */}
-        <DetailsLink
-          preview={{
-            href: `/registered/${program.id}`,
-            type: "program",
-            title: program.name,
-            when: whenLine,
-            where: program.centre,
-          }}
-        >
-          {program.name}
-        </DetailsLink>
-      </h3>
-      <p className={cardStyles.where}>
-        <span aria-hidden="true">
-          <TextIcon d={PIN_ICON} />
-        </span>
-        {program.centre}
-      </p>
-      {/* Enroll at the bottom, as on an enroll-online session card. */}
-      <div className={panelStyles.panel}>
-        {state.state === "full" ? (
-          <ProgramWaitlist id={program.id} className="" />
-        ) : (
-          <EnrollButton
-            state={state}
-            cityUrl={program.cityUrl}
-            reminderHref={`/registered/${program.id}/reminder`}
-          />
-        )}
+          {program.centre}
+        </p>
+        {/* Enroll at the bottom, as on an enroll-online session card. */}
+        <div className={cardStyles.enroll}>
+          <div className={panelStyles.panel}>
+            {state.state === "full" ? (
+              <ProgramWaitlist id={program.id} className="" />
+            ) : (
+              <EnrollButton
+                state={state}
+                cityUrl={program.cityUrl}
+                reminderHref={`/registered/${program.id}/reminder`}
+              />
+            )}
+          </div>
+        </div>
       </div>
     </article>
   );

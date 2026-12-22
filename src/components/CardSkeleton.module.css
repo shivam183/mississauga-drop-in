@@ -1,8 +1,7 @@
 /* The card's own box (SessionCard.module.css .card), without its rise-in: the real
    cards rise in when they replace it. */
 .card {
-  display: grid;
-  gap: 10px;
+  container-type: inline-size;
   /* Spaced like the old placeholder boxes, in the list and in a reopened day. */
   margin-top: 10px;
   padding: 14px var(--space);
@@ -25,25 +24,15 @@
   background: var(--shape);
 }
 
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 2px;
+.grid {
+  display: grid;
+  gap: 10px;
 }
 
-/* "8 – 10 AM" at 18px. */
+/* "8:00 AM – 10:00 AM" at 18px. */
 .time {
-  width: 7.5rem;
+  width: 10rem;
   height: 20px;
-}
-
-/* The spots or Drop-in pill. */
-.pill {
-  width: 6.5rem;
-  height: 26px;
-  border-radius: 999px;
 }
 
 .row {
@@ -62,24 +51,31 @@
 }
 
 .title {
-  width: 55%;
+  width: 50%;
   height: 16px;
 }
 
-/* The 📍 marker's place, so the centre lines up under the name. */
-.pin {
-  flex: none;
-  width: 34px;
+/* The ages pill. */
+.pill {
+  width: 4.5rem;
+  height: 22px;
+  margin-left: auto;
+  border-radius: 999px;
+}
+
+/* The centre and room, lined up under the name. */
+.place {
+  display: grid;
+  gap: 10px;
+  margin-left: 44px;
 }
 
 .centre {
-  width: 70%;
+  width: 75%;
 }
 
-/* The room, under the centre, indented the same. */
 .room {
   width: 45%;
-  margin-left: 44px;
 }
 
 /* Enroll now's bar, full width. */
@@ -88,4 +84,29 @@
   margin-top: 2px;
   border-radius: var(--radius);
   background: var(--shape);
+}
+
+/* A row on wide cards, like SessionCard's. */
+@container (min-width: 560px) {
+  .grid {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: center;
+  }
+
+  .place {
+    grid-column: 2;
+    grid-template-columns: 14rem 7rem;
+  }
+
+  .centre,
+  .room {
+    width: 100%;
+  }
+
+  .button {
+    grid-column: 2;
+    justify-self: end;
+    width: 18.5rem;
+  }
 }

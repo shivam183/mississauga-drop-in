@@ -10,6 +10,7 @@ import {
   formatDayHeading,
   formatTimeRange,
   shareWhen,
+  shortRoom,
   startsLabel,
   weekendOf,
 } from "@/lib/format";
@@ -107,6 +108,28 @@ describe("format", () => {
     expect(label("2026-11-15 00:10:00", "2026-11-15 01:00:00", "2026-11-14 23:50:00")?.text).toBe(
       "Starts in 20 min",
     );
+  });
+
+  it("shortens a room list only when one entry covers the rest", () => {
+    expect(shortRoom("Gym A, Gym A,B, Gym B")).toBe("Gym A,B");
+    expect(
+      shortRoom(
+        "Petrescue Hall 1, Petrescue Hall 1,2,3, Petrescue Hall 2, Petrescue Hall 2,3, Petrescue Hall 3",
+      ),
+    ).toBe("Petrescue Hall 1,2,3");
+    expect(shortRoom("Harold Kennedy (A,B), Harold Kennedy A (S), Harold Kennedy B (N)")).toBe(
+      "Harold Kennedy (A,B)",
+    );
+    expect(shortRoom("Senior Rm, Youth Rm, Youth/Senior Rm")).toBe("Youth/Senior Rm");
+    for (const room of [
+      "Gym A, Gym B",
+      "Dome - Field 2, Dome - Field 3",
+      "Gym A, Gym Applewood Heights, Gym B",
+      "Multi-Purpose N, Multi-Purpose Rm, Multi-Purpose S",
+      "Gym 2,3 (Full Court)",
+      "Arena - Rink",
+    ])
+      expect(shortRoom(room)).toBe(room);
   });
 
   it("does date arithmetic across months", () => {
