@@ -1,6 +1,7 @@
 #!/bin/sh
-# Keeps the site's containers off the private network and the server itself: they can reach each other and the internet, nothing else. Run as root after
-# Docker starts, and again at every boot. Running it twice changes nothing.
+# Keeps the site's containers off the private network and the server itself: they can reach each
+# other and the internet, nothing else. Run as root after Docker starts, and again at every boot.
+# Running it twice changes nothing.
 #
 #   sh firewall.sh          add the rules
 #   sh firewall.sh remove   take them out

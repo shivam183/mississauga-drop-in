@@ -54,5 +54,6 @@ next-env.d.ts
 .wrangler/
 .dev.vars*
 
-# the commit a server was built from (deploy/README.md)
-/COMMIT
+# what the server keeps for itself (deploy/README.md)
+/deploy/server/state/
+/deploy/server/notify.sh
