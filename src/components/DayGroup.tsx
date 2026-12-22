@@ -7,6 +7,7 @@ import type { Session } from "@/models/session";
 import { CardSkeleton } from "./CardSkeleton";
 import { DayDetails } from "./DayDetails";
 import styles from "./DayGroup.module.css";
+import { JumpLink } from "./JumpLink";
 import { LinkPending } from "./LinkPending";
 import { SessionCard } from "./SessionCard";
 
@@ -15,6 +16,9 @@ const PART_LABEL: Record<TimeOfDay, string> = {
   afternoon: "Afternoon",
   evening: "Evening",
 };
+
+/** The id of a part of a day's heading, for links to it. */
+export const partId = (date: string, part: TimeOfDay) => `${date}-${part}`;
 
 /** Today's sessions well under way, folded into one row (see foldOnNow). */
 export interface OnNow {
@@ -34,6 +38,7 @@ export function DayGroup({
   now,
   onNow,
   nameParts,
+  jumps = [],
   more,
 }: {
   group: PageDay;
@@ -42,6 +47,8 @@ export function DayGroup({
   onNow?: OnNow;
   /** Head each part of the day "Morning", "Afternoon", "Evening". */
   nameParts: boolean;
+  /** Links from the day's first part down to its later ones. */
+  jumps?: { part: TimeOfDay; href: string }[];
   /** Under the last card, when the day has sessions that aren't shown: a link to more of them. */
   more?: ReactNode;
 }) {
@@ -120,9 +127,23 @@ export function DayGroup({
                 {onNow.sessions && <Cards sessions={onNow.sessions} now={now} heading="h4" />}
               </>
             )}
-            {parts.map(({ part, sessions }) => (
+            {parts.map(({ part, sessions }, i) => (
               <Fragment key={part}>
-                {named && <h3 className={styles.part}>{PART_LABEL[part]}</h3>}
+                {named && (
+                  <div className={styles.part}>
+                    <h3 id={partId(group.date, part)} tabIndex={-1}>
+                      {PART_LABEL[part]}
+                    </h3>
+                    {i === 0 &&
+                      jumps.map((jump) => (
+                        <JumpLink key={jump.part} href={jump.href}>
+                          <LinkPending />
+                          <span className="visually-hidden">Jump to </span>
+                          {PART_LABEL[jump.part]} <span aria-hidden="true">↓</span>
+                        </JumpLink>
+                      ))}
+                  </div>
+                )}
                 <Cards sessions={sessions} now={now} heading={named ? "h4" : "h3"} />
               </Fragment>
             ))}

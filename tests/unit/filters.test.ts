@@ -5,6 +5,7 @@ import {
   foldOnNow,
   foldText,
   pageDays,
+  partJumps,
   timeOfDay,
 } from "@/models/filters";
 import type { Session } from "@/models/session";
@@ -138,6 +139,36 @@ describe("helpers", () => {
 
   it("foldText removes accents and symbols", () => {
     expect(foldText("Café Zumba® 55+")).toBe("cafe zumba 55");
+  });
+});
+
+describe("partJumps", () => {
+  const at = (day: string, ...hours: number[]) =>
+    hours.map((h) => session({ start: `${day} ${String(h).padStart(2, "0")}:00:00` }));
+  const list = [
+    ...at("2026-11-16", 8, 9, 10, 11, 13, 18),
+    ...at("2026-11-17", 9, 13, 14, 15, 19), // the afternoon is one card down: already in view
+    ...at("2026-11-18", 18, 19, 20, 21, 22),
+  ];
+
+  it("gives each day's later parts, with the cards before them on the page", () => {
+    expect([...partJumps(list, [])]).toEqual([
+      [
+        "2026-11-16",
+        [
+          { part: "afternoon", before: 4 },
+          { part: "evening", before: 5 },
+        ],
+      ],
+      ["2026-11-17", [{ part: "evening", before: 10 }]],
+      ["2026-11-18", []],
+    ]);
+  });
+
+  it("collapsed days have no jumps and don't count", () => {
+    const jumps = partJumps(list, ["2026-11-16"]);
+    expect(jumps.has("2026-11-16")).toBe(false);
+    expect(jumps.get("2026-11-17")).toEqual([{ part: "evening", before: 4 }]);
   });
 });
 

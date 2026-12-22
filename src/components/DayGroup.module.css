@@ -117,10 +117,28 @@
 
 /* "Afternoon": quieter than the day, and nearer the cards it names than the ones above. */
 .part {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
   margin: 20px 0 0;
   color: var(--muted);
   font-size: 0.9375rem;
   font-weight: 600;
+}
+
+.part h3 {
+  flex: 1;
+  margin: 0;
+  font: inherit;
+  /* A jump here stops with the day's stuck heading above it. */
+  scroll-margin-top: 56px;
+}
+
+/* "Afternoon ↓ Evening ↓" at the end of the first part's line: 44px to a thumb, no taller to look at. */
+.part a {
+  margin-block: -12px;
+  padding-block: 12px;
+  text-decoration: none;
 }
 
 .heading + .part {

@@ -421,6 +421,33 @@ test(
   },
 );
 
+test("a day's first part links down to its evening, with the focus for a keyboard", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await hydrated(page);
+  const jump = page.getByRole("link", { name: "Jump to Evening" }).first();
+  const id = (await jump.getAttribute("href"))!.split("#")[1];
+  const heading = page.locator(`[id="${id}"]`);
+  /** On screen, just under the day's stuck heading. */
+  const landed = () =>
+    heading.evaluate((el) => {
+      const day = el.closest("details")!.querySelector("summary")!.getBoundingClientRect();
+      const gap = el.getBoundingClientRect().top - day.bottom;
+      return gap >= 0 && gap < 40;
+    });
+  await jump.click();
+  await expect(heading).toHaveText("Evening");
+  await expect.poll(landed).toBe(true);
+
+  await page.goto("/");
+  await hydrated(page);
+  await jump.focus();
+  await page.keyboard.press("Enter");
+  await expect(heading).toBeFocused();
+  await expect.poll(landed).toBe(true);
+});
+
 test("a full session says Full and has no Enroll button", ANY_SIZE, async ({ page }) => {
   const second = (await enrollCards(page)).nth(1);
   await expect(second.getByText("Full", { exact: true })).toBeVisible();
@@ -1772,10 +1799,7 @@ test.describe("registered programs", () => {
     await expect(page).toHaveURL(/\/$/);
     await hydrated(page);
     await page.getByRole("searchbox").fill("storytime");
-    await page
-      .getByRole("main")
-      .getByRole("link", { name: /^Library/ })
-      .click();
+    await page.getByRole("main").getByRole("link", { name: "See library sessions" }).click();
     await expect(page).toHaveURL(/\/library\?q=storytime$/);
     await expect(current).toHaveText("Library");
   });

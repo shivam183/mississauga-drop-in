@@ -110,6 +110,44 @@ export function dayParts(sessions: readonly Session[]): { part: TimeOfDay; sessi
   return parts;
 }
 
+/** A later part of a day, and how many cards come before it on the page (collapsed days have none). */
+export interface PartStart {
+  part: TimeOfDay;
+  before: number;
+}
+
+/** Fewer cards than this above it, and a part of the day is in view already. */
+const JUMP_FROM = 4;
+
+/**
+ * For each open day, the later parts of the day worth jumping to from its first card,
+ * whether or not they're on the page yet. Input should be sorted.
+ */
+export function partJumps(
+  sessions: readonly Session[],
+  collapsed: readonly string[],
+): Map<string, PartStart[]> {
+  const hidden = new Set(collapsed);
+  const jumps = new Map<string, PartStart[]>();
+  let before = 0;
+  let dayStart = 0;
+  let last = "";
+  for (const session of sessions) {
+    const date = dayOf(session);
+    if (hidden.has(date)) continue;
+    const part = timeOfDay(session.start);
+    if (!jumps.has(date)) {
+      jumps.set(date, []);
+      dayStart = before;
+    } else if (part !== last && before - dayStart >= JUMP_FROM) {
+      jumps.get(date)!.push({ part, before });
+    }
+    last = part;
+    before++;
+  }
+  return jumps;
+}
+
 export interface PageDay {
   /** "YYYY-MM-DD" */
   date: string;
