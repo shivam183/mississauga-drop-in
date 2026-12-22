@@ -1733,6 +1733,30 @@ test.describe("registered programs", () => {
     await expect(page).toHaveURL(/\/registered$/);
   });
 
+  test("the header shows the page's tab after Back, or a link to a list left by its tab", async ({
+    page,
+  }) => {
+    const tabs = page.getByRole("navigation", { name: "Area" });
+    const current = tabs.locator('[aria-current="page"]');
+    await page.goto("/library");
+    await hydrated(page);
+    await tabs.getByRole("link", { name: "Drop-in" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(current).toHaveText("Drop-in");
+    await page.goBack();
+    await expect(page).toHaveURL(/\/library$/);
+    await expect(current).toHaveText("Library");
+
+    await tabs.getByRole("link", { name: "Drop-in" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await hydrated(page);
+    await page.getByRole("searchbox").fill("storytime");
+    const others = page.getByRole("navigation", { name: /^Look for/ });
+    await others.getByRole("link", { name: "Library" }).click();
+    await expect(page).toHaveURL(/\/library\?q=storytime$/);
+    await expect(current).toHaveText("Library");
+  });
+
   test("on phones the header stays one row", async ({ page }, testInfo) => {
     test.skip(!isPhone(testInfo.project.name), "phone only");
     await page.goto("/registered");

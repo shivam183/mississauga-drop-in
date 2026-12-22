@@ -30,6 +30,9 @@ export function AreaTabs() {
   const fromPath = areaFromUrl(pathname, useSearchParams().get("session"));
   // The pill slides at the tap, not when the new page arrives; the URL takes over once it does.
   const [picked, setPicked] = useState<{ area: Area; from: string } | null>(null);
+  // Forgotten once the page changes, or coming back to this one without a tab (Back, a link)
+  // would show the old pick again.
+  if (picked && picked.from !== pathname) setPicked(null);
   const current = picked && picked.from === pathname ? picked.area : fromPath;
   const pick = (area: Area) => setPicked({ area, from: pathname });
   const drag = useSwipeBetweenAreas(pathname, current, pick);
