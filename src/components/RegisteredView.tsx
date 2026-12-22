@@ -99,7 +99,12 @@ export async function RegisteredView({ searchParams }: { searchParams: Promise<R
 
   return (
     <div className={styles.layout}>
-      <RegisteredControls state={state} options={options} now={now} />
+      <RegisteredControls
+        state={state}
+        options={options}
+        now={now}
+        matches={results?.total ?? null}
+      />
 
       <div className={styles.results}>
         {/* After a refresh of an open popup: reopens it over this list. */}
@@ -207,10 +212,13 @@ function RegisteredControls({
   state,
   options,
   now,
+  matches,
 }: {
   state: ProgramSearch;
   options: ProgramOptions | null;
   now: string;
+  /** How many programs match; null when the search failed. */
+  matches: number | null;
 }) {
   const count = activeProgramFilterCount(state);
   return (
@@ -236,6 +244,8 @@ function RegisteredControls({
         <FilterForm
           action="/registered"
           activeCount={count}
+          matches={matches}
+          noun="program"
           // Keeps the category, like drop-in's Clear keeps the activity chip.
           clearHref={programHref(state, {
             season: null,

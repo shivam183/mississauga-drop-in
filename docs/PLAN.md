@@ -518,6 +518,16 @@ The popup (and `/activity/{id}`, `/registered/{id}`) answers when, where, can I 
 
 - **Inter Tight** (`--font-display`, loaded with `next/font/google` in `layout.tsx`, so it's served with the site and no request goes to Google; modules use `--font-title`, Inter Tight then the system font) for page titles (`h1`, weight 800, -0.02em), day headings, card times, registered card days and times, and the popup's title (weight 800) and time. Weights 700 and 800 only, to keep the download small; `display: swap`, falling back to the system font. Everything else (body text, filters, chips, buttons) stays the system font, so controls keep their native look.
 
+**Spec: a clear way out of the filter sheet**
+
+On phones the sheet's only visible exits were a small handle and the backdrop, and it never said what the filters found.
+
+- **A visible ✕** in the title row, which stays pinned while the sheet scrolls. It replaces the hidden "Close filters" button. The handle, swipes, Esc and a tap outside still close it.
+- **"Show 82 sessions"** (programs on `/registered`) is the main button in the pinned bar, beside "Clear". Filters still apply at once; it only closes the sheet. The count is the list's own; "Show results" if the City's search failed.
+- **Out of date** (a filter loading, or an age still being typed): a spinner replaces the count, after 150 ms. The button still works.
+- The list behind no longer scrolls with the sheet. The desktop sidebar is unchanged.
+- **Acceptance:** e2e: ✕ and Show close the sheet, the count matches the list, both stay in view at 320×480, neither is on desktop.
+
 **Spec: simpler cards**
 
 A phone's first screen held about 2.3 cards, and every one said "Drop-in".

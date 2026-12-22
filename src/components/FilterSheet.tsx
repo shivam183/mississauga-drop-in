@@ -1,11 +1,27 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { CloseIcon } from "./CloseIcon";
 import styles from "./Search.module.css";
 import { useSwipeToClose } from "./useSwipeToClose";
 
 /** Below 900px the filters are a bottom sheet (same breakpoint as the CSS). */
 const isSheet = () => matchMedia("(max-width: 899.98px)").matches;
+
+const CloseSheet = createContext<() => void>(() => {});
+
+/** Closes the sheet the caller is in (the form's "Show 82 sessions"). */
+export function useCloseSheet(): () => void {
+  return useContext(CloseSheet);
+}
 
 /**
  * On phones the filter form sits in a bottom sheet behind a "Filters"
@@ -112,15 +128,17 @@ export function FilterSheet({
         <div className={styles.grab} {...grab}>
           <div className={styles.handle} aria-hidden="true" />
           <h2 className={styles.sheetTitle}>Filters</h2>
+          <button
+            type="button"
+            className={styles.sheetClose}
+            onClick={close}
+            aria-label="Close filters"
+            title="Close filters"
+          >
+            <CloseIcon />
+          </button>
         </div>
-        <button
-          type="button"
-          className={`${styles.srClose} visually-hidden-focusable`}
-          onClick={close}
-        >
-          Close filters
-        </button>
-        {children}
+        <CloseSheet.Provider value={close}>{children}</CloseSheet.Provider>
       </div>
     </>
   );
