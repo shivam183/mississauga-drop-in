@@ -548,6 +548,14 @@ At 10 AM on a weekday 27 to 29 sessions are under way, so Today used to open wit
 - `/registered` isn't covered: its search runs on the City's site.
 - **Acceptance:** unit (`tests/unit/search-words.test.ts`); e2e: a misspelling offers a link that runs the corrected search.
 
+**Spec: clearer wording**
+
+About 4% of sessions have a live count, but the home page promised "live spots left", and a drop-in's popup said "48 openings" for what is the room's size.
+
+- **"Capacity 48"** in a drop-in or library session's details ("No limit" when uncapped). "Openings" now always means spots left: enroll sessions and registered programs.
+- **Home intro:** "Most are first come, first served.", as on `/library`. The share image and README drop "live spots left"; the activity pages' descriptions say "where you enroll online, spots left".
+- **Acceptance:** e2e: a drop-in's popup says "Capacity 29" and has no "openings".
+
 ## Verification
 
 - `npm run format:check && npm run lint && npm run typecheck && npm test && npm run build` pass (CI's `check` job runs all of them, Prettier included).

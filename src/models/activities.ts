@@ -48,7 +48,7 @@ function activity(
     h1,
     about,
     icon: ICON[slug],
-    description: `Upcoming ${what} at Mississauga community centres, with times, centres and spots left. Unofficial; not affiliated with the City of Mississauga.`,
+    description: `Upcoming ${what} at Mississauga community centres, with times, centres and, where you enroll online, spots left. Unofficial; not affiliated with the City of Mississauga.`,
     intro: `All upcoming ${what} at City of Mississauga community centres.`,
   };
 }

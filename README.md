@@ -5,7 +5,7 @@
 <h1 align="center">Mississauga Drop-In</h1>
 
 <p align="center">
-  Find drop-in swims, skates and sports at Mississauga community centres, with live spots left, plus registered programs like swim lessons and camps, and what's on at the libraries.
+  Find drop-in swims, skates and sports at Mississauga community centres, plus registered programs like swim lessons and camps, and what's on at the libraries.
 </p>
 
 <p align="center">
