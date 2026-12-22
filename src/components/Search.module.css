@@ -930,6 +930,7 @@
   .backdrop,
   .handle,
   .sheetClose,
+  .sheetStatus,
   .show {
     display: none;
   }

@@ -443,6 +443,43 @@ test("on a short phone screen the sheet's ✕ and Show button stay in view as it
   expect(await sheet.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
 
+test("keyboard focus stays in the open filter sheet, and returns to its button", async ({
+  page,
+}, testInfo) => {
+  test.skip(!isPhone(testInfo.project.name), "phone only");
+  await page.goto("/");
+  await hydrated(page);
+  const opener = page.getByRole("button", { name: /^Filters/ });
+  const sheet = page.getByRole("region", { name: "Filters" });
+  await opener.click();
+  await expect(sheet).toBeFocused();
+  // Once round and more, both ways. Between the last stop and the first is the browser's own bar.
+  for (const key of ["Tab", "Shift+Tab"]) {
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press(key);
+      const inside = await sheet.evaluate(
+        (el) => document.activeElement === document.body || el.contains(document.activeElement),
+      );
+      expect(inside).toBe(true);
+    }
+  }
+  // The new count is announced from the sheet.
+  await sheet.getByRole("checkbox", { name: "Morning" }).check();
+  await expect(page).toHaveURL(/time=morning/);
+  await expect(sheet.getByRole("status")).toHaveText(/^Found [\d,]+ sessions?$/);
+
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(opener).toBeFocused();
+  await expect(page.locator("[inert]")).toHaveCount(0);
+
+  // Widened into the sidebar layout (a tablet turned): nothing stays out of reach.
+  await opener.click();
+  await expect(page.locator("header")).toHaveAttribute("inert");
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await expect(page.locator("[inert]")).toHaveCount(0);
+});
+
 test("the filter sheet's Show button counts programs on /registered", async ({
   page,
 }, testInfo) => {
