@@ -33,6 +33,7 @@ import { LinkPending } from "./LinkPending";
 import { RegisteredCard } from "./RegisteredCard";
 import { ScrollTopButton } from "./ScrollTopButton";
 import { SearchBox } from "./SearchBox";
+import { OtherLists } from "./OtherLists";
 import { NoMatchesHint } from "./SearchView";
 import { Hidden } from "./SearchControls";
 import styles from "./Search.module.css";
@@ -147,6 +148,8 @@ export async function RegisteredView({ searchParams }: { searchParams: Promise<R
             clearHref="/registered"
           />
         )}
+
+        {results?.total === 0 && <OtherLists q={state.q} from="/registered" />}
 
         {/* Cards are h3s, like drop-in cards under their day h2s; with no day groups (and the
             filter sheet closed on phones) the list needs its own h2, so headings don't skip a level. */}

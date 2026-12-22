@@ -130,6 +130,23 @@ test("with no matches, it suggests changing only the filters in use", async ({ p
   await expect(page.getByRole("link", { name: "clear all filters" })).toHaveAttribute("href", "/");
 });
 
+test("a search with no matches offers the same words on the other two lists", async ({ page }) => {
+  await page.goto("/?q=storytime&time=morning");
+  const others = page.getByRole("navigation", { name: "Look for “storytime” in" });
+  await expect(others.getByRole("link")).toHaveText(["Registered", "Library"]);
+  await others.getByRole("link", { name: "Library" }).click();
+  await expect(page).toHaveURL(/\/library\?q=storytime$/); // the words, not the time of day
+  await expect(page.getByRole("article").first()).toContainText("Storytime");
+  await expect(others).toHaveCount(0);
+
+  await page.goto("/registered?q=storytime");
+  await expect(others.getByRole("link")).toHaveText(["Drop-in", "Library"]);
+  // No words, nothing to look for.
+  await page.goto("/?from=2030-01-01&to=2030-01-01");
+  await expect(page.getByText("No upcoming sessions match.")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: /^Look for/ })).toHaveCount(0);
+});
+
 test("the day row picks Today, Tomorrow, the weekend or any day in one tap", async ({ page }) => {
   await page.goto("/?time=morning");
   const days = page.getByRole("navigation", { name: "Day" });
