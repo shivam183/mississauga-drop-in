@@ -1329,7 +1329,9 @@ test("a day too long for the page says so where its cards stop, and shows more t
   await expect(page.getByText("48 upcoming sessions · showing 33")).toBeVisible();
 
   // The next cards take the button's place on screen.
-  const more = days.nth(0).getByRole("link", { name: /^Show more on \w{3} \w{3} \d+ 15 left$/ });
+  const more = days
+    .nth(0)
+    .getByRole("link", { name: /^Show 15 more sessions on \w{3} \w{3} \d+$/ });
   await more.scrollIntoViewIfNeeded();
   const before = (await more.boundingBox())!.y;
   await more.click();

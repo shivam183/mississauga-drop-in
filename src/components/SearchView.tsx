@@ -151,10 +151,7 @@ export async function SearchView({
             more={
               page.cut?.date === group.date && (
                 <Link className={styles.more} href={moreHref} scroll={false}>
-                  Show more {dayName(group.date, today)}{" "}
-                  <span className={styles.moreLeft}>
-                    {page.cut.left.toLocaleString("en-CA")} left
-                  </span>
+                  Show {moreSessions(page.cut.left)} {dayName(group.date, today)}
                   <LinkPending />
                 </Link>
               )
@@ -188,7 +185,13 @@ export async function SearchView({
   );
 }
 
-/** "today", "tomorrow" or "on Wed Dec 23", to follow "Show more"; `on` is "" after "from". */
+/** "30 more sessions": what one tap adds, a page at most. */
+function moreSessions(left: number): string {
+  const count = Math.min(left, PAGE_SIZE);
+  return `${count} more ${count === 1 ? "session" : "sessions"}`;
+}
+
+/** "today", "tomorrow" or "on Wed Dec 23", to follow "Show 30 more sessions"; `on` is "" after "from". */
 function dayName(date: string, today: string, on = "on "): string {
   const [lead, rest] = formatDayHeading(date, today).split(" · ");
   return rest ? lead.toLowerCase() : `${on}${lead}`;

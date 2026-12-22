@@ -882,14 +882,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   font-weight: 700;
+  text-align: center; /* a long day name wraps at 320px */
   text-decoration: none;
-}
-
-/* "55 left", quieter than what the button does. */
-.moreLeft {
-  margin-left: 8px; /* the flex row drops the space before it, which screen readers still get */
-  color: var(--muted);
-  font-weight: 400;
 }
 
 @media (min-width: 900px) {
