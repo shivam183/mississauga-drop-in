@@ -999,17 +999,11 @@ test.describe("details popup", () => {
     );
   });
 
-  test("Esc, the close button (desktop) and Back each close it and keep the list's place", async ({
-    page,
-  }, testInfo) => {
+  test("Esc, the ✕ and Back each close it and keep the list's place", async ({ page }) => {
     await page.goto("/");
     await hydrated(page);
     await page.evaluate(() => window.scrollTo(0, 300));
-    // Phones have no ✕ in the popup: the handle, a swipe, a tap outside or Back close it.
-    const closers = isPhone(testInfo.project.name)
-      ? (["Escape", "back"] as const)
-      : (["Escape", "button", "back"] as const);
-    for (const close of closers) {
+    for (const close of ["Escape", "button", "back"] as const) {
       // Mouse off the cards, and let them settle, before the click (desktop: cards lift on
       // hover). After a close the mouse is still on the card, so it was lifting as the next
       // click was aimed; Playwright missed, and scrolled the page to retry, so the list
@@ -1118,7 +1112,6 @@ test.describe("details popup", () => {
   }, testInfo) => {
     test.skip(!isPhone(testInfo.project.name), "phone only");
     await openFirst(page);
-    await expect(page.getByRole("dialog").getByRole("button", { name: "Close" })).toBeHidden();
     const handle = page.getByRole("dialog").locator("[class*=grab]");
     const box = (await handle.boundingBox())!;
     const x = box.x + box.width / 2;

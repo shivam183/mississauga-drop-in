@@ -162,13 +162,7 @@
   cursor: pointer;
 }
 
-/* Phones: the handle, a swipe, a tap outside or Back closes the popup; no ✕.
-   Desktop and the full page keep it. */
 @media (max-width: 639.98px) {
-  .dialog .close {
-    display: none;
-  }
-
   /* The head row pulls the sheet down too (see Modal), so the browser mustn't take the gesture. */
   .dialog .head {
     touch-action: none;
