@@ -885,6 +885,13 @@
   text-decoration: none;
 }
 
+/* "55 left", quieter than what the button does. */
+.moreLeft {
+  margin-left: 8px; /* the flex row drops the space before it, which screen readers still get */
+  color: var(--muted);
+  font-weight: 400;
+}
+
 @media (min-width: 900px) {
   .layout {
     grid-template-columns: 340px minmax(0, 1fr);

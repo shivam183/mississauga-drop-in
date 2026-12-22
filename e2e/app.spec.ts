@@ -1318,6 +1318,33 @@ test.describe("details popup", () => {
   });
 });
 
+test("a day too long for the page says so where its cards stop, and shows more there", async ({
+  page,
+}) => {
+  await page.goto("/?q=marathon");
+  await hydrated(page);
+  const days = page.locator("details");
+  await expect(days.nth(0).getByRole("article")).toHaveCount(30);
+  await expect(days.nth(1).getByRole("article")).toHaveCount(3);
+  await expect(page.getByText("48 upcoming sessions · showing 33")).toBeVisible();
+
+  // The next cards take the button's place on screen.
+  const more = days.nth(0).getByRole("link", { name: /^Show more on \w{3} \w{3} \d+ 15 left$/ });
+  await more.scrollIntoViewIfNeeded();
+  const before = (await more.boundingBox())!.y;
+  await more.click();
+  await expect(days.nth(0).getByRole("article")).toHaveCount(45);
+  const next = (await days.nth(0).getByRole("article").nth(30).boundingBox())!.y;
+  expect(Math.abs(next - before)).toBeLessThan(120);
+  await expect(more).toHaveCount(0);
+
+  // The one at the bottom goes on to the days after it.
+  await page.goto("/?q=marathon");
+  await page.getByRole("link", { name: /^Show more from / }).click();
+  await expect(page).toHaveURL(/[?&]collapsed=\d{4}-\d{2}-\d{2}$/);
+  await expect(page.getByRole("article")).toHaveCount(3);
+});
+
 test.describe("collapsible days", () => {
   const day = (page: Page, n: number) => page.locator("details").nth(n);
   /** Opens the page and waits for hydration (see hydrated). */
@@ -1604,6 +1631,7 @@ test.describe("registered programs", () => {
   test("on phones the header stays one row", async ({ page }, testInfo) => {
     test.skip(!isPhone(testInfo.project.name), "phone only");
     await page.goto("/registered");
+    await hydrated(page); // the tabs are swapped in as the page streams
     const toggle = (await page.getByRole("navigation", { name: "Area" }).boundingBox())!;
     const coffee = (await page.getByRole("link", { name: /Buy me a coffee/ }).boundingBox())!;
     expect(Math.abs(toggle.y + toggle.height / 2 - (coffee.y + coffee.height / 2))).toBeLessThan(4);

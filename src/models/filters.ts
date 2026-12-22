@@ -118,6 +118,16 @@ export interface PageDay {
   collapsed: boolean;
 }
 
+/** A day whose later sessions didn't fit, with the next day's first ones already under it. */
+export interface CutDay {
+  /** "YYYY-MM-DD" */
+  date: string;
+  /** How many of its sessions aren't shown. */
+  left: number;
+  /** The next open day, "YYYY-MM-DD". */
+  next: string;
+}
+
 /** Sessions of the next day shown after a page that holds only one open day. */
 const NEXT_DAY_PREVIEW = 5;
 
@@ -127,14 +137,16 @@ const NEXT_DAY_PREVIEW = 5;
  * don't use up the page, so collapsing one brings in the next sessions.
  *
  * A page that's all one open day also shows the start of the next open day,
- * so collapsing that day reveals cards at once instead of a blank screen.
+ * so collapsing that day reveals cards at once instead of a blank screen. If the
+ * first day didn't fit, `cut` says how many of its sessions are missing and which
+ * day follows, so the page can say so where that day's cards stop.
  * Input should be sorted.
  */
 export function pageDays(
   sessions: readonly Session[],
   limit: number,
   collapsed: readonly string[],
-): { days: PageDay[]; shown: number; more: boolean } {
+): { days: PageDay[]; shown: number; more: boolean; cut: CutDay | null } {
   const hidden = new Set(collapsed);
   const days: PageDay[] = [];
   let shown = 0;
@@ -151,14 +163,19 @@ export function pageDays(
   let i = 0;
   for (; i < sessions.length && shown < limit; i++) add(sessions[i]);
 
+  let cut: CutDay | null = null;
   const open = days.filter((d) => !d.collapsed);
   if (open.length === 1) {
     const long = open[0].date;
     let next: string | null = null;
     let previewed = 0;
+    let left = 0;
     for (; i < sessions.length && previewed < NEXT_DAY_PREVIEW; i++) {
       const date = dayOf(sessions[i]);
-      if (date === long) continue; // the rest of the long day stays behind "Show more"
+      if (date === long) {
+        left++; // the rest of the long day stays behind its own "Show more"
+        continue;
+      }
       if (!hidden.has(date)) {
         if (next !== null && date !== next) break; // only the next open day
         next = date;
@@ -166,11 +183,12 @@ export function pageDays(
       }
       add(sessions[i]);
     }
+    if (left > 0 && next !== null) cut = { date: long, left, next };
   }
 
   // Usually nothing is collapsed, so skip the count.
   const openTotal = hidden.size
     ? sessions.reduce((n, s) => (hidden.has(dayOf(s)) ? n : n + 1), 0)
     : sessions.length;
-  return { days, shown, more: shown < openTotal };
+  return { days, shown, more: shown < openTotal, cut };
 }
