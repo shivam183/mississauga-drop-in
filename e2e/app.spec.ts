@@ -421,6 +421,40 @@ test(
   },
 );
 
+test("Show more with the keyboard goes to the first new card", ANY_SIZE, async ({ page }) => {
+  await page.goto("/");
+  await hydrated(page);
+  const more = page.getByRole("link", { name: /^Show (more|\d+ more sessions? \S+)$/ }).first();
+  // The first card after the link's: everything up to it is on the page already.
+  const above = await more.evaluate(
+    (link) =>
+      [...document.querySelectorAll("main article")].filter(
+        (card) => card.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).length,
+  );
+  await more.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("article").nth(above).locator("a[href]").first()).toBeFocused();
+});
+
+test("moving up the list with Shift+Tab, the day heading doesn't cover the focus", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await hydrated(page);
+  await page.getByRole("article").nth(12).getByRole("heading").getByRole("link").focus();
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press("Shift+Tab");
+    const covered = await page.evaluate(() => {
+      const el = document.activeElement!;
+      const heading = el.closest("details")?.querySelector("summary");
+      if (!heading || !el.closest("article")) return 0;
+      return Math.round(heading.getBoundingClientRect().bottom - el.getBoundingClientRect().top);
+    });
+    expect(covered, `step ${i}`).toBeLessThanOrEqual(0);
+  }
+});
+
 test("a full session says Full and has no Enroll button", ANY_SIZE, async ({ page }) => {
   const second = (await enrollCards(page)).nth(1);
   await expect(second.getByText("Full", { exact: true })).toBeVisible();
@@ -1772,10 +1806,7 @@ test.describe("registered programs", () => {
     await expect(page).toHaveURL(/\/$/);
     await hydrated(page);
     await page.getByRole("searchbox").fill("storytime");
-    await page
-      .getByRole("main")
-      .getByRole("link", { name: /^Library/ })
-      .click();
+    await page.getByRole("main").getByRole("link", { name: "See library sessions" }).click();
     await expect(page).toHaveURL(/\/library\?q=storytime$/);
     await expect(current).toHaveText("Library");
   });
