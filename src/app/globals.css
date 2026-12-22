@@ -121,6 +121,12 @@
   --tint: var(--tint-camp);
 }
 
+/* The browser's own grey is under 4.5:1 on the dark theme. Lighter than --muted, so it doesn't read as typed. */
+::placeholder {
+  color: color-mix(in srgb, var(--muted) 86%, var(--bg));
+  opacity: 1; /* Firefox fades it */
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   /* Jumps and scrollIntoView stop below the sticky header. */
@@ -382,6 +388,15 @@ h1 {
   pointer-events: none;
   transform-origin: top right;
   animation: coffee-nudge 3s ease both;
+}
+
+/* Phones: slim enough for the gap between the header and the page title, so it never covers the title. */
+@media (max-width: 599.98px) {
+  .coffee-nudge {
+    padding: 2px 10px;
+    font-size: 0.8125rem;
+    line-height: 17px;
+  }
 }
 
 /* Empty until the browser picks a message; it starts its 3s once the text is in. */

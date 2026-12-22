@@ -220,6 +220,9 @@
   gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
+  /* Room for a chip's focus ring, which a scrolling row cuts off; the margin takes it back. */
+  padding-block: 5px;
+  margin-block: -5px;
 }
 
 /*
@@ -902,6 +905,7 @@
   /* A mouse can't easily swipe a row sideways, so it wraps instead. */
   .chips {
     flex-wrap: wrap;
+    overflow: visible; /* nothing to scroll, so focus rings aren't cut off at the sides */
   }
 
   .layout:has(.quickDays) {

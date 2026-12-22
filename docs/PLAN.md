@@ -558,6 +558,14 @@ At 10 AM on a weekday 27 to 29 sessions are under way, so Today used to open wit
 - `/registered` isn't covered: its search runs on the City's site.
 - **Acceptance:** unit (`tests/unit/search-words.test.ts`); e2e: a misspelling offers a link that runs the corrected search.
 
+**Spec: small fixes from the 2026-12-21 critique**
+
+- **Coffee bubble:** slimmer under 600px (13px text, 23px tall), so it fits between the header and the page title instead of covering the title. Same place, colour, messages and 3 seconds.
+- **Placeholders:** `--muted` mixed a little into the background, on every field. The browser's own grey was 4.02:1 on the dark theme; both themes are now over 4.5:1.
+- **Activity chips:** the row has 5px of room above and below for the focus ring, which it cut off.
+- **Focus after Esc closes the popup:** checked, nothing to fix. A production build returns it to the card; only the dev server loses it.
+- **Acceptance:** e2e: the bubble ends above the title at 320, 390 and 480px; the chip row has room for the ring.
+
 **Spec: clearer wording**
 
 About 4% of sessions have a live count, but the home page promised "live spots left", and a drop-in's popup said "48 openings" for what is the room's size.

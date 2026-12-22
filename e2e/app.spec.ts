@@ -750,6 +750,33 @@ test("Back to top shows once you scroll into the list and takes you to the top",
   await expect(page.locator("main")).toBeFocused();
 });
 
+test("on phones the coffee bubble doesn't cover the page title @any-size", async ({ page }) => {
+  for (const width of [320, 390, 480]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/");
+    const bubble = page.locator(".coffee-nudge");
+    await expect(bubble).not.toBeEmpty();
+    // Held at full size: it grows in and shrinks away.
+    await page.addStyleTag({ content: ".coffee-nudge { animation: none !important }" });
+    const box = (await bubble.boundingBox())!;
+    const title = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    expect(box.y + box.height, `${width}px`).toBeLessThanOrEqual(title.y);
+  }
+});
+
+test("the chip row leaves room for a chip's focus ring", async ({ page }) => {
+  await page.goto("/");
+  const chips = page.getByRole("navigation", { name: "Activity" });
+  const row = (await chips.boundingBox())!;
+  const chip = (await chips.getByRole("link").first().boundingBox())!;
+  // The ring is 3px, 2px out from the chip (:focus-visible in globals.css).
+  expect(chip.y - row.y).toBeGreaterThanOrEqual(5);
+  expect(
+    chip.x - row.x >= 5 ||
+      (await chips.evaluate((el) => getComputedStyle(el).overflowX === "visible")),
+  ).toBe(true);
+});
+
 test("the coffee bubble shows after load and goes at the first scroll", async ({ page }) => {
   await page.goto("/");
   const bubble = page.locator(".coffee-nudge");
