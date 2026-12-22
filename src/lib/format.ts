@@ -137,6 +137,10 @@ export const JUST_STARTED_MIN = 10;
 export const wellUnderWay = (start: LocalDateTime, end: LocalDateTime, now: LocalDateTime) =>
   start <= now && now < end && minutesBetween(start, now) > JUST_STARTED_MIN;
 
+/** Whether it needs a StartsLabel: later ones have nothing to say while the page is open. */
+export const startsWithinADay = (start: LocalDateTime, now: LocalDateTime) =>
+  minutesBetween(now, start) < 24 * 60;
+
 /**
  * "Just started", "On now" or "Starts in 25 min" (within the hour) with its tone, or null.
  */

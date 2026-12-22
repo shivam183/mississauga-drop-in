@@ -329,6 +329,10 @@ li:nth-child(n + 6) > .card,
   color: var(--few);
 }
 
+.soon[data-tone="over"] {
+  color: var(--muted);
+}
+
 .soon[data-tone="soon"] {
   color: var(--open);
 }
