@@ -259,6 +259,30 @@ test("a search with no matches leads to the list that has it", async ({ page }) 
   await expect(registered.button).toHaveAttribute("href", "/library?q=storytime");
 });
 
+test("header tabs keep every letter with text spaced out (WCAG 1.4.12)", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/");
+  await hydrated(page);
+  const tabs = page.getByRole("navigation", { name: "Area" }).getByRole("link");
+  /** Whether each label is cut off. How many lines it takes depends on the font: CI's is wide. */
+  const cut = () =>
+    tabs.evaluateAll((links) =>
+      links.map((link) => {
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        const text = range.getBoundingClientRect();
+        const box = link.getBoundingClientRect();
+        return link.scrollWidth > link.clientWidth || text.height > box.height;
+      }),
+    );
+  expect(await cut()).toEqual([false, false, false]);
+  await page.addStyleTag({
+    content:
+      "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }",
+  });
+  expect(await cut()).toEqual([false, false, false]);
+});
+
 test("the day row picks Today, Tomorrow, the weekend or any day in one tap", async ({ page }) => {
   await page.goto("/?time=morning");
   const days = page.getByRole("navigation", { name: "Day" });
