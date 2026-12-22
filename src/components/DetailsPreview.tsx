@@ -70,8 +70,10 @@ interface Opened {
   preview: DetailsPreview;
   /** The list it was opened from, with its filters. */
   from: string;
-  /** Where that list was scrolled to. */
+  /** Where that list was scrolled to: for a card that's gone after the refresh. */
   y: number;
+  /** Where the card was on the screen, from the top. */
+  top: number;
 }
 
 function read(key: string): Opened | null {
@@ -120,6 +122,55 @@ export function RestoreList() {
   return null;
 }
 
+/** How far down the screen something is laid out, without the cards' slide-in or hover lift. */
+function screenTop(el: HTMLElement): number {
+  let y = 0;
+  for (let e: Element | null = el; e instanceof HTMLElement; e = e.offsetParent) y += e.offsetTop;
+  return y - window.scrollY;
+}
+
+/**
+ * Scrolls so `card` is `top` px down the screen, and keeps it there while the cards above it
+ * load their spots and change height. Lets go once the visitor scrolls or leaves the list.
+ */
+function holdInPlace(card: HTMLElement, top: number) {
+  const off = () => screenTop(card) - top;
+  const align = () => {
+    // Gone, or hidden: Next keeps the page you left, not displayed.
+    if (!card.offsetParent) return stop();
+    if (Math.abs(off()) >= 1) window.scrollBy({ top: off(), behavior: "instant" });
+  };
+  const popupOpen = () => document.querySelector("dialog[open]") !== null;
+  // Closing the popup goes back in history, and the browser restores the scroll it saved
+  // before the cards settled. That can come just before or after the popup is gone.
+  let closing = 0;
+  const onBack = () => (closing = performance.now());
+  const onScroll = () => {
+    if (popupOpen() || performance.now() - closing < 1000) align();
+    else if (Math.abs(off()) > 2) stop();
+  };
+  const onInput = () => {
+    if (!popupOpen()) stop();
+  };
+  const resized = new ResizeObserver(align);
+  const listeners = [
+    ["popstate", onBack],
+    ["scroll", onScroll],
+    ["wheel", onInput],
+    ["touchmove", onInput],
+    ["pointerdown", onInput],
+    ["keydown", onInput],
+  ] as const;
+  const stop = () => {
+    resized.disconnect();
+    for (const [type, listener] of listeners) window.removeEventListener(type, listener);
+  };
+  align();
+  resized.observe(document.body);
+  for (const [type, listener] of listeners)
+    window.addEventListener(type, listener, { passive: true });
+}
+
 /** On a list: finishes RestoreList, back where it was with the popup open. */
 export function ReopenDetails() {
   const router = useRouter();
@@ -132,6 +183,7 @@ export function ReopenDetails() {
       `a[href="${CSS.escape(opened.preview.href)}"]`,
     );
     openStandIn(opened.preview, card);
+    if (card) holdInPlace(card, opened.top);
     router.push(opened.preview.href, { scroll: false });
   }, [router]);
   return null;
@@ -161,6 +213,7 @@ export function DetailsLink({
           preview,
           from: window.location.pathname + window.location.search,
           y: Math.round(window.scrollY),
+          top: screenTop(event.currentTarget),
         });
       }}
     >
