@@ -806,8 +806,8 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
  * every tab label whole (measured in Segoe UI, Arial and Roboto: 7px to spare at
  * 320px). Under 375px GitHub and the coffee cup take 36px of width (still 44px
  * tall, and wider to a thumb where there's a gap or margin beside them). The
- * toggle is the part that gives: with a wider font a label is cut short with "…"
- * rather than pushing the icons onto a second row.
+ * toggle is the part that gives: with a wider font, or text spaced out for easier reading,
+ * a label breaks onto a second line inside its pill rather than pushing the icons onto a second row.
  */
 @media (max-width: 479.98px) {
   .site-header-inner {
@@ -823,8 +823,11 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
     min-width: 0;
     padding-inline: 6px;
     font-size: 0.8125rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 }
 
