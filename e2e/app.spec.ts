@@ -112,22 +112,45 @@ test("the filters in use show as pills that each remove their filter", async ({
   await expect(filters.getByRole("checkbox", { name: /Evening/ })).toBeChecked();
 });
 
-test("a misspelled search offers the right spelling", async ({ page }) => {
+/** The message in place of an empty list: its heading, its one button and the link under it. */
+const noResults = (page: Page, heading: string) => {
+  const box = page
+    .locator("[class*=noResults]")
+    .filter({ has: page.getByText(heading, { exact: true }) });
+  return { box, button: box.getByRole("link").first(), other: box.getByRole("link").nth(1) };
+};
+
+test("a misspelled search offers the right spelling, not the other lists", async ({ page }) => {
   await page.goto("/?q=pickelball");
-  await expect(page.getByText("No upcoming sessions match.")).toBeVisible();
-  await page.getByRole("link", { name: "pickleball", exact: true }).click();
+  const { box, button, other } = noResults(page, "No drop-in sessions for “pickelball”");
+  await expect(
+    box.getByText(/^Did you mean “pickleball”\? There are [\d,]+ sessions\.$/),
+  ).toBeVisible();
+  await expect(other).toHaveText("see all drop-in sessions");
+  await expect(button).toHaveText("Search for “pickleball”");
+  await button.click();
   await expect(page).toHaveURL(/\/\?q=pickleball$/);
   await expect(page.getByRole("searchbox")).toHaveValue("pickleball");
   await expect(page.getByRole("article").first()).toContainText("Pickleball");
 });
 
-test("with no matches, it suggests changing only the filters in use", async ({ page }) => {
-  await page.goto("/?q=zzzz&from=2030-01-01&to=2030-01-01");
-  await expect(page.getByText("No upcoming sessions match.")).toBeVisible();
-  await expect(
-    page.getByText("Try fewer or different words or another day, or clear all filters."),
-  ).toBeVisible();
-  await expect(page.getByRole("link", { name: "clear all filters" })).toHaveAttribute("href", "/");
+test("when the filters hide every match, the button clears them and keeps the search", async ({
+  page,
+}) => {
+  await page.goto("/?q=pickleball&from=2030-01-01&to=2030-01-01");
+  const { box, button } = noResults(
+    page,
+    "No drop-in sessions for “pickleball” with these filters",
+  );
+  await expect(box.getByText(/^Your filters are hiding [\d,]+ sessions\.$/)).toBeVisible();
+  await expect(button).toHaveText("Clear the filters");
+  await button.click();
+  await expect(page).toHaveURL(/\/\?q=pickleball$/);
+  await expect(page.getByRole("article").first()).toContainText("Pickleball");
+
+  // An activity's page keeps its activity.
+  await page.goto("/pickleball?from=2030-01-01&to=2030-01-01");
+  await expect(button).toHaveAttribute("href", "/?q=pickleball");
 });
 
 test("nothing jumps as the list loads: what's under it waits for its length", async ({ page }) => {
@@ -159,21 +182,19 @@ test("nothing jumps as the list loads: what's under it waits for its length", as
   }
 });
 
-test("a search with no matches offers the same words on the other two lists", async ({ page }) => {
-  await page.goto("/?q=storytime&time=morning");
-  const others = page.getByRole("navigation", { name: "Look for “storytime” in" });
-  await expect(others.getByRole("link")).toHaveText(["Registered", "Library"]);
-  await others.getByRole("link", { name: "Library" }).click();
-  await expect(page).toHaveURL(/\/library\?q=storytime$/); // the words, not the time of day
+test("a search with no matches leads to the list that has it", async ({ page }) => {
+  await page.goto("/?q=storytime");
+  const dropIn = noResults(page, "No drop-in sessions for “storytime”");
+  await expect(dropIn.box.getByText(/^The library has \d+ sessions that match\.$/)).toBeVisible();
+  await expect(dropIn.button).toHaveText("See library sessions");
+  await expect(dropIn.other).toHaveText("search registered programs");
+  await dropIn.button.click();
+  await expect(page).toHaveURL(/\/library\?q=storytime$/);
   await expect(page.getByRole("article").first()).toContainText("Storytime");
-  await expect(others).toHaveCount(0);
 
   await page.goto("/registered?q=storytime");
-  await expect(others.getByRole("link")).toHaveText(["Drop-in", "Library"]);
-  // No words, nothing to look for.
-  await page.goto("/?from=2030-01-01&to=2030-01-01");
-  await expect(page.getByText("No upcoming sessions match.")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: /^Look for/ })).toHaveCount(0);
+  const registered = noResults(page, "No registered programs for “storytime”");
+  await expect(registered.button).toHaveAttribute("href", "/library?q=storytime");
 });
 
 test("the day row picks Today, Tomorrow, the weekend or any day in one tap", async ({ page }) => {

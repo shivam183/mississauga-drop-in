@@ -924,31 +924,59 @@
   text-decoration: none;
 }
 
-/* Nothing found: the same words on the other two lists. */
-.otherLists {
+/* Nothing found (NoResults): one message with one button. */
+.noResults {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 6px;
+  padding: 28px var(--space);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: var(--card-shadow);
+  text-align: center;
 }
 
-.otherLists p {
-  flex-basis: 100%;
+.noResults p {
   margin: 0;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-.otherList {
+.noResults .summary {
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.noResultsWhy {
+  color: var(--muted);
+}
+
+.noResultsButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-weight: 600;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 10px 24px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
   text-decoration: none;
+}
+
+.noResultsOr {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.noResultsOr a {
+  display: inline-block;
+  padding-block: 10px; /* 44px to a thumb */
 }
 
 @media (min-width: 900px) {

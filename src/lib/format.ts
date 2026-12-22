@@ -116,13 +116,6 @@ export function formatCheckedAt(iso: string): string {
   return checkedFormat.format(new Date(iso)).replace(/\./g, "").replace(/\s+/g, " ").toUpperCase();
 }
 
-/** ["a"] -> "a"; ["a", "b", "c"] -> "a, b or c": suggestions in a sentence. */
-export function listOr(items: string[]): string {
-  return items.length < 2
-    ? (items[0] ?? "")
-    : `${items.slice(0, -1).join(", ")} or ${items[items.length - 1]}`;
-}
-
 /** "Drop In Adult Pickleball" -> "Adult Pickleball" (the badge already says drop-in). */
 export function displayTitle(title: string): string {
   return title.replace(/^drop[\s-]?in\s+/i, "").trim() || title;

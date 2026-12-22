@@ -12,6 +12,7 @@ import {
   activeProgramFilterCount,
   chipCategoryId,
   chipSearch,
+  EMPTY_PROGRAM_SEARCH,
   MAX_PAGES,
   PROGRAM_CHIPS,
   parseProgramParams,
@@ -33,8 +34,7 @@ import { LinkPending } from "./LinkPending";
 import { RegisteredCard } from "./RegisteredCard";
 import { ScrollTopButton } from "./ScrollTopButton";
 import { SearchBox } from "./SearchBox";
-import { OtherLists } from "./OtherLists";
-import { NoMatchesHint } from "./SearchView";
+import { NoResults, onOtherList } from "./NoResults";
 import { Hidden } from "./SearchControls";
 import styles from "./Search.module.css";
 
@@ -117,15 +117,43 @@ export async function RegisteredView({ searchParams }: { searchParams: Promise<R
           </p>
         ) : (
           <>
-            <p className={styles.summary} role="status">
-              {results.total === 0
-                ? "No programs match"
-                : `${results.total.toLocaleString("en-CA")} ${results.total === 1 ? "program" : "programs"}`}
-              {results.upcomingIds.length > 0 && " in upcoming seasons"}
-              {more && ` · showing the first ${results.programs.length}`}
-            </p>
+            <div className={results.total === 0 ? styles.noResults : undefined}>
+              <p className={styles.summary} role="status">
+                {results.total === 0
+                  ? `No registered programs${state.q.trim() ? ` for “${state.q.trim()}”` : ""}${activeProgramFilterCount(state) > 0 ? " with these filters" : ""}`
+                  : `${results.total.toLocaleString("en-CA")} ${results.total === 1 ? "program" : "programs"}`}
+                {results.total > 0 && results.upcomingIds.length > 0 && " in upcoming seasons"}
+                {more && ` · showing the first ${results.programs.length}`}
+              </p>
+              {results.total === 0 && (
+                <NoResults
+                  ways={[
+                    await onOtherList(state.q, "library", now),
+                    await onOtherList(state.q, "dropin", now),
+                    activeProgramFilterCount(state) > 0 && {
+                      why: "Your filters may be hiding some.",
+                      button: "Clear the filters",
+                      link: "clear the filters",
+                      href: programHref(EMPTY_PROGRAM_SEARCH, { q: state.q }),
+                    },
+                    state.season === null && {
+                      why: "Programs that have already started are hidden.",
+                      button: "Include started programs",
+                      link: "include started programs",
+                      href: programHref(state, { season: "all" }),
+                    },
+                    {
+                      why: "Try another search, or look through everything.",
+                      button: "See all registered programs",
+                      link: "see all registered programs",
+                      href: "/registered",
+                    },
+                  ]}
+                />
+              )}
+            </div>
             {/* The default leaves out seasons that are well under way; say so, with the way back. */}
-            {results.upcomingIds.length > 0 && (
+            {results.total > 0 && results.upcomingIds.length > 0 && (
               <p className={styles.seasonNote}>
                 Programs already under way are hidden.{" "}
                 <Link href={programHref(state, { season: "all" })}>Show all seasons</Link>
@@ -133,23 +161,6 @@ export async function RegisteredView({ searchParams }: { searchParams: Promise<R
             )}
           </>
         )}
-
-        {results?.total === 0 && (
-          // Only what's in use: words, age, days, location, open spots, and (by default) seasons under way.
-          <NoMatchesHint
-            tries={[
-              state.q && "fewer or different words",
-              state.age !== null && "another age",
-              state.days.length > 0 && "other days",
-              state.centreIds.length > 0 && "another location",
-              state.open && "turning off Has open spots",
-              state.season === null ? "all seasons" : state.season !== "all" && "another season",
-            ].filter((t): t is string => Boolean(t))}
-            clearHref="/registered"
-          />
-        )}
-
-        {results?.total === 0 && <OtherLists q={state.q} from="/registered" />}
 
         {/* Cards are h3s, like drop-in cards under their day h2s; with no day groups (and the
             filter sheet closed on phones) the list needs its own h2, so headings don't skip a level. */}
