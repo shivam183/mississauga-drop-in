@@ -1136,6 +1136,12 @@ test.describe("details popup", () => {
     await expect(shared.getByRole("heading", { level: 1 })).toHaveAccessibleName(first);
   });
 
+  test("a drop-in shows its capacity, not openings", async ({ page }) => {
+    const { dialog } = await openFirst(page, "/?type=dropin");
+    await expect(dialog.getByText("Capacity 29", { exact: true })).toBeVisible();
+    await expect(dialog.getByText(/openings?/)).toHaveCount(0);
+  });
+
   test("an enroll session shows spots and Enroll without scrolling", async ({ page }) => {
     const { dialog } = await openFirst(page, "/?type=enroll");
     // The same pill as the card's: "49 openings ↻", when it was checked in the button's name.

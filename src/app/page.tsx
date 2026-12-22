@@ -20,7 +20,8 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <h1 className="page-title">Find your next drop-in</h1>
       {/* The footer credits ActiveMississauga and says we're unofficial. */}
       <p className="muted intro">
-        Swim, skate, pickleball and more at {ALL_CENTRES.length} City centres, with live spots left.
+        Swim, skate, pickleball and more at {ALL_CENTRES.length} City centres. Most are first come,
+        first served.
       </p>
       <Suspense fallback={<SearchSkeleton />}>
         <SearchView searchParams={searchParams} path="/" />
