@@ -130,6 +130,35 @@ test("with no matches, it suggests changing only the filters in use", async ({ p
   await expect(page.getByRole("link", { name: "clear all filters" })).toHaveAttribute("href", "/");
 });
 
+test("nothing jumps as the list loads: what's under it waits for its length", async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen = window as unknown as { shift: number; early: boolean };
+    seen.shift = 0;
+    seen.early = false;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries())
+        seen.shift += (entry as unknown as { value: number }).value;
+    }).observe({ type: "layout-shift", buffered: true });
+    const look = () => {
+      const footer = document.querySelector(".site-footer");
+      if (document.querySelector("[data-loading]") && footer?.checkVisibility()) seen.early = true;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  for (const url of ["/", "/?q=zzzz", "/registered"]) {
+    await page.goto(url);
+    await hydrated(page);
+    await expect(page.locator(".site-footer")).toBeVisible();
+    const seen = await page.evaluate(() => {
+      const { shift, early } = window as unknown as { shift: number; early: boolean };
+      return { shift, early };
+    });
+    expect(seen.early, url).toBe(false);
+    expect(seen.shift, url).toBeLessThan(0.05);
+  }
+});
+
 test("a search with no matches offers the same words on the other two lists", async ({ page }) => {
   await page.goto("/?q=storytime&time=morning");
   const others = page.getByRole("navigation", { name: "Look for “storytime” in" });

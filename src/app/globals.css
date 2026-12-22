@@ -498,6 +498,18 @@ html:has(dialog[open], [data-open="true"]) .coffee-nudge {
   margin: 0 0 16px;
 }
 
+/*
+ * Under a list that's still loading, nothing: Browse, the About text and the footer sat right
+ * under the short placeholder and jumped when the cards came (CLS up to 0.17). Without
+ * JavaScript the list never arrives, so they stay. A page left while loading is kept in the
+ * document with `display: none` on it; that one doesn't count.
+ */
+@media (scripting: enabled) {
+  body:has([data-loading]:not([style*="none"])) :is(.browse, .about, .site-footer) {
+    display: none;
+  }
+}
+
 .browse {
   margin-top: 48px;
   padding-top: 8px;
