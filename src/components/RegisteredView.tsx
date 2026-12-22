@@ -34,7 +34,7 @@ import { LinkPending } from "./LinkPending";
 import { RegisteredCard } from "./RegisteredCard";
 import { ScrollTopButton } from "./ScrollTopButton";
 import { SearchBox } from "./SearchBox";
-import { NoResults, noMatchText, otherSessionLists } from "./NoResults";
+import { NoResults, onOtherList } from "./NoResults";
 import { Hidden } from "./SearchControls";
 import styles from "./Search.module.css";
 
@@ -117,17 +117,41 @@ export async function RegisteredView({ searchParams }: { searchParams: Promise<R
           </p>
         ) : (
           <>
-            <p
-              className={styles.summary}
-              data-empty={results.total === 0 || undefined}
-              role="status"
-            >
-              {results.total === 0
-                ? noMatchText("programs", state.q)
-                : `${results.total.toLocaleString("en-CA")} ${results.total === 1 ? "program" : "programs"}`}
-              {results.total > 0 && results.upcomingIds.length > 0 && " in upcoming seasons"}
-              {more && ` · showing the first ${results.programs.length}`}
-            </p>
+            <div className={results.total === 0 ? styles.noResults : undefined}>
+              <p className={styles.summary} role="status">
+                {results.total === 0
+                  ? `No registered programs${state.q.trim() ? ` for “${state.q.trim()}”` : ""}${activeProgramFilterCount(state) > 0 ? " with these filters" : ""}`
+                  : `${results.total.toLocaleString("en-CA")} ${results.total === 1 ? "program" : "programs"}`}
+                {results.total > 0 && results.upcomingIds.length > 0 && " in upcoming seasons"}
+                {more && ` · showing the first ${results.programs.length}`}
+              </p>
+              {results.total === 0 && (
+                <NoResults
+                  ways={[
+                    await onOtherList(state.q, "library", now),
+                    await onOtherList(state.q, "dropin", now),
+                    activeProgramFilterCount(state) > 0 && {
+                      why: "Your filters may be hiding some.",
+                      button: "Clear the filters",
+                      link: "clear the filters",
+                      href: programHref(EMPTY_PROGRAM_SEARCH, { q: state.q }),
+                    },
+                    state.season === null && {
+                      why: "Programs that have already started are hidden.",
+                      button: "Include started programs",
+                      link: "include started programs",
+                      href: programHref(state, { season: "all" }),
+                    },
+                    {
+                      why: "Try another search, or look through everything.",
+                      button: "See all registered programs",
+                      link: "see all registered programs",
+                      href: "/registered",
+                    },
+                  ]}
+                />
+              )}
+            </div>
             {/* The default leaves out seasons that are well under way; say so, with the way back. */}
             {results.total > 0 && results.upcomingIds.length > 0 && (
               <p className={styles.seasonNote}>
@@ -136,24 +160,6 @@ export async function RegisteredView({ searchParams }: { searchParams: Promise<R
               </p>
             )}
           </>
-        )}
-
-        {results?.total === 0 && (
-          <NoResults
-            steps={[
-              ...(await otherSessionLists(state.q, ["dropin", "library"], now)),
-              state.season === null && {
-                label: "Include programs already under way",
-                href: programHref(state, { season: "all" }),
-              },
-              state.q.trim() !== "" &&
-                activeProgramFilterCount(state) > 0 && {
-                  label: "Without the filters",
-                  href: programHref(EMPTY_PROGRAM_SEARCH, { q: state.q }),
-                },
-              { label: "See all programs", href: "/registered" },
-            ]}
-          />
         )}
 
         {/* Cards are h3s, like drop-in cards under their day h2s; with no day groups (and the

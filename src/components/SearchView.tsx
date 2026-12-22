@@ -4,6 +4,7 @@ import { KNOWN_CENTRES } from "@/lib/centres";
 import { toTorontoLocal } from "@/lib/dates";
 import { formatDate, formatDayHeading } from "@/lib/format";
 import {
+  activeFilterCount,
   hrefWith,
   MAX_COLLAPSED,
   PAGE_SIZE,
@@ -22,7 +23,7 @@ import { DayGroup } from "./DayGroup";
 import { ReopenDetails } from "./DetailsPreview";
 import { FilterPills, type FilterPill } from "./FilterPills";
 import { LinkPending } from "./LinkPending";
-import { NoResults, noMatchText, otherSessionLists, sessionsStep } from "./NoResults";
+import { NoResults, onOtherList, sessionCount } from "./NoResults";
 import { ScrollTopButton } from "./ScrollTopButton";
 import styles from "./Search.module.css";
 import { quickDays, SearchControls, TIMES } from "./SearchControls";
@@ -65,40 +66,56 @@ export async function SearchView({
     ? filterSessions(sessions, toFilters({ ...state, q: spelling }), now).length
     : 0;
   const empty = matches.length === 0 && !state.session;
-  const steps = empty ? await nextSteps() : [];
+  const words = state.q.trim();
+  const kind = area === "library" ? "library programs" : "drop-in sessions";
+  const ways = empty ? await waysOn() : [];
+  // Not for a misspelling: the filters aren't why it found nothing.
+  const filtered = !spelled && activeFilterCount({ ...state, q: "" }) > 0;
+  const nothingFound = `No ${kind}${words ? ` for “${words}”` : ""}${filtered ? " with these filters" : ""}`;
   const relevantFailures = failedCentres.filter(
     (c) => state.centreIds.length === 0 || state.centreIds.includes(c.id),
   );
 
-  /** Where to go from an empty result, the likeliest first. */
-  async function nextSteps() {
-    const count = (s: SearchState) => filterSessions(sessions, toFilters(s), now).length;
-    const all = count(parseSearchParams({}));
-    // This page's own search (an activity or centre page's) and the words, nothing else.
+  /** Where to go from an empty result, the best first. */
+  async function waysOn() {
+    const all = filterSessions(sessions, toFilters(parseSearchParams({})), now).length;
+    // This page's own search (an activity or centre page's) and the words, without the filters.
     const unfiltered = { ...withDefaults(parseSearchParams({}), defaults), q: state.q };
-    const found = count(unfiltered);
-    const other: Area = area === "library" ? "dropin" : "library";
-    const [elsewhere] = await otherSessionLists(state.q, [other], now);
+    const found = filterSessions(sessions, toFilters(unfiltered), now).length;
+    const elsewhere = await onOtherList(state.q, area === "library" ? "dropin" : "library", now);
     return [
-      found < all && sessionsStep("Without the filters", found, hrefWith(path, unfiltered, {})),
+      found > 0 && {
+        why: `Your filters are hiding ${sessionCount(found)}.`,
+        button: "Clear the filters",
+        link: "clear the filters",
+        href: hrefWith(path, unfiltered, {}),
+      },
       elsewhere,
       // Not for a word another list has: "book" isn't a misspelt "boot".
       spelling &&
-        !elsewhere &&
-        sessionsStep(
-          `Did you mean “${spelling}”?`,
-          spelled,
-          hrefWith(path, state, { q: spelling }),
-        ),
-      // A misspelling wouldn't find anything there either.
-      state.q.trim() &&
-        (elsewhere || !spelled) && {
-          label: "Registered programs",
-          detail: "Lessons, camps",
-          href: `/registered?${new URLSearchParams({ q: state.q.trim() })}`,
+        spelled > 0 &&
+        !elsewhere && {
+          why: `Did you mean “${spelling}”? There ${spelled === 1 ? "is" : "are"} ${sessionCount(spelled)}.`,
+          button: `Search for “${spelling}”`,
+          link: `search for “${spelling}”`,
+          href: hrefWith(path, state, { q: spelling }),
         },
-      sessionsStep("See all sessions", all, path),
-    ].map((step) => step || null);
+      // A misspelling wouldn't find anything there either.
+      words &&
+        (elsewhere || !spelled) && {
+          why: "It could be a registered program, like lessons and camps.",
+          button: "Search registered programs",
+          link: "search registered programs",
+          href: `/registered?${new URLSearchParams({ q: words })}`,
+        },
+      all > 0 &&
+        found !== all && {
+          why: "Try another search, or look through everything.",
+          button: `See all ${kind}`,
+          link: `see all ${kind}`,
+          href: path,
+        },
+    ];
   }
 
   const today = now.slice(0, 10);
@@ -134,13 +151,17 @@ export async function SearchView({
             · <Link href={hrefWith(path, state, {})}>Show all sessions</Link>
           </p>
         ) : (
-          <p className={styles.summary} data-empty={empty || undefined} role="status">
-            {matches.length === 0
-              ? noMatchText("upcoming sessions", state.q)
-              : `${matches.length.toLocaleString("en-CA")} upcoming ${matches.length === 1 ? "session" : "sessions"}`}
-            {/* Not "the first" when a day is cut short: the last few are the next day's. */}
-            {page.more && ` · showing ${page.cut ? "" : "the first "}${page.shown}`}
-          </p>
+          // One element either way, so the change is announced.
+          <div className={empty ? styles.noResults : undefined}>
+            <p className={styles.summary} role="status">
+              {empty
+                ? nothingFound
+                : `${matches.length.toLocaleString("en-CA")} upcoming ${matches.length === 1 ? "session" : "sessions"}`}
+              {/* Not "the first" when a day is cut short: the last few are the next day's. */}
+              {page.more && ` · showing ${page.cut ? "" : "the first "}${page.shown}`}
+            </p>
+            {empty && <NoResults ways={ways} />}
+          </div>
         )}
 
         {relevantFailures.length > 0 && (
@@ -149,8 +170,6 @@ export async function SearchView({
             from {relevantFailures.length === 1 ? "that centre" : "those centres"} may be missing.
           </p>
         )}
-
-        {empty && <NoResults steps={steps} />}
 
         {page.days.map((group) => (
           <DayGroup

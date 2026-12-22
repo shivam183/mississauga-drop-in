@@ -924,59 +924,59 @@
   text-decoration: none;
 }
 
-/* Nothing found: what wasn't, then one card of places to go next (NoResults). */
-.summary[data-empty] {
-  color: var(--text);
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.nextSteps {
-  margin: 10px 0 0;
-  padding: 0 var(--space);
+/* Nothing found (NoResults): one message with one button. */
+.noResults {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 28px var(--space);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);
   box-shadow: var(--card-shadow);
-  list-style: none;
+  text-align: center;
 }
 
-.nextSteps li + li {
-  border-top: 1px solid var(--border);
+.noResults p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-.nextSteps a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 52px;
-  padding: 8px 0;
+.noResults .summary {
   color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.noResultsWhy {
+  color: var(--muted);
+}
+
+.noResultsButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 10px 24px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
   text-decoration: none;
 }
 
-.nextSteps a::after {
-  content: "›" / "";
-  color: var(--muted);
-}
-
-.nextLabel {
-  flex: 1;
-  min-width: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.nextDetail {
+.noResultsOr {
   color: var(--muted);
   font-size: 0.9375rem;
-  text-align: right;
 }
 
-@media (hover: hover) {
-  .nextSteps a:hover .nextLabel {
-    color: var(--accent);
-  }
+.noResultsOr a {
+  display: inline-block;
+  padding-block: 10px; /* 44px to a thumb */
 }
 
 @media (min-width: 900px) {
