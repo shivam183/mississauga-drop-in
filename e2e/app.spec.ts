@@ -1126,6 +1126,10 @@ test("security headers are set, and the CSP doesn't break the page", ANY_SIZE, a
   const headers = response!.headers();
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(headers["content-security-policy"]).toContain("connect-src 'self'");
+  // Cloudflare Web Analytics, which Cloudflare adds to the live pages.
+  expect(headers["content-security-policy"]).toMatch(
+    /script-src [^;]*https:\/\/static\.cloudflareinsights\.com/,
+  );
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(headers["permissions-policy"]).toContain("geolocation=()");
