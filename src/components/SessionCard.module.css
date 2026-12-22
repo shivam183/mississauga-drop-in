@@ -187,6 +187,11 @@ li:nth-child(n + 6) > .card,
   grid-area: enroll;
 }
 
+/* Full, with no button. Its place goes too, or it adds empty columns to a wide card. */
+.grid > .enroll:has([data-empty]) {
+  display: none;
+}
+
 .grid .time {
   font-size: 1.125rem;
 }
@@ -229,6 +234,14 @@ li:nth-child(n + 6) > .card,
       "when title facts"
       "when place enroll";
     column-gap: 16px;
+  }
+
+  /* Full, with no button: the place gets that width. */
+  .grid[data-enroll]:has([data-empty]) {
+    grid-template-columns: 11.5rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      "when title facts"
+      "when place place";
   }
 
   .grid[data-enroll] > .when {

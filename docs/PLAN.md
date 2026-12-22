@@ -589,6 +589,7 @@ Pickleball tomorrow evening was one Full card, and then the list stopped. The de
 - **End of a list of chosen days:** once every match is shown, "See 52 sessions on other days": the same search and filters without the dates. The count is from the schedule already loaded. Not when no other day has any.
 - **A full session's details:** "See other pickleball sessions" in the bottom bar, under "Join waitlist" if there is one. It goes to the activity's page, or searches the title if it has none.
 - **No "with openings" filter or promise:** spots are looked up only for sessions on screen, so finding open ones would mean a City request for every session.
+- **No empty place for a button:** on a wide screen, a full card without a waitlist gives the button's column to the centre and room (`data-empty`). The name wrapped beside an empty space. The Full pill stays at the right edge, like the others.
 - **Acceptance:** e2e: a one-day search links to the other days and keeps its other filters; a full session's details lead to more of the activity, an open one's don't.
 
 ## Verification

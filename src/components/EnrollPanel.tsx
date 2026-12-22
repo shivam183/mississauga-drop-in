@@ -54,7 +54,13 @@ export function EnrollPanel({
         : undefined;
 
   return (
-    <div ref={ref} className={styles.panel} data-level={level}>
+    <div
+      ref={ref}
+      className={styles.panel}
+      data-level={level}
+      // Full with no waitlist: nothing to show, so the card gives its place to the text.
+      data-empty={state?.state === "full" || undefined}
+    >
       <EnrollButton
         state={state}
         cityUrl={cityUrl}
