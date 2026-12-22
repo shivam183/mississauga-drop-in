@@ -2,13 +2,14 @@ import type { NextConfig } from "next";
 
 /**
  * Content Security Policy. Everything the app loads comes from its own
- * origin, except the 404 page's random cat (cataas.com); the City's site
+ * origin, except the 404 page's random cat (cataas.com) and visitor statistics; the City's site
  * is only ever linked to. Inline scripts stay allowed because Next.js bootstraps with them (nonces would force every
  * page to render per request). Production only: `next dev` needs eval.
  */
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
+  // Cloudflare adds its Web Analytics script to our pages; it reports to our own /cdn-cgi/rum.
+  "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://cataas.com",
   "font-src 'self'",
