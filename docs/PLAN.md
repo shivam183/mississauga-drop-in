@@ -525,6 +525,7 @@ On phones the sheet's only visible exits were a small handle and the backdrop, a
 - **A visible ✕** in the title row, which stays pinned while the sheet scrolls. It replaces the hidden "Close filters" button. The handle, swipes, Esc and a tap outside still close it.
 - **"Show 82 sessions"** (programs on `/registered`) is the main button in the pinned bar, beside "Clear". Filters still apply at once; it only closes the sheet. The count is the list's own; "Show results" if the City's search failed.
 - **Out of date** (a filter loading, or an age still being typed): a spinner replaces the count, after 150 ms. The button still works.
+- **Keyboard and screen readers stay in the open sheet:** everything else on the page is `inert` until it closes (`inertAround`), then focus returns to the Filters button. Tab used to move on to links hidden behind it. The new count is announced from the sheet, as the list's own is inert. It stays a region, as it's the sidebar on desktop, and closes if the window widens into that.
 - The list behind no longer scrolls with the sheet. The desktop sidebar is unchanged.
 - **Acceptance:** e2e: ✕ and Show close the sheet, the count matches the list, both stay in view at 320×480, neither is on desktop.
 
