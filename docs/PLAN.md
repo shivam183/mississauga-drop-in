@@ -61,7 +61,7 @@ Answered in Phase 1 (see `docs/data-source.md`):
 
 **Our own server, with a backup planned.** Free hosting limits don't fit the site's traffic, so since 2026-12-21 it runs in Docker on our own server, behind a Cloudflare Tunnel. The failover Worker is written but not deployed: it needs a hosted copy (Forkrail, or Vercel) that isn't paused. Setup: [`deploy/README.md`](../deploy/README.md). Keep the server's addresses, and what else it runs, out of this public repository.
 
-- **The site:** a standalone Next.js server in Docker (`SELF_HOSTED=1` at build). Its own memory is the only cache it needs: one server, always on.
+- **The site:** a standalone Next.js server in Docker (`SELF_HOSTED=1` at build and while running: it leaves out the Vercel scripts, and if only one has it, React finds a different page and redraws it on every load, error #418). Its own memory is the only cache it needs: one server, always on.
 - **Kept apart:** the site and its tunnel have their own network, publish no ports, and are blocked from the private network and the server itself. `start.sh` adds those rules at every boot, then starts the site; without them it stays off.
 - **Updates:** a merge to `main` publishes an image (`image.yml`), and the server looks for it every 5 minutes (`update.sh`). It starts beside the current version, has to load the main pages, and only then gets the visitors, so there's no downtime. The old version stays 10 minutes for open pages. A version that fails never serves. Merges never change the scripts, firewall or tunnel on the server.
 - **Acceptance (updates):** under constant traffic, a good update, one that crashes and one with a broken page cause no failed request; the broken ones are rejected once and not retried.
