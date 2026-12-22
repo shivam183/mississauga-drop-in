@@ -3,7 +3,6 @@ import {
   addDays,
   displayTitle,
   formatCheckedAt,
-  listOr,
   formatDate,
   formatDateTime,
   formatShortDateTime,
@@ -143,10 +142,6 @@ describe("format", () => {
 
   it("formats when a count was checked, in Toronto time", () => {
     expect(formatCheckedAt("2026-11-14T20:42:00Z")).toBe("3:42 PM");
-    expect(listOr([])).toBe("");
-    expect(listOr(["fewer words"])).toBe("fewer words");
-    expect(listOr(["fewer words", "another day"])).toBe("fewer words or another day");
-    expect(listOr(["a", "b", "c"])).toBe("a, b or c");
   });
 
   it("drops the 'Drop In' prefix from titles", () => {

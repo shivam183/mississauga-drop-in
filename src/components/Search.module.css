@@ -924,31 +924,59 @@
   text-decoration: none;
 }
 
-/* Nothing found: the same words on the other two lists. */
-.otherLists {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.otherLists p {
-  flex-basis: 100%;
-  margin: 0;
+/* Nothing found: what wasn't, then one card of places to go next (NoResults). */
+.summary[data-empty] {
+  color: var(--text);
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.otherList {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
+.nextSteps {
+  margin: 10px 0 0;
+  padding: 0 var(--space);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  font-weight: 600;
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: var(--card-shadow);
+  list-style: none;
+}
+
+.nextSteps li + li {
+  border-top: 1px solid var(--border);
+}
+
+.nextSteps a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 0;
+  color: var(--text);
   text-decoration: none;
+}
+
+.nextSteps a::after {
+  content: "›" / "";
+  color: var(--muted);
+}
+
+.nextLabel {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.nextDetail {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-align: right;
+}
+
+@media (hover: hover) {
+  .nextSteps a:hover .nextLabel {
+    color: var(--accent);
+  }
 }
 
 @media (min-width: 900px) {

@@ -12,6 +12,7 @@ import {
   activeProgramFilterCount,
   chipCategoryId,
   chipSearch,
+  EMPTY_PROGRAM_SEARCH,
   MAX_PAGES,
   PROGRAM_CHIPS,
   parseProgramParams,
@@ -33,8 +34,7 @@ import { LinkPending } from "./LinkPending";
 import { RegisteredCard } from "./RegisteredCard";
 import { ScrollTopButton } from "./ScrollTopButton";
 import { SearchBox } from "./SearchBox";
-import { OtherLists } from "./OtherLists";
-import { NoMatchesHint } from "./SearchView";
+import { NoResults, noMatchText, otherSessionLists } from "./NoResults";
 import { Hidden } from "./SearchControls";
 import styles from "./Search.module.css";
 
@@ -117,15 +117,19 @@ export async function RegisteredView({ searchParams }: { searchParams: Promise<R
           </p>
         ) : (
           <>
-            <p className={styles.summary} role="status">
+            <p
+              className={styles.summary}
+              data-empty={results.total === 0 || undefined}
+              role="status"
+            >
               {results.total === 0
-                ? "No programs match"
+                ? noMatchText("programs", state.q)
                 : `${results.total.toLocaleString("en-CA")} ${results.total === 1 ? "program" : "programs"}`}
-              {results.upcomingIds.length > 0 && " in upcoming seasons"}
+              {results.total > 0 && results.upcomingIds.length > 0 && " in upcoming seasons"}
               {more && ` · showing the first ${results.programs.length}`}
             </p>
             {/* The default leaves out seasons that are well under way; say so, with the way back. */}
-            {results.upcomingIds.length > 0 && (
+            {results.total > 0 && results.upcomingIds.length > 0 && (
               <p className={styles.seasonNote}>
                 Programs already under way are hidden.{" "}
                 <Link href={programHref(state, { season: "all" })}>Show all seasons</Link>
@@ -135,21 +139,22 @@ export async function RegisteredView({ searchParams }: { searchParams: Promise<R
         )}
 
         {results?.total === 0 && (
-          // Only what's in use: words, age, days, location, open spots, and (by default) seasons under way.
-          <NoMatchesHint
-            tries={[
-              state.q && "fewer or different words",
-              state.age !== null && "another age",
-              state.days.length > 0 && "other days",
-              state.centreIds.length > 0 && "another location",
-              state.open && "turning off Has open spots",
-              state.season === null ? "all seasons" : state.season !== "all" && "another season",
-            ].filter((t): t is string => Boolean(t))}
-            clearHref="/registered"
+          <NoResults
+            steps={[
+              ...(await otherSessionLists(state.q, ["dropin", "library"], now)),
+              state.season === null && {
+                label: "Include programs already under way",
+                href: programHref(state, { season: "all" }),
+              },
+              state.q.trim() !== "" &&
+                activeProgramFilterCount(state) > 0 && {
+                  label: "Without the filters",
+                  href: programHref(EMPTY_PROGRAM_SEARCH, { q: state.q }),
+                },
+              { label: "See all programs", href: "/registered" },
+            ]}
           />
         )}
-
-        {results?.total === 0 && <OtherLists q={state.q} from="/registered" />}
 
         {/* Cards are h3s, like drop-in cards under their day h2s; with no day groups (and the
             filter sheet closed on phones) the list needs its own h2, so headings don't skip a level. */}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { KNOWN_CENTRES } from "@/lib/centres";
 import { toTorontoLocal } from "@/lib/dates";
-import { formatDate, formatDayHeading, listOr } from "@/lib/format";
+import { formatDate, formatDayHeading } from "@/lib/format";
 import {
   hrefWith,
   MAX_COLLAPSED,
@@ -16,13 +16,13 @@ import {
 import { getAreaSchedule } from "@/lib/schedule";
 import { filterSessions, foldOnNow, pageDays } from "@/models/filters";
 import { suggestQuery } from "@/models/search-words";
-import { AREA_PATH, type Area } from "@/models/session";
+import { type Area } from "@/models/session";
 import { CardSkeleton } from "./CardSkeleton";
 import { DayGroup } from "./DayGroup";
 import { ReopenDetails } from "./DetailsPreview";
 import { FilterPills, type FilterPill } from "./FilterPills";
 import { LinkPending } from "./LinkPending";
-import { OtherLists } from "./OtherLists";
+import { NoResults, noMatchText, otherSessionLists, sessionsStep } from "./NoResults";
 import { ScrollTopButton } from "./ScrollTopButton";
 import styles from "./Search.module.css";
 import { quickDays, SearchControls, TIMES } from "./SearchControls";
@@ -64,9 +64,39 @@ export async function SearchView({
   const spelled = spelling
     ? filterSessions(sessions, toFilters({ ...state, q: spelling }), now).length
     : 0;
+  const empty = matches.length === 0 && !state.session;
+  const steps = empty ? await nextSteps() : [];
   const relevantFailures = failedCentres.filter(
     (c) => state.centreIds.length === 0 || state.centreIds.includes(c.id),
   );
+
+  /** Where to go from an empty result, the likeliest first. */
+  async function nextSteps() {
+    const count = (s: SearchState) => filterSessions(sessions, toFilters(s), now).length;
+    const plain = withDefaults(parseSearchParams({}), defaults);
+    const onlyWords = { ...plain, q: state.q };
+    const words = state.q.trim() !== (defaults.q ?? "").trim();
+    const other: Area = area === "library" ? "dropin" : "library";
+    const [elsewhere] = await otherSessionLists(state.q, [other], now);
+    return [
+      words && sessionsStep("Without the filters", count(onlyWords), hrefWith(path, onlyWords, {})),
+      elsewhere,
+      spelling &&
+        sessionsStep(
+          `Did you mean “${spelling}”?`,
+          spelled,
+          hrefWith(path, state, { q: spelling }),
+        ),
+      // A misspelling wouldn't find anything there either.
+      state.q.trim() &&
+        (elsewhere || !spelled) && {
+          label: "Registered programs",
+          detail: "Lessons, camps, leagues",
+          href: `/registered?${new URLSearchParams({ q: state.q.trim() })}`,
+        },
+      sessionsStep("See all sessions", count(plain), path),
+    ].map((step) => step || null);
+  }
 
   const today = now.slice(0, 10);
   // Collapsed days stay collapsed, and the on-now row as it is.
@@ -101,9 +131,9 @@ export async function SearchView({
             · <Link href={hrefWith(path, state, {})}>Show all sessions</Link>
           </p>
         ) : (
-          <p className={styles.summary} role="status">
+          <p className={styles.summary} data-empty={empty || undefined} role="status">
             {matches.length === 0
-              ? "No upcoming sessions match."
+              ? noMatchText("upcoming sessions", state.q)
               : `${matches.length.toLocaleString("en-CA")} upcoming ${matches.length === 1 ? "session" : "sessions"}`}
             {/* Not "the first" when a day is cut short: the last few are the next day's. */}
             {page.more && ` · showing ${page.cut ? "" : "the first "}${page.shown}`}
@@ -117,19 +147,7 @@ export async function SearchView({
           </p>
         )}
 
-        {spelling && spelled > 0 && !state.session && (
-          <p>
-            Did you mean <Link href={hrefWith(path, state, { q: spelling })}>{spelling}</Link>?{" "}
-            {spelled.toLocaleString("en-CA")} {spelled === 1 ? "session" : "sessions"}
-          </p>
-        )}
-
-        {matches.length === 0 && !state.session && (
-          <>
-            <NoMatchesHint tries={tries(state, defaults, area)} clearHref={path} />
-            <OtherLists q={state.q} from={AREA_PATH[area]} />
-          </>
-        )}
+        {empty && <NoResults steps={steps} />}
 
         {page.days.map((group) => (
           <DayGroup
@@ -240,36 +258,6 @@ function dropInPills(
         href: link({ centreIds: state.centreIds.filter((c) => c !== id) }),
       })),
   ];
-}
-
-/**
- * What to change when nothing matches, from the filters actually in use (not what the
- * page itself sets, like a centre page's centre): "fewer or different words", "another day"…
- */
-function tries(state: SearchState, defaults: Partial<SearchState>, area: Area): string[] {
-  return [
-    state.q && state.q !== defaults.q && "fewer or different words",
-    (state.from || state.to) && "another day",
-    state.times.length > 0 && "another time of day",
-    state.type && state.type !== defaults.type && "another type",
-    state.centreIds.some((id) => !defaults.centreIds?.includes(id)) &&
-      (area === "library" ? "another library" : "more centres"),
-  ].filter((t): t is string => Boolean(t));
-}
-
-/** "Try another day or another time of day, or clear all filters." Nothing to try: the City hasn't listed any. */
-export function NoMatchesHint({ tries, clearHref }: { tries: string[]; clearHref: string }) {
-  return (
-    <p className="muted">
-      {tries.length > 0 ? (
-        <>
-          Try {listOr(tries)}, or <Link href={clearHref}>clear all filters</Link>.
-        </>
-      ) : (
-        "Nothing is listed right now. The City publishes about 6 to 8 weeks ahead."
-      )}
-    </p>
-  );
 }
 
 /**
