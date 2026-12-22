@@ -1343,6 +1343,15 @@ test.describe("details popup", () => {
     await page.goto("/?type=enroll");
     await hydrated(page);
     await page.evaluate(() => window.scrollTo(0, 200));
+    // Loaded: it's the card that keeps its place, so the scroll position moves if these grow.
+    const spots = async () => {
+      for (const i of [0, 1])
+        await expect(page.getByRole("article").nth(i).locator("[class*=placeholder]")).toHaveCount(
+          0,
+        );
+    };
+    await spots();
+    await page.evaluate(() => window.scrollTo(0, 200));
     await page.getByRole("article").nth(1).getByRole("heading").getByRole("link").click();
     await expect(page.getByRole("dialog").getByText("About", { exact: true })).toBeVisible();
     const url = page.url();
@@ -1355,7 +1364,51 @@ test.describe("details popup", () => {
     await expect(dialog).toHaveCount(0);
     await expect(page).toHaveURL(/\/\?type=enroll$/);
     await expect(page.getByRole("article").first()).toBeVisible();
-    expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(200);
+    await spots();
+    const y = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(y - 200)).toBeLessThanOrEqual(2);
+  });
+
+  test("a refresh comes back to the tapped card, even as cards above it change height", async ({
+    page,
+  }) => {
+    // Spots that arrive late, so the list is still settling after the refresh.
+    await page.route("**/api/availability?*", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    await page.goto("/?type=enroll");
+    await hydrated(page);
+    const card = page.getByRole("article").nth(5);
+    await card.scrollIntoViewIfNeeded();
+    // It and the card above it have their spots.
+    const settled = async () => {
+      for (const i of [4, 5])
+        await expect(page.getByRole("article").nth(i).locator("[class*=placeholder]")).toHaveCount(
+          0,
+        );
+    };
+    for (let i = 0; i <= 5; i++) await page.getByRole("article").nth(i).scrollIntoViewIfNeeded();
+    await settled();
+    const top = () => card.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    const before = await top();
+    await card.getByRole("heading").getByRole("link").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByText("About", { exact: true })).toBeVisible();
+
+    await page.reload();
+    await expect(dialog.getByText("About", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await settled();
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(2);
+
+    // Scrolling away lets go of it.
+    await page.mouse.move(page.viewportSize()!.width - 100, 400); // over the list, not the filters
+    await page.mouse.wheel(0, -5000);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 
   test("a shared link (a new tab) is a full page that isn't indexed, with a link back to the list", async ({
@@ -1772,10 +1825,7 @@ test.describe("registered programs", () => {
     await expect(page).toHaveURL(/\/$/);
     await hydrated(page);
     await page.getByRole("searchbox").fill("storytime");
-    await page
-      .getByRole("main")
-      .getByRole("link", { name: /^Library/ })
-      .click();
+    await page.getByRole("main").getByRole("link", { name: "See library sessions" }).click();
     await expect(page).toHaveURL(/\/library\?q=storytime$/);
     await expect(current).toHaveText("Library");
   });
