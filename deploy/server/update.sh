@@ -27,8 +27,9 @@ if [ -f "$STATE/retire-after" ] && [ "$(date +%s)" -ge "$(cat "$STATE/retire-aft
   reload_proxy
   docker compose stop "web-$new" >/dev/null 2>&1
   docker compose rm -f "web-$new" >/dev/null 2>&1
+  remove_image "$new"
   rm "$STATE/retire-after"
-  log "Stopped the previous version."
+  log "Stopped the previous version and deleted its image."
 fi
 
 if [ "${PULL:-yes}" = yes ]; then

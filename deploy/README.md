@@ -59,7 +59,7 @@ Have the server run [`update.sh`](server/update.sh) every 5 minutes, as root. Wh
 2. loads the main pages from it, which also fills its cache. They have to load, and list sessions if the
    current version's do;
 3. points the proxy at it. Requests in progress finish on the old version;
-4. keeps the old version for 10 minutes, for pages that are still open, then removes it.
+4. keeps the old version for 10 minutes, for pages that are still open, then removes it and its image.
 
 If a step fails, the old version keeps serving, and that image isn't tried again. To try it again,
 delete `deploy/server/state/rejected`. To go back to an older version, revert the merge on GitHub.

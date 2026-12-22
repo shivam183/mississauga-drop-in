@@ -13,6 +13,14 @@ active() { cat "$STATE/active" 2>/dev/null || echo a; }
 other() { [ "$1" = a ] && echo b || echo a; }
 image_id() { docker image inspect -f '{{.Id}}' "$1" 2>/dev/null; }
 commit() { docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$1" | cut -c1-7; }
+# Deletes a slot's image, unless it's also the newest one or a container still uses it.
+remove_image() {
+  gone=$(image_id "mississauga-drop-in:$1") || return 0
+  [ "$gone" != "$(image_id "$IMAGE")" ] || return 0
+  # The slot's name first: Docker won't delete an image by its id while it has two names.
+  docker rmi "mississauga-drop-in:$1" >/dev/null 2>&1 || return 0
+  docker rmi "$gone" >/dev/null 2>&1 || true # its other name, from the registry
+}
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
 
 # Tells you, if there's a notify.sh here (git-ignored). It gets the message as $1.
