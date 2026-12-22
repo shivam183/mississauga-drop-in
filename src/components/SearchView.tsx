@@ -73,15 +73,18 @@ export async function SearchView({
   /** Where to go from an empty result, the likeliest first. */
   async function nextSteps() {
     const count = (s: SearchState) => filterSessions(sessions, toFilters(s), now).length;
-    const plain = withDefaults(parseSearchParams({}), defaults);
-    const onlyWords = { ...plain, q: state.q };
-    const words = state.q.trim() !== (defaults.q ?? "").trim();
+    const all = count(parseSearchParams({}));
+    // This page's own search (an activity or centre page's) and the words, nothing else.
+    const unfiltered = { ...withDefaults(parseSearchParams({}), defaults), q: state.q };
+    const found = count(unfiltered);
     const other: Area = area === "library" ? "dropin" : "library";
     const [elsewhere] = await otherSessionLists(state.q, [other], now);
     return [
-      words && sessionsStep("Without the filters", count(onlyWords), hrefWith(path, onlyWords, {})),
+      found < all && sessionsStep("Without the filters", found, hrefWith(path, unfiltered, {})),
       elsewhere,
+      // Not for a word another list has: "book" isn't a misspelt "boot".
       spelling &&
+        !elsewhere &&
         sessionsStep(
           `Did you mean “${spelling}”?`,
           spelled,
@@ -91,10 +94,10 @@ export async function SearchView({
       state.q.trim() &&
         (elsewhere || !spelled) && {
           label: "Registered programs",
-          detail: "Lessons, camps, leagues",
+          detail: "Lessons, camps",
           href: `/registered?${new URLSearchParams({ q: state.q.trim() })}`,
         },
-      sessionsStep("See all sessions", count(plain), path),
+      sessionsStep("See all sessions", all, path),
     ].map((step) => step || null);
   }
 

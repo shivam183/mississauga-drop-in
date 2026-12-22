@@ -173,7 +173,7 @@ test("a search with no matches leads to the list that has it", async ({ page }) 
   const next = page.getByRole("navigation", { name: "Try instead" }).getByRole("link");
   await expect(next).toHaveText([
     /^Library programs\d+ sessions$/,
-    "Registered programsLessons, camps, leagues",
+    "Registered programsLessons, camps",
     /^See all sessions/,
   ]);
   await next.first().click();
@@ -193,6 +193,11 @@ test("a search with no matches leads to the list that has it", async ({ page }) 
   await page.goto("/?from=2030-01-01&to=2030-01-01");
   await expect(page.getByText("No upcoming sessions match.")).toBeVisible();
   await expect(next).toHaveText([/^See all sessions/]);
+
+  // An activity's page keeps its activity, and "all" counts what its link opens.
+  await page.goto("/pickleball?from=2030-01-01&to=2030-01-01");
+  await expect(next.first()).toHaveText(/^Without the filters/);
+  await expect(next.first()).toHaveAttribute("href", "/?q=pickleball");
 });
 
 test("the day row picks Today, Tomorrow, the weekend or any day in one tap", async ({ page }) => {
