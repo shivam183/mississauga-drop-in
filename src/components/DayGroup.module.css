@@ -127,6 +127,11 @@
   margin-top: 12px;
 }
 
+/* Moving up the list with the keyboard, what's focused stops below the stuck day heading. */
+.list :is(a, button) {
+  scroll-margin-top: 56px;
+}
+
 .part + .list {
   margin-top: 8px;
 }

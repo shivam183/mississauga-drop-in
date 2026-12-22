@@ -23,6 +23,7 @@ import { DayGroup } from "./DayGroup";
 import { ReopenDetails } from "./DetailsPreview";
 import { FilterPills, type FilterPill } from "./FilterPills";
 import { LinkPending } from "./LinkPending";
+import { FocusNewCards, MoreLink } from "./MoreLink";
 import { NoResults, onOtherList, sessionCount } from "./NoResults";
 import { ScrollTopButton } from "./ScrollTopButton";
 import styles from "./Search.module.css";
@@ -146,6 +147,7 @@ export async function SearchView({
       <div className={styles.results}>
         {/* After a refresh of an open popup: reopens it over this list. */}
         <ReopenDetails />
+        <FocusNewCards shown={page.shown} />
         {!state.session && (
           <FilterPills pills={dropInPills(path, state, defaults, now.slice(0, 10))} />
         )}
@@ -201,20 +203,20 @@ export async function SearchView({
             }
             more={
               page.cut?.date === group.date && (
-                <Link className={styles.more} href={moreHref} scroll={false}>
+                <MoreLink className={styles.more} href={moreHref}>
                   Show {moreSessions(page.cut.left)} {dayName(group.date, today)}
                   <LinkPending />
-                </Link>
+                </MoreLink>
               )
             }
           />
         ))}
 
         {page.more && !page.cut && (
-          <Link className={styles.more} href={moreHref} scroll={false}>
+          <MoreLink className={styles.more} href={moreHref}>
             Show more
             <LinkPending />
-          </Link>
+          </MoreLink>
         )}
 
         {/* The chosen day may be full, and its list can be one card long. */}

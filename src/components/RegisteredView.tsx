@@ -34,6 +34,7 @@ import { LinkPending } from "./LinkPending";
 import { RegisteredCard } from "./RegisteredCard";
 import { ScrollTopButton } from "./ScrollTopButton";
 import { SearchBox } from "./SearchBox";
+import { FocusNewCards, MoreLink } from "./MoreLink";
 import { NoResults, onOtherList } from "./NoResults";
 import { Hidden } from "./SearchControls";
 import styles from "./Search.module.css";
@@ -162,6 +163,7 @@ export async function RegisteredView({ searchParams }: { searchParams: Promise<R
           </>
         )}
 
+        <FocusNewCards shown={results?.programs.length ?? 0} />
         {/* Cards are h3s, like drop-in cards under their day h2s; with no day groups (and the
             filter sheet closed on phones) the list needs its own h2, so headings don't skip a level. */}
         {results && results.programs.length > 0 && <h2 className="visually-hidden">Programs</h2>}
@@ -175,14 +177,10 @@ export async function RegisteredView({ searchParams }: { searchParams: Promise<R
 
         {more &&
           (state.pages < MAX_PAGES ? (
-            <Link
-              className={styles.more}
-              href={programHref(state, { pages: state.pages + 1 })}
-              scroll={false}
-            >
+            <MoreLink className={styles.more} href={programHref(state, { pages: state.pages + 1 })}>
               Show more
               <LinkPending />
-            </Link>
+            </MoreLink>
           ) : (
             <p className="muted">Narrow the search (age, day or centre) to see more.</p>
           ))}
