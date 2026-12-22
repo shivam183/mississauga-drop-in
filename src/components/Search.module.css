@@ -885,6 +885,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   font-weight: 700;
+  text-align: center; /* a long day name wraps at 320px */
   text-decoration: none;
 }
 
