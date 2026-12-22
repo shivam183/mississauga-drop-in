@@ -1751,8 +1751,10 @@ test.describe("registered programs", () => {
     await expect(page).toHaveURL(/\/$/);
     await hydrated(page);
     await page.getByRole("searchbox").fill("storytime");
-    const others = page.getByRole("navigation", { name: /^Look for/ });
-    await others.getByRole("link", { name: "Library" }).click();
+    await page
+      .getByRole("main")
+      .getByRole("link", { name: /^Library/ })
+      .click();
     await expect(page).toHaveURL(/\/library\?q=storytime$/);
     await expect(current).toHaveText("Library");
   });
