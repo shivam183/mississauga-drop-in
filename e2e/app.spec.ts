@@ -123,6 +123,42 @@ test("the Type filter narrows the list and lives in the URL", async ({ page }, t
   await expect(page.getByRole("article").getByText(/^(Drop-in|Enroll online)$/)).toHaveCount(0);
 });
 
+test("each part of a day links to its other parts, with the focus for a keyboard", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await hydrated(page);
+  const jump = page.getByRole("link", { name: "Jump to Evening" }).first();
+  const id = (await jump.getAttribute("href"))!.split("#")[1];
+  const heading = page.locator(`[id="${id}"]`);
+  /** On screen, just under the day's stuck heading. */
+  const landed = () =>
+    heading.evaluate((el) => {
+      const day = el.closest("details")!.querySelector("summary")!.getBoundingClientRect();
+      const gap = el.getBoundingClientRect().top - day.bottom;
+      return gap >= 0 && gap < 40;
+    });
+  await jump.click();
+  await expect(heading).toHaveText("Evening");
+  await expect.poll(landed).toBe(true);
+
+  // The evening links back up; and the same jump works twice, after scrolling away by hand.
+  const row = heading.locator("..").getByRole("link");
+  await expect(row).toHaveText([/Morning ↑$/, /Afternoon ↑$/]);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await jump.click();
+  await expect.poll(landed).toBe(true);
+  await row.last().click();
+  await expect.poll(landed).toBe(false);
+
+  await page.goto("/");
+  await hydrated(page);
+  await jump.focus();
+  await page.keyboard.press("Enter");
+  await expect(heading).toBeFocused();
+  await expect.poll(landed).toBe(true);
+});
+
 test("the filters in use show as pills that each remove their filter", async ({
   page,
 }, testInfo) => {

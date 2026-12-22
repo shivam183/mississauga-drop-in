@@ -7,6 +7,7 @@ import {
   activeFilterCount,
   hrefWith,
   MAX_COLLAPSED,
+  MAX_LIMIT,
   PAGE_SIZE,
   parseSearchParams,
   toFilters,
@@ -15,11 +16,11 @@ import {
   type SearchState,
 } from "@/lib/params";
 import { getAreaSchedule } from "@/lib/schedule";
-import { filterSessions, foldOnNow, pageDays } from "@/models/filters";
+import { filterSessions, foldOnNow, pageDays, partJumps } from "@/models/filters";
 import { suggestQuery } from "@/models/search-words";
 import { type Area } from "@/models/session";
 import { CardSkeleton } from "./CardSkeleton";
-import { DayGroup } from "./DayGroup";
+import { DayGroup, partId } from "./DayGroup";
 import { ReopenDetails } from "./DetailsPreview";
 import { FilterPills, type FilterPill } from "./FilterPills";
 import { LinkPending } from "./LinkPending";
@@ -134,6 +135,21 @@ export async function SearchView({
     onNow: state.onNow,
   });
 
+  const jumps = partJumps(rest, state.collapsed);
+  /** To each part of a day, with the page made long enough to have it. */
+  const jumpsFor = (date: string) =>
+    (jumps.get(date) ?? []).flatMap(({ part, before }) => {
+      // With its first few cards, not one alone.
+      const needed = Math.ceil((before + 5) / PAGE_SIZE) * PAGE_SIZE;
+      if (needed > MAX_LIMIT) return [];
+      const href = hrefWith(path, state, {
+        limit: Math.max(state.limit, needed),
+        collapsed: state.collapsed,
+        onNow: state.onNow,
+      });
+      return [{ part, href: `${href}#${partId(date, part)}` }];
+    });
+
   return (
     <div className={styles.layout}>
       <SearchControls
@@ -187,6 +203,7 @@ export async function SearchView({
             now={now}
             // Filtered to one part of the day, every day would say the same.
             nameParts={state.times.length !== 1}
+            jumps={jumpsFor(group.date)}
             onNow={
               onNow.length > 0 && group.date === now.slice(0, 10)
                 ? {
