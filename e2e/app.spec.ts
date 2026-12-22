@@ -197,6 +197,31 @@ test("a search with no matches leads to the list that has it", async ({ page }) 
   await expect(registered.button).toHaveAttribute("href", "/library?q=storytime");
 });
 
+test("header tabs keep every letter with text spaced out (WCAG 1.4.12)", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/");
+  const tabs = page.getByRole("navigation", { name: "Area" }).getByRole("link");
+  /** How many lines each label takes, and whether any is cut off. */
+  const look = () =>
+    tabs.evaluateAll((links) =>
+      links.map((link) => {
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        const text = range.getBoundingClientRect();
+        const box = link.getBoundingClientRect();
+        const cut = link.scrollWidth > link.clientWidth || text.height > box.height;
+        return { lines: new Set([...range.getClientRects()].map((r) => r.top)).size, cut };
+      }),
+    );
+  const whole = { lines: 1, cut: false };
+  expect(await look()).toEqual([whole, whole, whole]);
+  await page.addStyleTag({
+    content:
+      "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }",
+  });
+  expect((await look()).map((tab) => tab.cut)).toEqual([false, false, false]);
+});
+
 test("the day row picks Today, Tomorrow, the weekend or any day in one tap", async ({ page }) => {
   await page.goto("/?time=morning");
   const days = page.getByRole("navigation", { name: "Day" });
@@ -420,31 +445,6 @@ test(
     await expect(enroll).toHaveAccessibleName(/opens in a new tab/);
   },
 );
-
-test("header tabs keep every letter with text spaced out (WCAG 1.4.12)", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 700 });
-  await page.goto("/");
-  const tabs = page.getByRole("navigation", { name: "Area" }).getByRole("link");
-  /** How many lines each label takes, and whether any is cut off. */
-  const look = () =>
-    tabs.evaluateAll((links) =>
-      links.map((link) => {
-        const range = document.createRange();
-        range.selectNodeContents(link);
-        const text = range.getBoundingClientRect();
-        const box = link.getBoundingClientRect();
-        const cut = link.scrollWidth > link.clientWidth || text.height > box.height;
-        return { lines: new Set([...range.getClientRects()].map((r) => r.top)).size, cut };
-      }),
-    );
-  const whole = { lines: 1, cut: false };
-  expect(await look()).toEqual([whole, whole, whole]);
-  await page.addStyleTag({
-    content:
-      "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }",
-  });
-  expect((await look()).map((tab) => tab.cut)).toEqual([false, false, false]);
-});
 
 test("a full session says Full and has no Enroll button", ANY_SIZE, async ({ page }) => {
   const second = (await enrollCards(page)).nth(1);
