@@ -13,7 +13,7 @@ function focusTarget() {
   heading.focus({ preventScroll: true }); // the link's hash scrolls
 }
 
-/** A link down to a heading on this page. With Enter, focus goes along, so Tab carries on from there. */
+/** A link to a heading on this page. With Enter, focus goes along, so Tab carries on from there. */
 export function JumpLink({ href, children }: { href: string; children: ReactNode }) {
   // After every render: the new cards come with one.
   useEffect(focusTarget);
@@ -23,8 +23,12 @@ export function JumpLink({ href, children }: { href: string; children: ReactNode
       prefetch={false}
       onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        target = event.detail === 0 ? (href.split("#")[1] ?? null) : null; // 0: Enter, not a tap
+        const id = href.split("#")[1];
+        target = event.detail === 0 ? id : null; // 0: Enter, not a tap
         focusTarget();
+        // Next does nothing for the address it's already at: the same jump again, after
+        // scrolling away by hand.
+        document.getElementById(id)?.scrollIntoView();
       }}
     >
       {children}

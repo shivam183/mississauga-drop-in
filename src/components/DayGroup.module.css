@@ -134,11 +134,17 @@
   scroll-margin-top: 56px;
 }
 
-/* "Afternoon ↓ Evening ↓" at the end of the first part's line: 44px to a thumb, no taller to look at. */
+/* "Morning ↑ Evening ↓" at the end of a part's line: 44px to a thumb, no taller to look at. */
 .part a {
   margin-block: -12px;
   padding-block: 12px;
   text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The spinner comes before the word here, not after it. */
+.part a :global(.link-pending) {
+  margin: 0 0.4em 0 0;
 }
 
 .heading + .part {

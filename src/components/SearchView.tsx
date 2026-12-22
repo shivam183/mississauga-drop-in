@@ -128,7 +128,7 @@ export async function SearchView({
   });
 
   const jumps = partJumps(rest, state.collapsed);
-  /** Down to a later part of a day, with the page made long enough to have it. */
+  /** To each part of a day, with the page made long enough to have it. */
   const jumpsFor = (date: string) =>
     (jumps.get(date) ?? []).flatMap(({ part, before }) => {
       // With its first few cards, not one alone.

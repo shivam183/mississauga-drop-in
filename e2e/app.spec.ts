@@ -97,7 +97,7 @@ test("the Type filter narrows the list and lives in the URL", async ({ page }, t
   await expect(page.getByRole("article").getByText(/^(Drop-in|Enroll online)$/)).toHaveCount(0);
 });
 
-test("a day's first part links down to its evening, with the focus for a keyboard", async ({
+test("each part of a day links to its other parts, with the focus for a keyboard", async ({
   page,
 }) => {
   await page.goto("/");
@@ -115,6 +115,15 @@ test("a day's first part links down to its evening, with the focus for a keyboar
   await jump.click();
   await expect(heading).toHaveText("Evening");
   await expect.poll(landed).toBe(true);
+
+  // The evening links back up; and the same jump works twice, after scrolling away by hand.
+  const row = heading.locator("..").getByRole("link");
+  await expect(row).toHaveText([/Morning ↑$/, /Afternoon ↑$/]);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await jump.click();
+  await expect.poll(landed).toBe(true);
+  await row.last().click();
+  await expect.poll(landed).toBe(false);
 
   await page.goto("/");
   await hydrated(page);

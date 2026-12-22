@@ -47,7 +47,7 @@ export function DayGroup({
   onNow?: OnNow;
   /** Head each part of the day "Morning", "Afternoon", "Evening". */
   nameParts: boolean;
-  /** Links from the day's first part down to its later ones. */
+  /** The day's parts, each part's heading linking to the others. */
   jumps?: { part: TimeOfDay; href: string }[];
   /** Under the last card, when the day has sessions that aren't shown: a link to more of them. */
   more?: ReactNode;
@@ -127,21 +127,24 @@ export function DayGroup({
                 {onNow.sessions && <Cards sessions={onNow.sessions} now={now} heading="h4" />}
               </>
             )}
-            {parts.map(({ part, sessions }, i) => (
+            {parts.map(({ part, sessions }) => (
               <Fragment key={part}>
                 {named && (
                   <div className={styles.part}>
                     <h3 id={partId(group.date, part)} tabIndex={-1}>
                       {PART_LABEL[part]}
                     </h3>
-                    {i === 0 &&
-                      jumps.map((jump) => (
-                        <JumpLink key={jump.part} href={jump.href}>
+                    {jumps.map(({ part: other, href }, i) => {
+                      if (other === part) return null;
+                      const up = i < jumps.findIndex((jump) => jump.part === part);
+                      return (
+                        <JumpLink key={other} href={href}>
                           <LinkPending />
                           <span className="visually-hidden">Jump to </span>
-                          {PART_LABEL[jump.part]} <span aria-hidden="true">↓</span>
+                          {PART_LABEL[other]} <span aria-hidden="true">{up ? "↑" : "↓"}</span>
                         </JumpLink>
-                      ))}
+                      );
+                    })}
                   </div>
                 )}
                 <Cards sessions={sessions} now={now} heading={named ? "h4" : "h3"} />

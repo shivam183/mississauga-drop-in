@@ -552,7 +552,7 @@ At 10 AM on a weekday 27 to 29 sessions are under way, so Today used to open wit
 - **Morning, Afternoon, Evening** (the time-of-day filter's hours) head each part of every day, even one with a single part loaded: tomorrow's preview is often all morning, and a heading that came and went with what's loaded looked broken. Left out only when one time of day is filtered. Card names are then h4, under those h3s. They don't collapse: the day already does, and the time-of-day filter hides the other parts.
 - Applies to `/`, `/library`, and the activity and centre pages; not to `/registered` or the API.
 - **Acceptance:** unit: `foldOnNow`, `dayParts`, the labels, `onnow` in the URL. Checked in Chromium at 320, 390 and 1280px. Not in e2e: the row depends on the time of day.
-- **Jump to a later part of the day** (`partJumps`, `JumpLink`): the day's first part heading ends with "Afternoon ↓ Evening ↓" on the same line, so no height is added. Evening was three taps or about three screens away on a phone. If that part isn't on the page yet, the link makes the page long enough for it (`limit`). Only for a part that starts 4 or more cards down.
+- **Jump between the parts of a day** (`partJumps`, `JumpLink`): each part's heading ends with links to the day's other parts, "Morning ↑ Evening ↓", on the same line, so no height is added. Evening was three taps or about three screens away on a phone. If a part isn't on the page yet, its link makes the page long enough for it (`limit`). None on a day whose last part starts fewer than 4 cards down.
 
 **Spec: search understands everyday words**
 
