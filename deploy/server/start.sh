@@ -4,6 +4,8 @@
 # If the rules can't be added, the site stays off and the backup host serves it.
 set -eu
 cd "$(dirname "$0")"
+. ./lib.sh
+lock 600
 
 # At boot, Docker can take a few minutes.
 tries=0
@@ -13,8 +15,15 @@ until docker info >/dev/null 2>&1 && iptables -n -L DOCKER-USER >/dev/null 2>&1;
   sleep 5
 done
 
-COMMIT=$(cat ../../COMMIT 2>/dev/null || echo local)
-export COMMIT
-docker compose create --no-build # makes the network the rules are for
+slot=$(active)
+if ! image_id "mississauga-drop-in:$slot" >/dev/null; then # the first time
+  image_id "$IMAGE" >/dev/null || docker pull "$IMAGE"
+  docker tag "$IMAGE" "mississauga-drop-in:$slot"
+fi
+echo "$slot" >"$STATE/active"
+rm -f "$STATE/retire-after"
+write_proxy "$slot"
+
+docker compose create --no-build "web-$slot" proxy tunnel # makes the network the rules are for
 sh ./firewall.sh
-docker compose start
+docker compose start "web-$slot" proxy tunnel
