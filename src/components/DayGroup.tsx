@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { LocalDateTime } from "@/lib/activenet/types";
 import Link from "next/link";
 import { formatDayHeading, weekday } from "@/lib/format";
@@ -34,6 +34,7 @@ export function DayGroup({
   now,
   onNow,
   nameParts,
+  more,
 }: {
   group: PageDay;
   /** Toronto time, "YYYY-MM-DD HH:mm:ss". */
@@ -41,6 +42,8 @@ export function DayGroup({
   onNow?: OnNow;
   /** Head each part of the day "Morning", "Afternoon", "Evening". */
   nameParts: boolean;
+  /** Under the last card, when the day has sessions that aren't shown: a link to more of them. */
+  more?: ReactNode;
 }) {
   const today = now.slice(0, 10);
   const id = `day-${group.date}`;
@@ -123,6 +126,7 @@ export function DayGroup({
                 <Cards sessions={sessions} now={now} heading={named ? "h4" : "h3"} />
               </Fragment>
             ))}
+            {more}
           </>
         )}
       </DayDetails>

@@ -36,8 +36,29 @@ function shifted(name) {
   return envelope;
 }
 
+/**
+ * Two busy days two months out, found with "marathon": 45 sessions, then 3. The recorded days
+ * are too short to fill a page.
+ */
+function withBusyDays(envelope) {
+  const { events } = envelope.body.center_events.find((c) => c.events.length > 0);
+  const like = events[0];
+  for (let i = 0; i < 48; i++) {
+    const day = shiftDay(today, i < 45 ? 60 : 61);
+    const time = `${String(8 + Math.floor((i % 45) / 5)).padStart(2, "0")}:${(i % 5) * 10 || "00"}`;
+    events.push({
+      ...like,
+      event_item_id: 9_000_000 + i,
+      title: "Marathon",
+      start_time: `${day} ${time}:00`,
+      end_time: `${day} 21:00:00`,
+    });
+  }
+  return envelope;
+}
+
 const events = {
-  1: shifted("events.1.json"),
+  1: withBusyDays(shifted("events.1.json")),
   2: shifted("events.2.json"),
   3: shifted("events.3.json"),
 };

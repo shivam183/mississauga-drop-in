@@ -202,7 +202,7 @@
 .compact .refresh::before {
   content: "";
   position: absolute;
-  inset: -9px;
+  inset: -11px; /* 44px to a thumb */
 }
 
 .refresh:disabled {

@@ -159,6 +159,23 @@ test("nothing jumps as the list loads: what's under it waits for its length", as
   }
 });
 
+test("a search with no matches offers the same words on the other two lists", async ({ page }) => {
+  await page.goto("/?q=storytime&time=morning");
+  const others = page.getByRole("navigation", { name: "Look for “storytime” in" });
+  await expect(others.getByRole("link")).toHaveText(["Registered", "Library"]);
+  await others.getByRole("link", { name: "Library" }).click();
+  await expect(page).toHaveURL(/\/library\?q=storytime$/); // the words, not the time of day
+  await expect(page.getByRole("article").first()).toContainText("Storytime");
+  await expect(others).toHaveCount(0);
+
+  await page.goto("/registered?q=storytime");
+  await expect(others.getByRole("link")).toHaveText(["Drop-in", "Library"]);
+  // No words, nothing to look for.
+  await page.goto("/?from=2030-01-01&to=2030-01-01");
+  await expect(page.getByText("No upcoming sessions match.")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: /^Look for/ })).toHaveCount(0);
+});
+
 test("the day row picks Today, Tomorrow, the weekend or any day in one tap", async ({ page }) => {
   await page.goto("/?time=morning");
   const days = page.getByRole("navigation", { name: "Day" });
@@ -470,6 +487,43 @@ test("on a short phone screen the sheet's ✕ and Show button stay in view as it
     await expect(sheet.getByRole("button", { name: "Clear filters" })).toBeInViewport({ ratio: 1 });
   }
   expect(await sheet.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("keyboard focus stays in the open filter sheet, and returns to its button", async ({
+  page,
+}, testInfo) => {
+  test.skip(!isPhone(testInfo.project.name), "phone only");
+  await page.goto("/");
+  await hydrated(page);
+  const opener = page.getByRole("button", { name: /^Filters/ });
+  const sheet = page.getByRole("region", { name: "Filters" });
+  await opener.click();
+  await expect(sheet).toBeFocused();
+  // Once round and more, both ways. Between the last stop and the first is the browser's own bar.
+  for (const key of ["Tab", "Shift+Tab"]) {
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press(key);
+      const inside = await sheet.evaluate(
+        (el) => document.activeElement === document.body || el.contains(document.activeElement),
+      );
+      expect(inside).toBe(true);
+    }
+  }
+  // The new count is announced from the sheet.
+  await sheet.getByRole("checkbox", { name: "Morning" }).check();
+  await expect(page).toHaveURL(/time=morning/);
+  await expect(sheet.getByRole("status")).toHaveText(/^Found [\d,]+ sessions?$/);
+
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(opener).toBeFocused();
+  await expect(page.locator("[inert]")).toHaveCount(0);
+
+  // Widened into the sidebar layout (a tablet turned): nothing stays out of reach.
+  await opener.click();
+  await expect(page.locator("header")).toHaveAttribute("inert");
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await expect(page.locator("[inert]")).toHaveCount(0);
 });
 
 test("the filter sheet's Show button counts programs on /registered", async ({
@@ -1028,17 +1082,11 @@ test.describe("details popup", () => {
     );
   });
 
-  test("Esc, the close button (desktop) and Back each close it and keep the list's place", async ({
-    page,
-  }, testInfo) => {
+  test("Esc, the ✕ and Back each close it and keep the list's place", async ({ page }) => {
     await page.goto("/");
     await hydrated(page);
     await page.evaluate(() => window.scrollTo(0, 300));
-    // Phones have no ✕ in the popup: the handle, a swipe, a tap outside or Back close it.
-    const closers = isPhone(testInfo.project.name)
-      ? (["Escape", "back"] as const)
-      : (["Escape", "button", "back"] as const);
-    for (const close of closers) {
+    for (const close of ["Escape", "button", "back"] as const) {
       // Mouse off the cards, and let them settle, before the click (desktop: cards lift on
       // hover). After a close the mouse is still on the card, so it was lifting as the next
       // click was aimed; Playwright missed, and scrolled the page to retry, so the list
@@ -1147,7 +1195,6 @@ test.describe("details popup", () => {
   }, testInfo) => {
     test.skip(!isPhone(testInfo.project.name), "phone only");
     await openFirst(page);
-    await expect(page.getByRole("dialog").getByRole("button", { name: "Close" })).toBeHidden();
     const handle = page.getByRole("dialog").locator("[class*=grab]");
     const box = (await handle.boundingBox())!;
     const x = box.x + box.width / 2;
@@ -1372,6 +1419,35 @@ test.describe("details popup", () => {
     await page.goto(`${href!.split("?")[0]}?session=d1-202001011000`);
     await expect(page.getByRole("heading", { name: /^404/ })).toBeVisible();
   });
+});
+
+test("a day too long for the page says so where its cards stop, and shows more there", async ({
+  page,
+}) => {
+  await page.goto("/?q=marathon");
+  await hydrated(page);
+  const days = page.locator("details");
+  await expect(days.nth(0).getByRole("article")).toHaveCount(30);
+  await expect(days.nth(1).getByRole("article")).toHaveCount(3);
+  await expect(page.getByText("48 upcoming sessions · showing 33")).toBeVisible();
+
+  // The next cards take the button's place on screen.
+  const more = days
+    .nth(0)
+    .getByRole("link", { name: /^Show 15 more sessions on \w{3} \w{3} \d+$/ });
+  await more.scrollIntoViewIfNeeded();
+  const before = (await more.boundingBox())!.y;
+  await more.click();
+  await expect(days.nth(0).getByRole("article")).toHaveCount(45);
+  const next = (await days.nth(0).getByRole("article").nth(30).boundingBox())!.y;
+  expect(Math.abs(next - before)).toBeLessThan(120);
+  await expect(more).toHaveCount(0);
+
+  // The one at the bottom goes on to the days after it.
+  await page.goto("/?q=marathon");
+  await page.getByRole("link", { name: /^Show more from / }).click();
+  await expect(page).toHaveURL(/[?&]collapsed=\d{4}-\d{2}-\d{2}$/);
+  await expect(page.getByRole("article")).toHaveCount(3);
 });
 
 test.describe("collapsible days", () => {
@@ -1660,6 +1736,7 @@ test.describe("registered programs", () => {
   test("on phones the header stays one row", async ({ page }, testInfo) => {
     test.skip(!isPhone(testInfo.project.name), "phone only");
     await page.goto("/registered");
+    await hydrated(page); // the tabs are swapped in as the page streams
     const toggle = (await page.getByRole("navigation", { name: "Area" }).boundingBox())!;
     const coffee = (await page.getByRole("link", { name: /Buy me a coffee/ }).boundingBox())!;
     expect(Math.abs(toggle.y + toggle.height / 2 - (coffee.y + coffee.height / 2))).toBeLessThan(4);

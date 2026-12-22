@@ -14,9 +14,27 @@ import styles from "./Search.module.css";
 import { useSwipeToClose } from "./useSwipeToClose";
 
 /** Below 900px the filters are a bottom sheet (same breakpoint as the CSS). */
-const isSheet = () => matchMedia("(max-width: 899.98px)").matches;
+const SIDEBAR = "(min-width: 900px)";
+const isSheet = () => !matchMedia(SIDEBAR).matches;
 
 const CloseSheet = createContext<() => void>(() => {});
+
+/**
+ * Makes everything on the page but `keep` (siblings) inert, so Tab and screen readers stay
+ * inside. The sheet sits deep in the page, so it's the siblings of each of its ancestors.
+ * Returns the undo.
+ */
+function inertAround(...keep: (Element | null)[]): () => void {
+  const changed: Element[] = [];
+  for (let el = keep[0]; el && el !== document.body; el = el.parentElement) {
+    for (const sibling of el.parentElement?.children ?? []) {
+      if (sibling === el || keep.includes(sibling) || sibling.hasAttribute("inert")) continue;
+      sibling.setAttribute("inert", "");
+      changed.push(sibling);
+    }
+  }
+  return () => changed.forEach((el) => el.removeAttribute("inert"));
+}
 
 /** Closes the sheet the caller is in (the form's "Show 82 sessions"). */
 export function useCloseSheet(): () => void {
@@ -38,13 +56,11 @@ export function FilterSheet({
   const id = useId();
   const sheet = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
   const selectOpen = useRef(false);
   const swallowTap = useRef(false);
 
-  const close = () => {
-    setOpen(false);
-    button.current?.focus();
-  };
+  const close = () => setOpen(false); // the effect below puts focus back on the button
 
   // Swipe down on the handle/title to close, or on the form when it's scrolled to
   // the top, like the details popup (the desktop sidebar is never "open").
@@ -58,11 +74,21 @@ export function FilterSheet({
     // Focus the sheet, not its first field: focusing the centre box would pop
     // up the phone's keyboard. Keyboards and screen readers still start inside.
     sheet.current?.focus();
+    const undoInert = inertAround(sheet.current, backdrop.current);
+    const opener = button.current;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented) close();
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    // Turned or widened into the sidebar layout: nothing to be stuck behind.
+    const wide = matchMedia(SIDEBAR);
+    wide.addEventListener("change", close);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", close);
+      undoInert(); // first: an inert button can't take focus
+      opener?.focus();
+    };
   }, [open]);
 
   return (
@@ -94,6 +120,7 @@ export function FilterSheet({
       </button>
       {open && (
         <div
+          ref={backdrop}
           className={styles.backdrop}
           aria-hidden="true"
           // A tap outside while a dropdown is open only closes that dropdown.

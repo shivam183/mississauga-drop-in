@@ -920,6 +920,34 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   font-weight: 700;
+  text-align: center; /* a long day name wraps at 320px */
+  text-decoration: none;
+}
+
+/* Nothing found: the same words on the other two lists. */
+.otherLists {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.otherLists p {
+  flex-basis: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.otherList {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -965,6 +993,7 @@
   .backdrop,
   .handle,
   .sheetClose,
+  .sheetStatus,
   .show {
     display: none;
   }

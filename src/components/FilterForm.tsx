@@ -35,10 +35,10 @@ export function useApplyFilters(): () => void {
   return useContext(ApplyFilters);
 }
 
-/** "Show 1,204 sessions", "Show 1 program"; "Show results" when the count isn't known. */
-function showLabel(matches: number | null, noun: string): string {
-  if (matches === null) return "Show results";
-  return `Show ${matches.toLocaleString("en-CA")} ${noun}${matches === 1 ? "" : "s"}`;
+/** "1,204 sessions", "1 program"; "results" when the count isn't known. */
+function countLabel(matches: number | null, noun: string): string {
+  if (matches === null) return "results";
+  return `${matches.toLocaleString("en-CA")} ${noun}${matches === 1 ? "" : "s"}`;
 }
 
 /**
@@ -165,9 +165,13 @@ export function FilterForm({
               onClick={closeSheet}
               data-pending={loading || waiting}
             >
-              <span className={styles.showLabel}>{showLabel(matches, noun)}</span>
+              <span className={styles.showLabel}>Show {countLabel(matches, noun)}</span>
               <span className={styles.showSpinner} aria-hidden="true" />
             </button>
+            {/* The list's own count is inert behind the open sheet, so it's announced from here. */}
+            <span role="status" className={`visually-hidden ${styles.sheetStatus}`}>
+              {matches !== null && `Found ${countLabel(matches, noun)}`}
+            </span>
           </>
         ) : (
           <>

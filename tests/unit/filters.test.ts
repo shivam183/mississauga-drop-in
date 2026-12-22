@@ -187,7 +187,17 @@ describe("pageDays", () => {
       ["2026-11-15", ["running"]],
       ["2026-11-16", ["zumba"]],
     ]);
-    expect(page).toMatchObject({ shown: 2, more: true });
+    expect(page).toMatchObject({
+      shown: 2,
+      more: true,
+      cut: { date: "2026-11-15", left: 1, next: "2026-11-16" },
+    });
+  });
+
+  it("isn't cut when the day fits, is the last one, or the page ends in a later day", () => {
+    expect(pageDays(all(), 2, []).cut).toBeNull();
+    expect(pageDays(all().slice(0, 2), 1, [])).toMatchObject({ more: true, cut: null });
+    expect(pageDays(all(), 3, []).cut).toBeNull();
   });
 
   it("a page with two or more open days has no preview", () => {
