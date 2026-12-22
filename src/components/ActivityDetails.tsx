@@ -13,7 +13,7 @@ import {
   formatMonthDay,
   formatTimeRange,
   shareWhen,
-  startsLabel,
+  startsWithinADay,
   weekdayName,
 } from "@/lib/format";
 import { EMPTY_SEARCH, hrefWith } from "@/lib/params";
@@ -39,6 +39,7 @@ import { MapsMenu, type MapApp } from "./MapsMenu";
 import { BookTitle } from "./SessionCard";
 import { ShareButton } from "./ShareButton";
 import { SpotsPill } from "./SpotsLeft";
+import { StartsLabel } from "./StartsLabel";
 import { TypeBadge } from "./TypeBadge";
 
 /** "167139" -> 167139; anything else -> NaN (getActivity then returns null, the not-found page). */
@@ -312,7 +313,6 @@ export function ActivityDetails({
   const over = shown.end <= now;
   const upcoming = sessions.filter((s) => s.end > now);
   const name = info?.name || displayTitle(shown.title);
-  const soon = startsLabel(shown.start, shown.end, now);
   // Drop-in and library activities run many times; an enroll session is its own activity.
   const enroll = shown.type === "enroll";
   const library = shown.type === "library";
@@ -396,10 +396,14 @@ export function ActivityDetails({
               {formatTimeRange(shown.start, shown.end)}
             </time>
           </p>
-          {soon && (
-            <p className={styles.soon} data-tone={soon.tone}>
-              {soon.text}
-            </p>
+          {/* Over: the notice above says so. */}
+          {!over && startsWithinADay(shown.start, now) && (
+            <StartsLabel
+              start={shown.start}
+              end={shown.end}
+              renderedAt={now}
+              className={styles.soon}
+            />
           )}
           <WhereRow
             centreName={shown.centreName}

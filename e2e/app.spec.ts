@@ -37,6 +37,32 @@ test("the page never scrolls sideways", async ({ page }) => {
   }
 });
 
+test("Starts in N min counts down while the page is open", ANY_SIZE, async ({ page }) => {
+  await page.goto("/");
+  // The first session that hasn't started, whatever the time is now.
+  const card = page
+    .getByRole("article")
+    .filter({ hasNotText: /On now|Just started/ })
+    .first();
+  const name = (await card.getAttribute("aria-label"))!;
+  const start = (await card.locator("time").getAttribute("datetime"))!;
+  // Its start as an instant: Toronto is 4 or 5 hours behind UTC.
+  const hour = new Date(`${start}Z`).toLocaleString("en-CA", {
+    timeZone: "America/Toronto",
+    timeZoneName: "longOffset",
+  });
+  const at = new Date(`${start}${/GMT(\S+)/.exec(hour)![1]}`).getTime();
+
+  await page.clock.install({ time: at - 20 * 60_000 });
+  await page.reload();
+  const same = page.getByRole("article", { name, exact: true }).first();
+  await expect(same.getByText("Starts in 20 min", { exact: true })).toBeVisible();
+  await page.clock.fastForward("06:00");
+  await expect(same.getByText("Starts in 14 min", { exact: true })).toBeVisible();
+  await page.clock.fastForward("16:00");
+  await expect(same.getByText("Just started", { exact: true })).toBeVisible();
+});
+
 test("results are grouped by day and lead with time and centre", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 2, name: /^Tomorrow · / })).toBeVisible();

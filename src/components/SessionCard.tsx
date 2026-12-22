@@ -1,11 +1,18 @@
 import type { LocalDateTime } from "@/lib/activenet/types";
-import { displayTitle, formatTimeRange, sessionWhen, shortRoom, startsLabel } from "@/lib/format";
+import {
+  displayTitle,
+  formatTimeRange,
+  sessionWhen,
+  shortRoom,
+  startsWithinADay,
+} from "@/lib/format";
 import { iconFor, iconTint } from "@/models/activities";
 import { type Audience, audienceLabel, type Session } from "@/models/session";
 import { BOOK_ICON, PIN_ICON, TextIcon } from "./ButtonIcon";
 import { DetailsLink } from "./DetailsPreview";
 import { CardSpots, EnrollPanel } from "./EnrollPanel";
 import styles from "./SessionCard.module.css";
+import { StartsLabel } from "./StartsLabel";
 
 /** "Ages 18+", "Preschool": who it's for, tinted by group. At the right of every card, under any spots. */
 export function AgesPill({ label, tone }: { label: string; tone: Audience | null }) {
@@ -41,8 +48,6 @@ export function SessionCard({
 }) {
   const title = displayTitle(session.title);
   const time = formatTimeRange(session.start, session.end);
-  // shortcut: computed at render time, so it can be a few minutes stale if the page sits open; move to a client tick if users notice.
-  const soon = startsLabel(session.start, session.end, now);
   const icon = iconFor(session.title, session.type);
   // Who it's for, like a registered program's ages (the popup has the City's exact ages).
   const ages = audienceLabel(session);
@@ -57,11 +62,14 @@ export function SessionCard({
           <p className={styles.time}>
             <time dateTime={session.start.replace(" ", "T")}>{time}</time>
           </p>
-          {soon && (
-            <p className={styles.soon} data-tone={soon.tone}>
-              {soon.tone === "now" && <span className="live-dot" aria-hidden="true" />}
-              {soon.text}
-            </p>
+          {startsWithinADay(session.start, now) && (
+            <StartsLabel
+              start={session.start}
+              end={session.end}
+              renderedAt={now}
+              className={styles.soon}
+              dot
+            />
           )}
         </div>
         {(session.type === "enroll" || ages) && (
