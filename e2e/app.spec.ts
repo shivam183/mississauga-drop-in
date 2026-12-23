@@ -1126,8 +1126,9 @@ test("full enroll cards are faded; open ones are plain (the spots pill says it)"
   expect(openLook.shadow).not.toContain("inset");
   expect(openLook.background).not.toBe(openLook.surface);
 
+  // The shadow fades out once the card is known to be full, so wait for that.
+  await expect(full).toHaveCSS("box-shadow", "none");
   const fullLook = await look(full);
-  expect(fullLook.shadow).toBe("none");
   expect(fullLook.background).toBe(fullLook.surface);
   expect(fullLook.timeColor).toBe(fullLook.muted);
 
