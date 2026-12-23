@@ -697,16 +697,21 @@ button.iconLink {
   gap: 6px;
 }
 
+/* The chip is tighter on the left for its icon; without one, both sides match. */
+.pill:not(:has(.pillIcon)) {
+  padding-left: 16px;
+}
+
 .pill:hover {
   border-color: var(--accent);
 }
 
-/* The chip's icon in a small tinted circle, like the cards. */
+/* The chip's icon in a small tinted circle, like the cards; as much room beside it as above. */
 .pillIcon {
   composes: icon from "./SessionCard.module.css";
   width: 26px;
   height: 26px;
-  margin-left: -6px;
+  margin-left: 2px;
   font-size: 0.9375rem;
 }
 

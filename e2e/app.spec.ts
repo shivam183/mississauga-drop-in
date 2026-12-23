@@ -947,6 +947,13 @@ test("a card's centre is plain text; the popup's More at link goes to the centre
   await card.getByRole("heading").getByRole("link").click();
   const more = page.getByRole("dialog").getByRole("link", { name: /^More at Burnhamthorpe/ });
   await expect(more).toHaveAttribute("href", /\/centres\/burnhamthorpe-community-centre$/);
+  // Its icon has as much room beside it as above it, not pushed against the pill's edge.
+  const room = await more.evaluate((pill) => {
+    const icon = pill.firstElementChild!.getBoundingClientRect();
+    const box = pill.getBoundingClientRect();
+    return { left: icon.left - box.left, top: icon.top - box.top };
+  });
+  expect(room.left).toBeCloseTo(room.top, 0);
 });
 
 test(
