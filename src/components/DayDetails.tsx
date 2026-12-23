@@ -24,6 +24,19 @@ const releaseHeight = () => {
 };
 
 /**
+ * Folds the day. If its heading was stuck (it starts above the page's scroll-padding-top,
+ * the sticky header's bottom), that heading stays there. Both in one step: the toggle event
+ * comes a frame later, and that frame would show another part of the page.
+ */
+const fold = (details: HTMLDetailsElement) => {
+  holdHeight();
+  const stuckAt = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const stuck = details.getBoundingClientRect().top < stuckAt;
+  details.open = false;
+  if (stuck) details.scrollIntoView({ block: "start" });
+};
+
+/**
  * One day's results in a native <details>, so its heading collapses the day
  * even without JavaScript. With JavaScript, a toggle also updates the URL, and
  * the server refills the page: collapsed days don't count toward it.
@@ -63,22 +76,18 @@ export function DayDetails({
           collapse,
         );
         if (!href) return releaseHeight();
-        // Starting above the sticky header's bottom (the page's scroll-padding-top) means its
-        // heading was stuck: keep that heading there.
-        const stuckAt =
-          parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-        if (collapse && details.getBoundingClientRect().top < stuckAt) {
-          details.scrollIntoView({ block: "start" });
-        }
         pending = href;
         startTransition(() => router.replace(href, { scroll: false }));
       }}
     >
       <summary
         className={summaryClassName}
-        // Before the browser collapses the day (Enter and Space click too), while the page is full height.
+        // Enter and Space click too. Opening is left to the browser.
         onClick={(event) => {
-          if ((event.currentTarget.parentElement as HTMLDetailsElement).open) holdHeight();
+          const details = event.currentTarget.parentElement as HTMLDetailsElement;
+          if (!details.open) return;
+          event.preventDefault();
+          fold(details);
         }}
       >
         {summary}

@@ -1753,7 +1753,13 @@ test.describe("collapsible days", () => {
     await expect(summary).toBeInViewport();
     expect(await first.evaluate((d) => d.getBoundingClientRect().top)).toBeLessThan(0);
 
-    await summary.click();
+    // In the same step as the click: a frame later, the wrong part of the page would flash.
+    const drift = await summary.evaluate((s: HTMLElement) => {
+      const before = s.getBoundingClientRect().top;
+      s.click();
+      return Math.abs(s.getBoundingClientRect().top - before);
+    });
+    expect(drift).toBeLessThanOrEqual(2);
     // Right away, before the refill: no jump to the top of the page, the heading
     // sits just under the sticky site header, and the next day's cards are already there.
     const top = await summary.evaluate((s) => s.getBoundingClientRect().top);
