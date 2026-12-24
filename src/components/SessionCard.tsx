@@ -52,6 +52,8 @@ export function SessionCard({
   // Who it's for, like a registered program's ages (the popup has the City's exact ages).
   const ages = audienceLabel(session);
   const { book } = session;
+  // The City's own short form, as on registered programs.
+  const shortName = session.centreName.replace(/ Community Centre$/, " Cmty Centre");
   return (
     <article className={`${styles.card} ${styles.session}`} aria-label={`${title}, ${time}`}>
       {/* No Drop-in or Library pill: every card in a list would say the same (the popup says
@@ -119,7 +121,17 @@ export function SessionCard({
               {/* Plain text: a tap opens the details like the rest of the card. It used to add
                   the centre to the filter, which only a hover tooltip said; the popup's
                   "More at …" link goes to the centre's sessions instead. */}
-              <span className={styles.centre}>{session.centreName}</span>
+              <span className={styles.centre}>
+                <span className={shortName === session.centreName ? undefined : styles.fullName}>
+                  {session.centreName}
+                </span>
+                {/* On a phone, so a long name stays on one line; screen readers get the full one. */}
+                {shortName !== session.centreName && (
+                  <span className={styles.shortName} aria-hidden="true">
+                    {shortName}
+                  </span>
+                )}
+              </span>
               {/* The popup has the City's full list of rooms. */}
               {session.facility && (
                 <span className={styles.facility}>
