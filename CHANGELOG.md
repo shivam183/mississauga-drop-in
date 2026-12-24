@@ -5,6 +5,70 @@ This file is updated automatically by
 Conventional Commit messages on `main`. Don't edit it by hand. The project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.0](https://github.com/shivam183/mississauga-drop-in/compare/v1.3.0...v1.4.0) (2026-12-24)
+
+
+### Features
+
+* a 404 page with a random cat and a joke ([#154](https://github.com/shivam183/mississauga-drop-in/issues/154)) ([ea5f21d](https://github.com/shivam183/mississauga-drop-in/commit/ea5f21d2e607fbb1631f39e2d6ea1ffbbe762f7b))
+* a clear way out of the phone filter sheet, with the number of results ([#179](https://github.com/shivam183/mississauga-drop-in/issues/179)) ([1e53e06](https://github.com/shivam183/mississauga-drop-in/commit/1e53e061a5a80c78de07f021c84825f17981d73d))
+* a close button on the phone popup, and bigger tap areas ([#184](https://github.com/shivam183/mississauga-drop-in/issues/184)) ([50fa749](https://github.com/shivam183/mississauga-drop-in/commit/50fa7499fa7f80afcd07c7e8331ed35629d7277e))
+* a display face for headings and times, and times in full ([#171](https://github.com/shivam183/mississauga-drop-in/issues/171)) ([d99639b](https://github.com/shivam183/mississauga-drop-in/commit/d99639b6dbfa02bf795fe4c43c9625a6b4388d8e))
+* a livelier look: live spots halos, lifted cards, card-shaped loading ([#160](https://github.com/shivam183/mississauga-drop-in/issues/160)) ([09153dc](https://github.com/shivam183/mississauga-drop-in/commit/09153dcb36c0aa1792b8bbd897701dbd636d3b21))
+* a magnifying glass in the search box ([#169](https://github.com/shivam183/mississauga-drop-in/issues/169)) ([e995de2](https://github.com/shivam183/mississauga-drop-in/commit/e995de27251ff057e8165c8bd3477e718294bec9))
+* a shared link to a session that's over says it has finished ([#153](https://github.com/shivam183/mississauga-drop-in/issues/153)) ([1506965](https://github.com/shivam183/mississauga-drop-in/commit/150696559fb7e6057a7920cb55997a39b1d235ab))
+* a shared link's page says where it goes back to, not ✕ ([#151](https://github.com/shivam183/mississauga-drop-in/issues/151)) ([6241157](https://github.com/shivam183/mississauga-drop-in/commit/6241157d21b16d4bddd284b5b8754d8c35afb8a7))
+* a way on from a full session ([#188](https://github.com/shivam183/mississauga-drop-in/issues/188)) ([58fbae0](https://github.com/shivam183/mississauga-drop-in/commit/58fbae0ff51949d27c94dd7e68886e70558d91d3))
+* activity pages get text of their own, sitemap lastmod and IndexNow ([#158](https://github.com/shivam183/mississauga-drop-in/issues/158)) ([1053fcf](https://github.com/shivam183/mississauga-drop-in/commit/1053fcf75c8c30ae9840534e7b55ffc762bf84b7))
+* give library programs with no matching icon a 📚 ([#145](https://github.com/shivam183/mississauga-drop-in/issues/145)) ([d915c02](https://github.com/shivam183/mississauga-drop-in/commit/d915c02d0c03bace6fe6327f1aa4b633d4a0c281))
+* host the site in Docker, with a failover Worker ([#175](https://github.com/shivam183/mississauga-drop-in/issues/175)) ([7ec5c48](https://github.com/shivam183/mississauga-drop-in/commit/7ec5c489d1c9483fca3e5e447531c65533f6827a))
+* install new versions of the site automatically, without downtime ([#177](https://github.com/shivam183/mississauga-drop-in/issues/177)) ([e319617](https://github.com/shivam183/mississauga-drop-in/commit/e319617fa2a36df4e9e31e61ef1096e23cfafb29))
+* jump between a day's morning, afternoon and evening ([#192](https://github.com/shivam183/mississauga-drop-in/issues/192)) ([13af400](https://github.com/shivam183/mississauga-drop-in/commit/13af4009ea873994527a450d586b8da21711ec59))
+* keep a description's paragraphs, bullets and links; asides to Good to know ([#146](https://github.com/shivam183/mississauga-drop-in/issues/146)) ([3bd38dc](https://github.com/shivam183/mississauga-drop-in/commit/3bd38dcaed80a359c5043a2203aaff61a74a1de6))
+* line icons for markers and spots pills, and "openings" everywhere ([#144](https://github.com/shivam183/mississauga-drop-in/issues/144)) ([dc9a678](https://github.com/shivam183/mississauga-drop-in/commit/dc9a678a878698a5c3ae84b0585735affa3065ad))
+* on now, cards lifting under the mouse, and activity chips in colour ([#162](https://github.com/shivam183/mississauga-drop-in/issues/162)) ([5d5da67](https://github.com/shivam183/mississauga-drop-in/commit/5d5da672bedf05184121b539387783d3f0ea65a8))
+* say capacity on drop-ins, and stop promising live spots everywhere ([#178](https://github.com/shivam183/mississauga-drop-in/issues/178)) ([a2aca8f](https://github.com/shivam183/mississauga-drop-in/commit/a2aca8fe64c3b3d9b2fd93ab72b2fc6b65333693))
+* search understands everyday words and offers the right spelling ([#172](https://github.com/shivam183/mississauga-drop-in/issues/172)) ([fcc1497](https://github.com/shivam183/mississauga-drop-in/commit/fcc14972b82735e67c250ed723e20d74d53106b2))
+* show a book club's book on its card and in the popup ([#136](https://github.com/shivam183/mississauga-drop-in/issues/136)) ([8964a0b](https://github.com/shivam183/mississauga-drop-in/commit/8964a0b77511d9e1e9fd2e3c19e6decf1cabae5a))
+* show a drop-in's capacity in its details popup ([#140](https://github.com/shivam183/mississauga-drop-in/issues/140)) ([cc92711](https://github.com/shivam183/mississauga-drop-in/commit/cc927118348f32ef1075fc46589b8ec8b31e0f7e))
+* show where a long day is cut off, and more of it right there ([#181](https://github.com/shivam183/mississauga-drop-in/issues/181)) ([69b0c8c](https://github.com/shivam183/mississauga-drop-in/commit/69b0c8c5587839e382a7750f3098a3cfae6f1f59))
+* simpler cards, and a row layout on wide screens ([#174](https://github.com/shivam183/mississauga-drop-in/issues/174)) ([f8912fa](https://github.com/shivam183/mississauga-drop-in/commit/f8912fae45ef3e27f58781ee2cb8f2750fa9f238))
+* the popup's loading state is shaped like the popup ([#161](https://github.com/shivam183/mississauga-drop-in/issues/161)) ([e4ed195](https://github.com/shivam183/mississauga-drop-in/commit/e4ed1958ce71b221f1b317576ebb09fafd5a44e4))
+* Today leads with what's next, and folds what's already on ([#173](https://github.com/shivam183/mississauga-drop-in/issues/173)) ([31e0950](https://github.com/shivam183/mississauga-drop-in/commit/31e0950677e3a7df7c6cd75b23014fff6a092a93))
+* visitor numbers from Cloudflare Web Analytics ([#195](https://github.com/shivam183/mississauga-drop-in/issues/195)) ([a65f2c4](https://github.com/shivam183/mississauga-drop-in/commit/a65f2c45cd01332eea8b410f44d213c9a03a989b))
+* when a search finds nothing, offer it on the other two lists ([#182](https://github.com/shivam183/mississauga-drop-in/issues/182)) ([e625b75](https://github.com/shivam183/mississauga-drop-in/commit/e625b75112c4947760d6c6ed591f8f8f288a85d7))
+* when nothing matches, one message with one button ([#187](https://github.com/shivam183/mississauga-drop-in/issues/187)) ([38290dd](https://github.com/shivam183/mississauga-drop-in/commit/38290dd4df3ac37a2b50466d4dfc2c8354727a23))
+
+
+### Bug Fixes
+
+* "Starts in" labels stay right while the page is open ([#191](https://github.com/shivam183/mississauga-drop-in/issues/191)) ([872dd91](https://github.com/shivam183/mississauga-drop-in/commit/872dd91ce9b811fcd29f764a05cbd107d66d4e10))
+* a full session's card uses the space its button would take ([#196](https://github.com/shivam183/mississauga-drop-in/issues/196)) ([0332f3f](https://github.com/shivam183/mississauga-drop-in/commit/0332f3f71707fd3ecc76c5d628b3472a150d88df))
+* a long centre name stays on one line on phones ([#201](https://github.com/shivam183/mississauga-drop-in/issues/201)) ([57c7331](https://github.com/shivam183/mississauga-drop-in/commit/57c73316e139d7412b6f2659621a849c385e9037))
+* a refresh with details open comes back to the same card ([#189](https://github.com/shivam183/mississauga-drop-in/issues/189)) ([54df3c9](https://github.com/shivam183/mississauga-drop-in/commit/54df3c9206744ca8d8c41223119405b2b258458a))
+* **ci:** run Lighthouse on the preview, not Forkrail's dashboard ([#170](https://github.com/shivam183/mississauga-drop-in/issues/170)) ([ec39c82](https://github.com/shivam183/mississauga-drop-in/commit/ec39c824114a74863a3e1a70e8ac09a69868b85a))
+* coffee bubble clear of the title, readable placeholders, whole focus rings on chips ([#180](https://github.com/shivam183/mississauga-drop-in/issues/180)) ([c5ab330](https://github.com/shivam183/mississauga-drop-in/commit/c5ab33064c48cd55a2a40f1759af4af623f7b267))
+* delete the previous version's image after an update ([#197](https://github.com/shivam183/mississauga-drop-in/issues/197)) ([d45c7d0](https://github.com/shivam183/mississauga-drop-in/commit/d45c7d040994947fa398f3dea123d952d9e091cc))
+* **deps:** bump @vercel/speed-insights from 2.1.0 to 2.1.1 ([#143](https://github.com/shivam183/mississauga-drop-in/issues/143)) ([4aafd17](https://github.com/shivam183/mississauga-drop-in/commit/4aafd1714435bbe36374e3bc2e7205377cea35a7))
+* **deps:** bump the next group across 1 directory with 2 updates ([#141](https://github.com/shivam183/mississauga-drop-in/issues/141)) ([4def90a](https://github.com/shivam183/mississauga-drop-in/commit/4def90a650c96b93ef9ff8cd88356b29195f550b))
+* **deps:** bump the next group with 2 updates ([#163](https://github.com/shivam183/mississauga-drop-in/issues/163)) ([583790e](https://github.com/shivam183/mississauga-drop-in/commit/583790e7418fefbb23c2e6515693494945be0216))
+* **deps:** bump the next group with 2 updates ([#167](https://github.com/shivam183/mississauga-drop-in/issues/167)) ([8e4635b](https://github.com/shivam183/mississauga-drop-in/commit/8e4635b9c3aac23112b0bc270e5eb3f7e9f8404e))
+* drop City requests that wait too long, one schedule for spots, one Toronto clock ([#149](https://github.com/shivam183/mississauga-drop-in/issues/149)) ([f21b216](https://github.com/shivam183/mississauga-drop-in/commit/f21b216b12af6fe2357104965a5bad6d685c1598))
+* folding a day no longer flashes another part of the list ([#200](https://github.com/shivam183/mississauga-drop-in/issues/200)) ([71cc4e9](https://github.com/shivam183/mississauga-drop-in/commit/71cc4e9c219d86c2aeb8bc5bc10b97f640ed5158))
+* header tabs keep every letter when text is spaced out ([#193](https://github.com/shivam183/mississauga-drop-in/issues/193)) ([326efd5](https://github.com/shivam183/mississauga-drop-in/commit/326efd5418b4d058c6edb48960e5e4239c49584d))
+* keep keyboard focus inside the open filter sheet ([#183](https://github.com/shivam183/mississauga-drop-in/issues/183)) ([6946f72](https://github.com/shivam183/mississauga-drop-in/commit/6946f723d585285d4a3e40b42399e4c233181e87))
+* keyboard focus stays in view and in place in the lists ([#190](https://github.com/shivam183/mississauga-drop-in/issues/190)) ([c2dd211](https://github.com/shivam183/mississauga-drop-in/commit/c2dd211b8e839e86897b80575f6ee9706d56f133))
+* let link previews fetch the favicon and preview image ([#139](https://github.com/shivam183/mississauga-drop-in/issues/139)) ([0bfe45f](https://github.com/shivam183/mississauga-drop-in/commit/0bfe45ff097f9a66acc7103a15a6bacf0cd87f63))
+* no focus ring on a tapped card after its popup closes ([#148](https://github.com/shivam183/mississauga-drop-in/issues/148)) ([7f76ab6](https://github.com/shivam183/mississauga-drop-in/commit/7f76ab640e0ae283c27441bf9276b6619db396f2))
+* no stray "·" at the end of a wrapped day line ([#152](https://github.com/shivam183/mississauga-drop-in/issues/152)) ([5c5bb80](https://github.com/shivam183/mississauga-drop-in/commit/5c5bb806ee0bd41495c8e4dc42b59c217c605920))
+* nothing jumps on the page as the list loads ([#185](https://github.com/shivam183/mississauga-drop-in/issues/185)) ([50e90cb](https://github.com/shivam183/mississauga-drop-in/commit/50e90cbc0e9602d84668331b739dc9dee5828f63))
+* pages no longer draw twice on our own server ([#194](https://github.com/shivam183/mississauga-drop-in/issues/194)) ([66e7b40](https://github.com/shivam183/mississauga-drop-in/commit/66e7b40874c50872198e7edb3cb4b36200b1a6a6))
+* shared session text gives the date, not "Today" ([#157](https://github.com/shivam183/mississauga-drop-in/issues/157)) ([961895a](https://github.com/shivam183/mississauga-drop-in/commit/961895a03dbda98ad2078a3e1226dacc64bc0540))
+* the 404 page is centred on wide screens ([#156](https://github.com/shivam183/mississauga-drop-in/issues/156)) ([fa6892a](https://github.com/shivam183/mississauga-drop-in/commit/fa6892a419d82ba44b4e1f87141d9e294b0d2e93))
+* the header shows the right tab after Back or a link ([#186](https://github.com/shivam183/mississauga-drop-in/issues/186)) ([abcafa1](https://github.com/shivam183/mississauga-drop-in/commit/abcafa1aa99c623673e8b8f087cbe3d35b895a75))
+* the popup no longer reopens pulled down after a swipe-to-close ([#159](https://github.com/shivam183/mississauga-drop-in/issues/159)) ([036c117](https://github.com/shivam183/mississauga-drop-in/commit/036c1173b769c8f47d16c092710302b23bb90663))
+* the See more links' icons no longer touch the edge ([#198](https://github.com/shivam183/mississauga-drop-in/issues/198)) ([1c329e2](https://github.com/shivam183/mississauga-drop-in/commit/1c329e24f2015283ee20e4546d64f641e231badd))
+
 ## [1.3.0](https://github.com/shivam183/mississauga-drop-in/compare/v1.2.1...v1.3.0) (2026-11-29)
 
 
