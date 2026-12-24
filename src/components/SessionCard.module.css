@@ -465,6 +465,26 @@ li:nth-child(n + 6) > .card,
   font-weight: 600;
 }
 
+/* "Carmen Corbasson Community Centre" broke onto two lines on a phone: "Cmty Centre" there. */
+.shortName {
+  display: none;
+}
+
+@container (max-width: 359.98px) {
+  .fullName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .shortName {
+    display: inline;
+  }
+}
+
 /* The room: its own line under the centre's name (beside it on a wide card). */
 .facility {
   display: block;

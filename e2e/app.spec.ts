@@ -63,13 +63,17 @@ test("Starts in N min counts down while the page is open", ANY_SIZE, async ({ pa
   await expect(same.getByText("Just started", { exact: true })).toBeVisible();
 });
 
-test("results are grouped by day and lead with time and centre", async ({ page }) => {
+test("results are grouped by day and lead with time and centre", async ({ page, isMobile }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 2, name: /^Tomorrow · / })).toBeVisible();
   const card = page.getByRole("article").first();
   // Both ends in full: "6:00 PM – 8:00 PM".
   await expect(card.locator("time")).toHaveText(/^\d{1,2}:\d{2} [AP]M – \d{1,2}:\d{2} [AP]M$/);
   await expect(card.getByText("Burnhamthorpe Community Centre", { exact: true })).toBeVisible();
+  // The City's short form on a phone, so a long centre name stays on one line.
+  await expect(card.getByText("Burnhamthorpe Cmty Centre", { exact: true })).toBeVisible({
+    visible: isMobile,
+  });
 });
 
 test(
@@ -396,14 +400,14 @@ test("a centre page lists only its sessions, with its address; Browse links to i
   await expect(page.getByRole("link", { name: /1500 Gulleden Drive/ })).toBeVisible(); // the mock's detail
   const cards = page.getByRole("article");
   await expect(cards.first()).toBeVisible();
-  // Each card's centre: the first line beside its pin.
+  // Each card's centre in full: the first line beside its pin (its short form comes after).
   const centres = await cards.evaluateAll(
     (els, pin) =>
       els.map(
         (e) =>
           [...e.querySelectorAll("p")].find((p) =>
             p.querySelector(`:scope > [aria-hidden] path[d="${pin}"]`),
-          )?.children[1]?.children[0]?.textContent,
+          )?.children[1]?.children[0]?.children[0]?.textContent,
       ),
     PIN_ICON,
   );
