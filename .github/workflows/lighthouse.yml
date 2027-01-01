@@ -25,7 +25,7 @@ jobs:
       PREVIEW_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
     steps:
       - uses: actions/checkout@v7
-      - uses: treosh/lighthouse-ci-action@v12
+      - uses: treosh/lighthouse-ci-action@v13
         with:
           urls: |
             ${{ env.PREVIEW_URL }}/?type=enroll
